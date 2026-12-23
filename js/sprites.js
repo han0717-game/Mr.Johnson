@@ -90,6 +90,32 @@ const ComicSprites = {
         ctx.lineCap = 'round';
     },
 
+    // 優先使用真正手繪透明立繪（cut-*.webp），若未載入則自動退回程式精靈
+    studentKey(scene, id, pose = 'idle') {
+        const real = `cut-stu-${id}`;
+        if (scene.textures.exists(real)) return { key: real, isReal: true };
+        return { key: `spr-stu-${id}-${pose}`, isReal: false };
+    },
+
+    johnsonKey(scene, pose = 'coach') {
+        if (pose === 'facepalm' && scene.textures.exists('cut-johnson-coach')) {
+            return { key: 'cut-johnson-coach', isReal: true };
+        }
+        if (scene.textures.exists('cut-johnson')) return { key: 'cut-johnson', isReal: true };
+        return { key: `spr-johnson-${pose}`, isReal: false };
+    },
+
+    targetHeight(id, baseH) {
+        return id === 'pigeon_king' ? baseH * 0.66 : baseH;
+    },
+
+    scaleForHeight(scene, key, isReal, targetH) {
+        if (!isReal) return (targetH / 260) / SPRITE_RES;
+        const tex = scene.textures.get(key);
+        const h = tex && tex.getSourceImage ? (tex.getSourceImage().height || tex.frame?.height || 420) : 420;
+        return targetH / h;
+    },
+
     // 手繪鋼筆墨線排線陰影（延續《街友本色》手繪水彩排線畫風）
     hatch(ctx, x, y, w, h, step = 5, col = 'rgba(15,23,42,0.18)') {
         ctx.save();

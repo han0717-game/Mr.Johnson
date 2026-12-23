@@ -19,9 +19,12 @@ class BootScene extends Phaser.Scene {
 
         this.load.image('img4', withVersion('./images/4.webp'));
         this.load.image('img-avatar-johnson', withVersion('./images/avatar_johnson.webp'));
+        this.load.image('cut-johnson', withVersion('./images/cut_johnson.webp'));
+        this.load.image('cut-johnson-coach', withVersion('./images/cut_johnson_coach.webp'));
 
         WEIRD_TARGETS.forEach(t => {
             this.load.image(`img-avatar-${t.id}`, withVersion(`./images/avatar_${t.id}.webp`));
+            this.load.image(`cut-stu-${t.id}`, withVersion(`./images/cut_${t.id}.webp`));
         });
 
         this.load.on('progress', p => {
@@ -47,8 +50,11 @@ class BootScene extends Phaser.Scene {
     showTapToStart() {
         const W = GAME_W;
         const H = GAME_H;
-        addArtImage(this, 'bg-cover').setAlpha(0.92);
-        this.add.rectangle(W / 2, H / 2, W, H, 0xe0f2fe, 0.34).setDepth(2);
+        addArtImage(this, 'bg-plaza').setAlpha(0.95);
+        this.add.rectangle(W / 2, H / 2, W, H, 0xe0f2fe, 0.28).setDepth(2);
+        const jk = ComicSprites.johnsonKey(this, 'coach');
+        const js = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 310);
+        this.add.image(W / 2 + 10, 326, jk.key).setOrigin(0.5, 1).setScale(js).setAlpha(0.96).setDepth(3);
         addDaylightMotes(this, { density: 0.7 });
         addFilmFinish(this, { vignette: 0.08, grain: 0.03 });
         drawViewfinderCorners(this, 22, 22, W - 44, H - 44, { len: 28, color: 0xffffff, depth: 11 });

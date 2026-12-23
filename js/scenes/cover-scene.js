@@ -13,7 +13,7 @@ class CoverScene extends Phaser.Scene {
 
         audioEngine.startContinuousBGM();
 
-        this.coverImg = addArtImage(this, 'bg-cover');
+        this.coverImg = addArtImage(this, 'bg-plaza');
         kenBurns(this, this.coverImg, { x: W / 2, y: 290 }, 1.04, 9500, true);
 
         // 都會實境節目取景框四角標記 + 左上角閃爍 ON AIR 錄影貼紙
@@ -23,17 +23,25 @@ class CoverScene extends Phaser.Scene {
         });
         this.tweens.add({ targets: onAir, alpha: 0.72, duration: 680, yoyo: true, repeat: -1 });
 
-        // 強生老師拍立得貼紙（白底黑框，清爽綜藝誌風格）
-        if (this.textures.exists('img-avatar-johnson')) {
-            const badgeX = 436;
-            const badgeY = 448;
-            const shadow = this.add.rectangle(badgeX + 6, badgeY + 6, 118, 134, 0x0f172a, 0.9).setAngle(6).setDepth(6);
-            const polaroid = this.add.rectangle(badgeX, badgeY, 118, 134, 0xfffdf7, 1).setStrokeStyle(3.5, 0x0f172a).setAngle(6).setDepth(6);
-            const av = this.add.image(badgeX, badgeY - 10, 'img-avatar-johnson').setDisplaySize(102, 102).setAngle(6).setDepth(7);
-            const cap = this.add.text(badgeX - 4, badgeY + 50, '師父本人', {
-                fontFamily: FONT_UI, fontSize: '12px', fontStyle: '900', color: '#0f172a'
-            }).setOrigin(0.5).setAngle(6).setDepth(8);
-            this.tweens.add({ targets: [shadow, polaroid, av, cap], y: '-=6', duration: 1500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        // 真正手繪鋼筆水彩強生老師全身立繪（告別向量火柴人！）
+        const jk = ComicSprites.johnsonKey(this, 'coach');
+        const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 520);
+        this.add.ellipse(W / 2 + 10, 566, 178, 28, 0x0f172a, 0.28).setDepth(5);
+        const heroJohnson = this.add.image(W / 2 + 10, 578, jk.key)
+            .setOrigin(0.5, jk.isReal ? 1 : FULL_SIZE.footY / FULL_SIZE.h)
+            .setScale(jScale).setDepth(6);
+        this.tweens.add({
+            targets: heroJohnson, scaleY: jScale * 1.015, y: 574,
+            duration: 1450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+        });
+
+        // 兩側小跟班學員（咕咕帝在右下角偷搶鏡頭！）
+        const pk = ComicSprites.studentKey(this, 'pigeon_king', 'idle');
+        if (pk.isReal) {
+            const ps = ComicSprites.scaleForHeight(this, pk.key, true, 128);
+            this.add.ellipse(446, 564, 92, 16, 0x0f172a, 0.24).setDepth(12);
+            const pigeon = this.add.image(446, 566, pk.key).setOrigin(0.5, 1).setScale(ps).setDepth(13);
+            this.tweens.add({ targets: pigeon, y: 558, angle: 2, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         }
 
         addDaylightMotes(this, { density: 0.9 });

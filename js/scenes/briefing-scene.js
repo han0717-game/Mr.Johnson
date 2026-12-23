@@ -23,13 +23,15 @@ class BriefingScene extends Phaser.Scene {
 
         const footOrigin = FULL_SIZE.footY / FULL_SIZE.h;
 
-        // 強生老師（全身站立於捷運出口前，拿白板指向全體學員）
-        const jX = 188, jY = 536;
-        this.add.ellipse(jX, jY, 96, 20, 0x0f172a, 0.34).setDepth(2);
-        const john = this.add.image(jX, jY, 'spr-johnson-coach')
-            .setOrigin(0.5, footOrigin).setScale(0.92 / SPRITE_RES).setDepth(4);
-        addTagLabel(this, jX, jY - 274, '強生老師', { fontSize: '12px', fill: 0x0284c7, angle: -2, padX: 10, padY: 2, depth: 5 });
-        this.tweens.add({ targets: john, scaleY: 0.94 / SPRITE_RES, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        // 強生老師（真正手繪全身立繪站立於捷運出口前，拿白板指向全體學員）
+        const jX = 188, jY = 540;
+        const jk = ComicSprites.johnsonKey(this, 'coach');
+        const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 290);
+        this.add.ellipse(jX, jY, 108, 20, 0x0f172a, 0.34).setDepth(2);
+        const john = this.add.image(jX, jY, jk.key)
+            .setOrigin(0.5, jk.isReal ? 1 : footOrigin).setScale(jScale).setDepth(4);
+        addTagLabel(this, jX, jY - 302, '強生老師', { fontSize: '12px', fill: 0x0284c7, angle: -2, padX: 10, padY: 2, depth: 5 });
+        this.tweens.add({ targets: john, scaleY: jScale * 1.02, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
         // 攝影助教（站在右側拿手機穩定器對準大家全程側拍！）
         const cX = 434, cY = 542;
@@ -46,29 +48,32 @@ class BriefingScene extends Phaser.Scene {
         this.tweens.add({ targets: this.recDot, alpha: 0.15, duration: 480, yoyo: true, repeat: -1 });
         this.tweens.add({ targets: cam, y: cY - 3, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-        // 全員 6 位全身怪人學生站成半圓排在前景！
+        // 全員 6 位真正手繪全身怪人學生站成半圓排在前景！
         const others = WEIRD_TARGETS.filter(t => t.id !== me.id);
         const squad = [others[0], others[1], me, others[2], others[3], others[4]];
         const slots = [
-            { x: 54, y: 696, s: 0.66, d: 6.1 },
-            { x: 132, y: 716, s: 0.72, d: 6.5 },
-            { x: 224, y: 738, s: 0.86, d: 7.5 }, // 你！站 C 位最大隻！
-            { x: 320, y: 722, s: 0.72, d: 6.6 },
-            { x: 404, y: 706, s: 0.68, d: 6.3 },
-            { x: 482, y: 698, s: 0.66, d: 6.1 }
+            { x: 54, y: 696, h: 196, d: 6.1 },
+            { x: 132, y: 716, h: 214, d: 6.5 },
+            { x: 224, y: 738, h: 256, d: 7.5 }, // 你！站 C 位最大隻！
+            { x: 320, y: 722, h: 214, d: 6.6 },
+            { x: 404, y: 706, h: 204, d: 6.3 },
+            { x: 482, y: 698, h: 196, d: 6.1 }
         ];
         squad.forEach((stu, i) => {
             const p = slots[i];
             const isMe = stu.id === me.id;
-            this.add.ellipse(p.x, p.y, 74 * p.s / 0.72, 18, 0x0f172a, isMe ? 0.48 : 0.34).setDepth(p.d - 0.3);
+            const sk = ComicSprites.studentKey(this, stu.id, isMe ? 'talk' : 'idle');
+            const dispH = ComicSprites.targetHeight(stu.id, p.h);
+            const sc = ComicSprites.scaleForHeight(this, sk.key, sk.isReal, dispH);
+            this.add.ellipse(p.x, p.y, dispH * 0.42, 18, 0x0f172a, isMe ? 0.48 : 0.34).setDepth(p.d - 0.3);
             if (isMe) {
-                const ring = this.add.ellipse(p.x, p.y, 82, 22).setStrokeStyle(3, 0xfbbf24, 0.95).setDepth(p.d - 0.2);
+                const ring = this.add.ellipse(p.x, p.y, 88, 22).setStrokeStyle(3, 0xffd60a, 0.95).setDepth(p.d - 0.2);
                 this.tweens.add({ targets: ring, scaleX: 1.15, scaleY: 1.15, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
             }
-            const spr = this.add.image(p.x, p.y, `spr-stu-${stu.id}-${isMe ? 'talk' : 'idle'}`)
-                .setOrigin(0.5, footOrigin).setScale(p.s / SPRITE_RES).setDepth(p.d);
+            const spr = this.add.image(p.x, p.y, sk.key)
+                .setOrigin(0.5, sk.isReal ? 1 : footOrigin).setScale(sc).setDepth(p.d);
             if (isMe) {
-                addTagLabel(this, p.x, p.y - 252, '你', { fontSize: '12px', fill: 0xffd60a, color: '#0f172a', padX: 9, padY: 1, depth: 8 });
+                addTagLabel(this, p.x, p.y - dispH - 18, '你', { fontSize: '12px', fill: 0xffd60a, color: '#0f172a', padX: 9, padY: 1, depth: 8 });
             }
             this.tweens.add({
                 targets: spr, y: p.y - (isMe ? 6 : 3),

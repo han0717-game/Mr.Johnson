@@ -28,38 +28,41 @@ class SelectTargetScene extends Phaser.Scene {
             fontFamily: FONT_UI, fontSize: '12px', fontStyle: 'bold', color: '#334155'
         }).setOrigin(0.5).setDepth(21);
 
-        // 兩排交錯站立在廣場地磚上的怪人學員（含地面接觸陰影與拉線編號牌，彼此不遮擋）
+        // 兩排交錯站立在廣場地磚上的真正手繪怪人學員（含地面接觸陰影與編號牌，彼此不遮擋）
         const standSlots = [
-            { x: 76, y: 504, s: 0.52, d: 10.2 },
-            { x: 230, y: 500, s: 0.52, d: 10.1 },
-            { x: 384, y: 504, s: 0.52, d: 10.2 },
-            { x: 152, y: 604, s: 0.60, d: 11.4 },
-            { x: 306, y: 606, s: 0.60, d: 11.5 },
-            { x: 460, y: 604, s: 0.60, d: 11.4 }
+            { x: 76, y: 500, h: 190, d: 10.2 },
+            { x: 230, y: 496, h: 190, d: 10.1 },
+            { x: 384, y: 500, h: 190, d: 10.2 },
+            { x: 152, y: 604, h: 205, d: 11.4 },
+            { x: 306, y: 606, h: 205, d: 11.5 },
+            { x: 460, y: 604, h: 205, d: 11.4 }
         ];
         this.hotspots = WEIRD_TARGETS.map((target, idx) => {
             const sl = standSlots[idx];
             const color = target.accentHex;
-            const footY = FULL_SIZE.footY / FULL_SIZE.h;
+            const sk = ComicSprites.studentKey(this, target.id, 'idle');
+            const dispH = ComicSprites.targetHeight(target.id, sl.h);
+            const baseScale = ComicSprites.scaleForHeight(this, sk.key, sk.isReal, dispH);
+            const originY = sk.isReal ? 1 : FULL_SIZE.footY / FULL_SIZE.h;
 
-            const groundShadow = this.add.ellipse(sl.x, sl.y, 76 * sl.s / 0.6, 18, 0x0f172a, 0.36).setDepth(sl.d - 0.5);
-            const glow = this.add.image(sl.x, sl.y - 84 * sl.s, glowKey(this, color)).setBlendMode(ADD).setScale(1.15).setAlpha(0.32).setDepth(sl.d - 0.2);
-            const spr = this.add.image(sl.x, sl.y, `spr-stu-${target.id}-idle`)
-                .setOrigin(0.5, footY)
-                .setScale(sl.s / SPRITE_RES)
+            const groundShadow = this.add.ellipse(sl.x, sl.y, dispH * 0.44, 18, 0x0f172a, 0.34).setDepth(sl.d - 0.5);
+            const glow = this.add.image(sl.x, sl.y - dispH * 0.48, glowKey(this, color)).setBlendMode(ADD).setScale(1.15).setAlpha(0.26).setDepth(sl.d - 0.2);
+            const spr = this.add.image(sl.x, sl.y, sk.key)
+                .setOrigin(0.5, originY)
+                .setScale(baseScale)
                 .setDepth(sl.d);
 
-            const tagY = sl.y - 268 * sl.s;
-            const tag = this.add.circle(sl.x, tagY, 13, color, 1).setStrokeStyle(3, 0x000000).setDepth(13);
+            const tagY = sl.y - dispH - 12;
+            const tag = this.add.circle(sl.x, tagY, 13, color, 1).setStrokeStyle(3, 0x0f172a).setDepth(13);
             const num = this.add.text(sl.x, tagY, `${idx + 1}`, {
-                fontFamily: FONT_NUM, fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#000', strokeThickness: 4
+                fontFamily: FONT_NUM, fontSize: '16px', fontStyle: '800', color: '#ffffff', stroke: '#0f172a', strokeThickness: 4
             }).setOrigin(0.5).setDepth(14);
 
             const namePlate = this.add.text(sl.x, sl.y + 8, target.shortName, {
                 fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#ffffff', stroke: '#0f172a', strokeThickness: 4
             }).setOrigin(0.5).setDepth(14);
 
-            const hit = this.add.rectangle(sl.x, sl.y - 78 * sl.s, 78, 155 * sl.s, 0x000000, 0)
+            const hit = this.add.rectangle(sl.x, sl.y - dispH * 0.5, 86, dispH, 0x000000, 0)
                 .setInteractive({ useHandCursor: true }).setDepth(15);
             hit.on('pointerover', () => {
                 this.setHover(idx);
@@ -69,11 +72,11 @@ class SelectTargetScene extends Phaser.Scene {
             hit.on('pointerdown', () => this.selectTarget(target));
 
             this.tweens.add({
-                targets: spr, scaleY: (sl.s * 1.02) / SPRITE_RES,
+                targets: spr, scaleY: baseScale * 1.02,
                 duration: 1100 + idx * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
             });
 
-            return { glow, tag, num, spr, baseScale: sl.s / SPRITE_RES, groundShadow, namePlate, cardHi: null };
+            return { glow, tag, num, spr, baseScale, groundShadow, namePlate, cardHi: null };
         });
 
         this.createCardList();
@@ -280,9 +283,12 @@ class SelectTargetScene extends Phaser.Scene {
         this.cameras.main.flash(180, 255, 240, 200);
 
         const veil = this.add.rectangle(W / 2, H / 2, W, H, 0x0284c7, 0.62).setDepth(45).setAlpha(0);
-        const hero = this.add.image(W / 2, 690, `spr-stu-${target.id}-talk`)
-            .setOrigin(0.5, FULL_SIZE.footY / FULL_SIZE.h)
-            .setScale(1.45 / SPRITE_RES).setDepth(50).setAlpha(0);
+        const hKey = ComicSprites.studentKey(this, target.id, 'talk');
+        const hDispH = ComicSprites.targetHeight(target.id, 410);
+        const hScale = ComicSprites.scaleForHeight(this, hKey.key, hKey.isReal, hDispH);
+        const hero = this.add.image(W / 2, 700, hKey.key)
+            .setOrigin(0.5, hKey.isReal ? 1 : FULL_SIZE.footY / FULL_SIZE.h)
+            .setScale(hScale * 0.92).setDepth(50).setAlpha(0);
 
         const captionTop = H - 196;
         const caption = [
@@ -297,7 +303,7 @@ class SelectTargetScene extends Phaser.Scene {
         caption.forEach(o => o.setAlpha(0));
 
         this.tweens.add({ targets: veil, alpha: 1, duration: 200 });
-        this.tweens.add({ targets: hero, alpha: 1, scale: 1.55 / SPRITE_RES, duration: 300, ease: 'Back.easeOut' });
+        this.tweens.add({ targets: hero, alpha: 1, scale: hScale, duration: 300, ease: 'Back.easeOut' });
         this.tweens.add({
             targets: caption, alpha: 1, delay: 140, duration: 240,
             onComplete: () => {

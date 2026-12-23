@@ -179,14 +179,18 @@ class PlayScene extends Phaser.Scene {
     createLiveStage(student) {
         const footOrigin = FULL_SIZE.footY / FULL_SIZE.h;
 
-        // 1. 中後左：強生老師全身站在場邊指導！
+        // 1. 中後左：強生老師真正手繪全身立繪站在場邊指導！
         this.johnsonBaseX = 72;
         this.johnsonBaseY = 588;
-        this.add.ellipse(this.johnsonBaseX, this.johnsonBaseY, 74, 16, 0x0f172a, 0.34).setDepth(1.9);
-        this.johnsonSpr = this.add.image(this.johnsonBaseX, this.johnsonBaseY, 'spr-johnson-coach')
-            .setOrigin(0.5, footOrigin).setScale(0.76 / SPRITE_RES).setDepth(2.2);
+        this.johnsonCoachRef = ComicSprites.johnsonKey(this, 'coach');
+        this.johnsonFacepalmRef = ComicSprites.johnsonKey(this, 'facepalm');
+        this.johnsonBaseScale = ComicSprites.scaleForHeight(this, this.johnsonCoachRef.key, this.johnsonCoachRef.isReal, 224);
+        this.johnsonFacepalmScale = ComicSprites.scaleForHeight(this, this.johnsonFacepalmRef.key, this.johnsonFacepalmRef.isReal, 224);
+        this.add.ellipse(this.johnsonBaseX, this.johnsonBaseY, 84, 16, 0x0f172a, 0.34).setDepth(1.9);
+        this.johnsonSpr = this.add.image(this.johnsonBaseX, this.johnsonBaseY, this.johnsonCoachRef.key)
+            .setOrigin(0.5, this.johnsonCoachRef.isReal ? 1 : footOrigin).setScale(this.johnsonBaseScale).setDepth(2.2);
         this.tweens.add({
-            targets: this.johnsonSpr, scaleY: 0.78 / SPRITE_RES,
+            targets: this.johnsonSpr, scaleY: this.johnsonBaseScale * 1.02,
             duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
         });
 
@@ -207,12 +211,15 @@ class PlayScene extends Phaser.Scene {
             targets: this.camBeam, alpha: 0.16, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
         });
 
-        // 3. 前景左中：你（所選的全身怪人學員，站定面向右側路人）
-        this.add.ellipse(this.stuBaseX, this.stuBaseY, 92, 20, 0x0f172a, 0.44).setDepth(3.0);
-        this.auraHalo = this.add.image(this.stuBaseX, this.stuBaseY - 110, glowKey(this, student.accentHex))
-            .setBlendMode(ADD).setScale(1.4).setAlpha(0.16).setDepth(2.9);
-        this.stuSpr = this.add.image(this.stuBaseX, this.stuBaseY, `spr-stu-${student.id}-idle`)
-            .setOrigin(0.5, footOrigin).setScale(0.96 / SPRITE_RES).setDepth(3.5);
+        // 3. 前景左中：你（所選的真正手繪怪人學員立繪，面向右側路人）
+        this.stuRef = ComicSprites.studentKey(this, student.id, 'idle');
+        const stuDispH = ComicSprites.targetHeight(student.id, 272);
+        this.stuBaseScale = ComicSprites.scaleForHeight(this, this.stuRef.key, this.stuRef.isReal, stuDispH);
+        this.add.ellipse(this.stuBaseX, this.stuBaseY, stuDispH * 0.42, 20, 0x0f172a, 0.44).setDepth(3.0);
+        this.auraHalo = this.add.image(this.stuBaseX, this.stuBaseY - stuDispH * 0.48, glowKey(this, student.accentHex))
+            .setBlendMode(ADD).setScale(1.35).setAlpha(0.16).setDepth(2.9);
+        this.stuSpr = this.add.image(this.stuBaseX, this.stuBaseY, this.stuRef.key)
+            .setOrigin(0.5, this.stuRef.isReal ? 1 : footOrigin).setScale(this.stuBaseScale).setDepth(3.5);
         addTagLabel(this, this.stuBaseX, this.stuBaseY + 12, `你：${student.shortName}`, {
             fontSize: '10.5px', fill: 0xffd60a, color: '#0f172a', padX: 7, padY: 1, depth: 5
         });
@@ -238,6 +245,16 @@ class PlayScene extends Phaser.Scene {
 
     setStudentPose(pose) {
         const student = GAME_STATE.selectedTarget;
+        if (this.stuRef && this.stuRef.isReal) {
+            if (pose === 'talk') {
+                this.stuSpr.setAngle(3).setTint(0xffffff);
+            } else if (pose === 'cringe') {
+                this.stuSpr.setAngle(-6).setTint(0xff9999);
+            } else {
+                this.stuSpr.setAngle(0).clearTint();
+            }
+            return;
+        }
         this.stuSpr.setTexture(`spr-stu-${student.id}-${pose}`);
     }
 
@@ -469,9 +486,9 @@ class PlayScene extends Phaser.Scene {
         this.coachTxt.setText(audioEngine.pickJohnsonTaunt());
         this.camTxt.setText(audioEngine.pickCameraLine('burn'));
 
-        // 你切換為崩潰社死姿勢！強生老師扶額傻眼！助教衝前一步拍特寫！
+        // 你切換為崩潰社死姿勢！強生老師亮出白板吐槽！助教衝前一步拍特寫！
         this.setStudentPose('cringe');
-        this.johnsonSpr.setTexture('spr-johnson-facepalm');
+        this.johnsonSpr.setTexture(this.johnsonFacepalmRef.key).setScale(this.johnsonFacepalmScale).setAngle(-3);
         this.tweens.add({ targets: this.camSpr, x: this.camBaseX - 36, duration: 220, yoyo: true, hold: 780, ease: 'Sine.easeOut' });
         this.tweens.add({ targets: this.camBeam, x: this.camBeamBaseX - 36, alpha: 0.78, duration: 220, yoyo: true, hold: 780, ease: 'Sine.easeOut' });
 
@@ -508,7 +525,7 @@ class PlayScene extends Phaser.Scene {
             this.isStunned = false;
             this.heat = Math.min(this.heat, 55);
             this.setStudentPose('idle');
-            this.johnsonSpr.setTexture('spr-johnson-coach');
+            this.johnsonSpr.setTexture(this.johnsonCoachRef.key).setScale(this.johnsonBaseScale).setAngle(0);
         });
     }
 
