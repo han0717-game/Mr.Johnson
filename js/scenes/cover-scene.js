@@ -23,9 +23,9 @@ class CoverScene extends Phaser.Scene {
         });
         this.tweens.add({ targets: onAir, alpha: 0.72, duration: 680, yoyo: true, repeat: -1 });
 
-        // 真正手繪鋼筆水彩強生老師全身立繪（告別向量火柴人！）
+        // Mr. Johnson 全身漫畫立繪（神韻參考：蓬鬆微捲短髮、無眼鏡、深藍 T＋銀項鍊）
         const jk = ComicSprites.johnsonKey(this, 'coach');
-        const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 520);
+        const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 430);
         this.add.ellipse(W / 2 + 10, 566, 178, 28, 0x0f172a, 0.28).setDepth(5);
         const heroJohnson = this.add.image(W / 2 + 10, 578, jk.key)
             .setOrigin(0.5, jk.isReal ? 1 : FULL_SIZE.footY / FULL_SIZE.h)
@@ -66,7 +66,7 @@ class CoverScene extends Phaser.Scene {
             strokeThickness: 10
         }).setOrigin(0.5).setAngle(-2.5).setShadow(6, 6, '#0f172a', 0, true, false).setDepth(13);
 
-        const subTag = addTagLabel(this, W / 2, 718, '強生門下・社死實戰班', {
+        const subTag = addTagLabel(this, W / 2, 718, 'Mr. Johnson・社死實戰班', {
             fontFamily: FONT_TITLE,
             fontSize: '21px',
             fill: 0xffd60a,

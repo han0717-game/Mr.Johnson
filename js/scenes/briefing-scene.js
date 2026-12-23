@@ -23,14 +23,14 @@ class BriefingScene extends Phaser.Scene {
 
         const footOrigin = FULL_SIZE.footY / FULL_SIZE.h;
 
-        // 強生老師（真正手繪全身立繪站立於捷運出口前，拿白板指向全體學員）
+        // Mr. Johnson（站立於捷運出口前，拿白板指向全體學員）
         const jX = 188, jY = 540;
         const jk = ComicSprites.johnsonKey(this, 'coach');
         const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 290);
         this.add.ellipse(jX, jY, 108, 20, 0x0f172a, 0.34).setDepth(2);
         const john = this.add.image(jX, jY, jk.key)
             .setOrigin(0.5, jk.isReal ? 1 : footOrigin).setScale(jScale).setDepth(4);
-        addTagLabel(this, jX, jY - 302, '強生老師', { fontSize: '12px', fill: 0x0284c7, angle: -2, padX: 10, padY: 2, depth: 5 });
+        addTagLabel(this, jX, jY - 302, 'Mr. Johnson', { fontSize: '12px', fill: 0x0284c7, angle: -2, padX: 10, padY: 2, depth: 5 });
         this.tweens.add({ targets: john, scaleY: jScale * 1.02, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
         // 攝影助教（站在右側拿手機穩定器對準大家全程側拍！）
@@ -84,7 +84,7 @@ class BriefingScene extends Phaser.Scene {
         // Mission speech slides from Mr. Johnson
         this.slides = [
             {
-                speaker: '強生老師・捷運站前集合',
+                speaker: 'Mr. Johnson・捷運站前集合',
                 text: `「好！${me.shortName} 跟其他五位學員都到齊啦！\n我們站在乾淨明亮的捷運百貨廣場前，\n旁邊助教已經架好手機全程側拍紀錄了！」`
             },
             {

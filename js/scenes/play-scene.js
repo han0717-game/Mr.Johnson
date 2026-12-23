@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 // SCENE E: MAIN GAMEPLAY SCENE（仿《街友本色 II》多人物同台實戰舞台！）
-// 左後：強生老師現場指導｜右後：助教手持攝影機與 REC 光束｜前景：你 vs 路人進退場｜背景：散步人潮
+// 左後：Mr. Johnson 現場指導｜右後：助教手持攝影機與 REC 光束｜前景：你 vs 路人進退場｜背景：散步人潮
 // ----------------------------------------------------------------------------
 class PlayScene extends Phaser.Scene {
     constructor() {
@@ -135,7 +135,7 @@ class PlayScene extends Phaser.Scene {
             audioEngine.setTalkSound(false);
         });
 
-        // 4. HUD + 強生老師指導條 + 助教側拍框 + 尬度計
+        // 4. HUD + Mr. Johnson 指導條 + 助教側拍框 + 尬度計
         this.createHUD(W, H, student);
         this.createCoachAndCameraStrips(W);
         this.createGauges(W, H, student);
@@ -179,7 +179,7 @@ class PlayScene extends Phaser.Scene {
     createLiveStage(student) {
         const footOrigin = FULL_SIZE.footY / FULL_SIZE.h;
 
-        // 1. 中後左：強生老師真正手繪全身立繪站在場邊指導！
+        // 1. 中後左：Mr. Johnson 站在場邊指導！
         this.johnsonBaseX = 72;
         this.johnsonBaseY = 588;
         this.johnsonCoachRef = ComicSprites.johnsonKey(this, 'coach');
@@ -283,7 +283,7 @@ class PlayScene extends Phaser.Scene {
 
     createCoachAndCameraStrips(W) {
         const y = 190;
-        // 左條：陽光黃色「強生指導」綜藝貼紙
+        // 左條：陽光黃色「Mr. Johnson 指導」綜藝貼紙
         drawComicPanel(this, 10, y - 22, 256, 44, { fill: 0xfef9c3, alpha: 0.98, shadow: 4, border: 2.5, accent: 0x0f172a, accentAlpha: 0.2, depth: 20 });
         const avKey = this.textures.exists('img-avatar-johnson') ? 'img-avatar-johnson' : 'avatar-johnson';
         const avScale = this.textures.exists('img-avatar-johnson') ? 0.22 : 0.32;
@@ -486,7 +486,7 @@ class PlayScene extends Phaser.Scene {
         this.coachTxt.setText(audioEngine.pickJohnsonTaunt());
         this.camTxt.setText(audioEngine.pickCameraLine('burn'));
 
-        // 你切換為崩潰社死姿勢！強生老師亮出白板吐槽！助教衝前一步拍特寫！
+        // 你切換為崩潰社死姿勢！Mr. Johnson 扶額吐槽！助教衝前一步拍特寫！
         this.setStudentPose('cringe');
         this.johnsonSpr.setTexture(this.johnsonFacepalmRef.key).setScale(this.johnsonFacepalmScale).setAngle(-3);
         this.tweens.add({ targets: this.camSpr, x: this.camBaseX - 36, duration: 220, yoyo: true, hold: 780, ease: 'Sine.easeOut' });

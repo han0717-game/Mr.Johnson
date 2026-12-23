@@ -224,7 +224,7 @@ function setupAdBlockGuard() {
     }
 }
 
-console.info(`搭訕大師 - 強生門下社死實戰班 v${APP_VERSION}`);
+console.info(`搭訕大師 - Mr. Johnson 社死實戰班 v${APP_VERSION}`);
 setupMuteButton();
 setupAdBlockGuard();
 setupVisibilityGuard();

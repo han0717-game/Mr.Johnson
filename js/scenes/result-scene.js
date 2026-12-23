@@ -29,7 +29,7 @@ class ResultScene extends Phaser.Scene {
         this.add.rectangle(W / 2, H / 2, W, H, 0xbae6fd, 0.36).setDepth(10);
 
         let rankTitle = '【未滿十人・學費照扣菜鳥】';
-        let rankQuote = '「強生老師：十個都沒搭到？助教先把這段剪成下期反面教材！想退費？門都沒有！」';
+        let rankQuote = '「Mr. Johnson：十個都沒搭到？助教先把這段剪成下期反面教材！想退費？門都沒有！」';
         let rankColor = '#475569';
 
         if (passed && res.score >= 16000) {

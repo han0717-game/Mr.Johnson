@@ -15,7 +15,7 @@ const ShareKit = {
 
     makeImage(info) {
         const t = info.target;
-        const cjk = `搭訕大師強生門下社死實戰班結業證書最終學分對象難度倍率${info.rankTitle}${t.name}${t.difficultyLabel}`;
+        const cjk = `搭訕大師社死實戰班結業證書最終學分對象難度倍率${info.rankTitle}${t.name}${t.difficultyLabel}`;
         const fontsReady = document.fonts && document.fonts.load
             ? Promise.all([700, 900].flatMap(w => [
                 document.fonts.load(`${w} 30px "Noto Sans TC"`, cjk),

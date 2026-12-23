@@ -58,7 +58,7 @@ class ComicArtGenerator {
             });
         });
 
-        // 強生老師場邊小頭像（128x128）
+        // Mr. Johnson 場邊小頭像（128x128）
         makeTex('avatar-johnson', 128, 128, (ctx) => {
             ctx.save();
             ctx.beginPath();
@@ -754,7 +754,7 @@ class ComicArtGenerator {
         }
     }
 
-    // 強生老師本尊（原創漫畫諷刺造型：黑框眼鏡、略亂側分髮、卡其/橄欖休閒外套、POLO衫、斜背包、「我沒有要推銷喔」白板）
+    // Mr. Johnson 漫畫神韻造型（蓬鬆微捲深棕短髮、無眼鏡、濃眉淡定半笑、深藍素 T＋銀項鍊、白板）
     static drawMrJohnson(ctx, cx, cy, scale = 1, withBoard = true) {
         ctx.save();
         ctx.translate(cx, cy);
@@ -766,105 +766,75 @@ class ComicArtGenerator {
         // Soft sunlit halo behind him
         const halo = ctx.createRadialGradient(0, -60, 18, 0, -60, 165);
         halo.addColorStop(0, 'rgba(255,255,255,0.65)');
-        halo.addColorStop(0.55, 'rgba(251,191,36,0.2)');
+        halo.addColorStop(0.55, 'rgba(56,189,248,0.18)');
         halo.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
         ctx.arc(0, -60, 165, 0, Math.PI * 2);
         ctx.fill();
 
-        // Olive/khaki casual zip windbreaker over wrinkled grey-beige polo
-        ctx.fillStyle = '#4f5d47';
+        // Dark navy casual crewneck tee
+        ctx.fillStyle = '#1e2f4a';
         ctx.beginPath();
-        ctx.moveTo(-92, 165);
-        ctx.lineTo(-82, 4);
+        ctx.moveTo(-88, 165);
+        ctx.lineTo(-78, 4);
         ctx.lineTo(-32, -22);
         ctx.lineTo(32, -22);
-        ctx.lineTo(82, 4);
-        ctx.lineTo(94, 165);
+        ctx.lineTo(78, 4);
+        ctx.lineTo(90, 165);
         ctx.closePath();
         ctx.fill(); ctx.stroke();
 
-        // Polo shirt underneath
-        ctx.fillStyle = '#9ca3af';
-        ctx.beginPath();
-        ctx.moveTo(-30, -18); ctx.lineTo(30, -18); ctx.lineTo(26, 165); ctx.lineTo(-26, 165);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        // Polo collar
-        ctx.fillStyle = '#6b7280';
-        ctx.beginPath(); ctx.moveTo(-30, -18); ctx.lineTo(-4, 6); ctx.lineTo(-14, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(30, -18); ctx.lineTo(4, 6); ctx.lineTo(14, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-        // Crossbody black nylon sling bag
-        ctx.strokeStyle = '#111827';
-        ctx.lineWidth = 14;
-        ctx.beginPath(); ctx.moveTo(-66, -12); ctx.lineTo(68, 128); ctx.stroke();
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3.5;
-        ctx.fillStyle = '#1f2937';
-        ctx.beginPath(); ctx.roundRect(-24, 34, 68, 42, 10); ctx.fill(); ctx.stroke();
-
-        // Neck
+        // Neck + subtle silver chain necklace
         ctx.fillStyle = '#e5b899';
         ctx.fillRect(-19, -46, 38, 36);
         ctx.strokeRect(-19, -46, 38, 36);
+        ctx.fillStyle = '#e5b899';
+        ctx.beginPath(); ctx.ellipse(0, -14, 30, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(0, -16, 30, 0.25, Math.PI - 0.25); ctx.stroke();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -16, 30, 0.25, Math.PI - 0.25); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
 
-        // Awkward nerdy head
-        ctx.fillStyle = '#ecc0a1';
+        // Clean-shaven head (no glasses)
+        ctx.fillStyle = '#ebb995';
         ctx.beginPath();
-        ctx.moveTo(-44, -122);
-        ctx.quadraticCurveTo(-48, -56, -22, -36);
-        ctx.lineTo(22, -36);
-        ctx.quadraticCurveTo(48, -56, 44, -122);
-        ctx.quadraticCurveTo(0, -158, -44, -122);
+        ctx.moveTo(-44, -120);
+        ctx.quadraticCurveTo(-46, -54, -20, -34);
+        ctx.lineTo(20, -34);
+        ctx.quadraticCurveTo(46, -54, 44, -120);
+        ctx.quadraticCurveTo(0, -154, -44, -120);
         ctx.closePath();
         ctx.fill(); ctx.stroke();
 
-        // Slightly messy side-parted black hair
-        ctx.fillStyle = '#18181b';
-        ctx.beginPath();
-        ctx.moveTo(-48, -104);
-        ctx.quadraticCurveTo(-50, -162, -10, -168);
-        ctx.quadraticCurveTo(42, -172, 50, -110);
-        ctx.lineTo(36, -104);
-        ctx.quadraticCurveTo(10, -126, -14, -112);
-        ctx.quadraticCurveTo(-30, -122, -48, -104);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        // Fluffy messy curly dark-brown hair
+        const curls = [
+            [-40, -118, 22], [-22, -142, 24], [2, -148, 26], [28, -140, 24], [44, -116, 21],
+            [-48, -98, 17], [-26, -118, 19], [-2, -124, 21], [22, -116, 19], [42, -98, 16],
+            [-12, -156, 18], [16, -154, 18]
+        ];
+        curls.forEach(([dx, dy, r], i) => {
+            ctx.fillStyle = i % 3 === 0 ? '#4a3525' : (i % 2 === 0 ? '#3a281d' : '#2a1d16');
+            ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
 
-        // Light stubble dots
-        ctx.fillStyle = 'rgba(30, 30, 35, 0.35)';
-        for (let i = 0; i < 18; i++) {
-            ctx.beginPath(); ctx.arc(-20 + (i % 6) * 8, -52 + Math.floor(i / 6) * 5, 1.3, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // Rectangular black-rimmed glasses with white comic glare
-        ctx.fillStyle = 'rgba(224,242,254,0.68)';
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.roundRect(-44, -108, 38, 25, 4); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(6, -108, 38, 25, 4); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-6, -98); ctx.lineTo(6, -98); ctx.stroke();
-        // Diagonal white lens shine
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-36, -104); ctx.lineTo(-24, -87); ctx.moveTo(14, -104); ctx.lineTo(26, -87); ctx.stroke();
-        // Awkward confident eyes behind glasses
+        // Thick soft brows + relaxed eyes (NO glasses!)
+        ctx.strokeStyle = '#1f1612'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(-30, -104); ctx.lineTo(-10, -106); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(10, -106); ctx.lineTo(30, -104); ctx.stroke();
         ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(-24, -95, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(24, -95, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(-20, -93, 5, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(20, -93, 5, 3.8, 0, 0, Math.PI * 2); ctx.fill();
 
-        // Smug crooked grin
-        ctx.fillStyle = '#ffffff';
+        // Relaxed confident half-smirk
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.moveTo(-18, -62);
-        ctx.quadraticCurveTo(6, -48, 24, -66);
-        ctx.quadraticCurveTo(8, -60, -18, -62);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        ctx.moveTo(-14, -60);
+        ctx.quadraticCurveTo(6, -52, 20, -64);
+        ctx.stroke();
 
         // Clumsy finger-gun pointing hand
         ctx.fillStyle = '#ecc0a1';

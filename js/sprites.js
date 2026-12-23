@@ -19,7 +19,7 @@ const ComicSprites = {
             ct.refresh();
         };
 
-        // 1. 強生老師（指導 / 扶額傻眼 兩姿勢）
+        // 1. Mr. Johnson（指導 / 扶額傻眼 兩姿勢）
         ['coach', 'facepalm'].forEach(pose => {
             make(`spr-johnson-${pose}`, FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
                 ComicSprites.drawJohnson(ctx, 100, FULL_SIZE.footY, pose);
@@ -206,99 +206,109 @@ const ComicSprites = {
     },
 
     // ========================================================================
-    // 1. 強生老師（全身：黑框眼鏡、橄欖外套、POLO衫、斜背包、「沒有要推銷」白板）
+    // 1. Mr. Johnson（神韻版漫畫造型：蓬鬆微捲深棕短髮、無眼鏡、濃眉淡定半笑、深藍素 T＋銀項鍊）
     // ========================================================================
     drawJohnson(ctx, cx, footY, pose = 'coach') {
         ctx.save();
         if (pose === 'facepalm') ctx.translate(0, 4);
-        const hipY = ComicSprites.drawShoesAndLegs(ctx, cx, footY, '#334155', '#57534e', 18, 15, false);
+        const hipY = ComicSprites.drawShoesAndLegs(ctx, cx, footY, '#1f2937', '#e5e7eb', 18, 15, false);
 
-        // Torso: olive windbreaker over grey polo
-        ComicSprites.ink(ctx, 3);
-        ctx.fillStyle = '#4f5d47';
+        // Torso: relaxed dark navy crewneck tee
+        ComicSprites.ink(ctx, 2.8);
+        ctx.fillStyle = '#1e2f4a';
         ctx.beginPath();
-        ctx.moveTo(cx - 36, hipY + 8);
-        ctx.lineTo(cx - 40, hipY - 96);
-        ctx.quadraticCurveTo(cx, hipY - 112, cx + 40, hipY - 96);
-        ctx.lineTo(cx + 36, hipY + 8);
+        ctx.moveTo(cx - 34, hipY + 8);
+        ctx.lineTo(cx - 38, hipY - 96);
+        ctx.quadraticCurveTo(cx, hipY - 110, cx + 38, hipY - 96);
+        ctx.lineTo(cx + 34, hipY + 8);
         ctx.closePath();
         ctx.fill(); ctx.stroke();
-        ComicSprites.hatch(ctx, cx + 10, hipY - 94, 26, 98, 6, 'rgba(15,23,42,0.2)');
-        ComicSprites.ink(ctx, 3);
+        ComicSprites.hatch(ctx, cx + 8, hipY - 92, 26, 98, 6, 'rgba(15,23,42,0.28)');
+        ComicSprites.ink(ctx, 2.8);
         ctx.beginPath();
-        ctx.moveTo(cx - 36, hipY + 8);
-        ctx.lineTo(cx - 40, hipY - 96);
-        ctx.quadraticCurveTo(cx, hipY - 112, cx + 40, hipY - 96);
-        ctx.lineTo(cx + 36, hipY + 8);
+        ctx.moveTo(cx - 34, hipY + 8);
+        ctx.lineTo(cx - 38, hipY - 96);
+        ctx.quadraticCurveTo(cx, hipY - 110, cx + 38, hipY - 96);
+        ctx.lineTo(cx + 34, hipY + 8);
         ctx.closePath();
         ctx.stroke();
 
-        // Inner polo
-        ctx.fillStyle = '#9ca3af';
-        ctx.fillRect(cx - 14, hipY - 102, 28, 108); ctx.strokeRect(cx - 14, hipY - 102, 28, 108);
-        ctx.fillStyle = '#6b7280';
-        ctx.beginPath(); ctx.moveTo(cx - 16, hipY - 102); ctx.lineTo(cx, hipY - 82); ctx.lineTo(cx + 16, hipY - 102); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-        // Crossbody sling bag
-        ctx.strokeStyle = '#111827'; ctx.lineWidth = 9;
-        ctx.beginPath(); ctx.moveTo(cx - 32, hipY - 98); ctx.lineTo(cx + 34, hipY - 6); ctx.stroke();
-        ComicSprites.ink(ctx, 2.8);
-        ctx.fillStyle = '#1f2937';
-        ctx.beginPath(); ctx.roundRect(cx - 12, hipY - 64, 38, 26, 7); ctx.fill(); ctx.stroke();
+        // Crew neckline + subtle silver chain necklace
+        ctx.fillStyle = '#e5b899';
+        ctx.beginPath(); ctx.ellipse(cx, hipY - 101, 14, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(cx, hipY - 100, 15, 0.2, Math.PI - 0.2); ctx.stroke();
+        ctx.setLineDash([2.5, 2.5]);
+        ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(cx, hipY - 100, 15, 0.2, Math.PI - 0.2); ctx.stroke();
+        ctx.setLineDash([]);
 
         // Left arm holding whiteboard
-        ctx.fillStyle = '#4f5d47';
-        ctx.beginPath(); ctx.roundRect(cx - 58, hipY - 90, 22, 68, 10); ctx.fill(); ctx.stroke();
+        ComicSprites.ink(ctx, 2.8);
+        ctx.fillStyle = '#e5b899';
+        ctx.beginPath(); ctx.roundRect(cx - 56, hipY - 68, 18, 46, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1e2f4a';
+        ctx.beginPath(); ctx.roundRect(cx - 58, hipY - 96, 22, 34, 9); ctx.fill(); ctx.stroke();
         ctx.save();
         ctx.translate(cx - 56, hipY - 40);
         ctx.rotate(pose === 'facepalm' ? 0.14 : -0.1);
         ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
         ctx.fillRect(-38, -32, 76, 62); ctx.strokeRect(-38, -32, 76, 62);
-        ctx.fillStyle = '#b91c1c'; ctx.font = `900 11px ${FONT_SERIF}`; ctx.textAlign = 'center';
+        ctx.fillStyle = '#e11d48'; ctx.font = `900 11px ${FONT_SERIF}`; ctx.textAlign = 'center';
         ctx.fillText('我沒有要', 0, -10);
         ctx.fillText('推銷喔!', 0, 6);
         ctx.fillStyle = '#0f172a'; ctx.font = `bold 9px ${FONT_SERIF}`;
         ctx.fillText('至少十個!', 0, 22);
         ctx.restore();
 
-        // Head
+        // Head (no glasses, relaxed clean jawline)
         const hy = hipY - 134;
-        ComicSprites.drawHeadBase(ctx, cx, hy, 27, 30, '#e5b899');
-        // Hair
-        ctx.fillStyle = '#18181b';
-        ctx.beginPath();
-        ctx.moveTo(cx - 28, hy - 8);
-        ctx.quadraticCurveTo(cx - 28, hy - 42, cx - 2, hy - 44);
-        ctx.quadraticCurveTo(cx + 28, hy - 44, cx + 30, hy - 8);
-        ctx.lineTo(cx + 20, hy - 14);
-        ctx.lineTo(cx + 2, hy - 22);
-        ctx.lineTo(cx - 14, hy - 14);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        // Stubble
-        ctx.fillStyle = 'rgba(20,20,24,0.35)';
-        for (let i = 0; i < 12; i++) ctx.fillRect(cx - 12 + (i % 6) * 4, hy + 15 + Math.floor(i / 6) * 4, 2, 2);
-        ComicSprites.drawGlasses(ctx, cx, hy - 4);
-        // Eyes + mouth
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(cx - 12, hy - 4, 2.6, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 12, hy - 4, 2.6, 0, Math.PI * 2); ctx.fill();
+        ComicSprites.drawHeadBase(ctx, cx, hy, 26, 29, '#ebb995');
+
+        // Fluffy messy curly dark-brown hair (layered curls, distinct silhouette)
         ComicSprites.ink(ctx, 2.6);
+        const curls = [
+            [-22, -20, 12], [-10, -28, 13], [4, -30, 14], [18, -24, 13], [26, -12, 11],
+            [-27, -10, 10], [-14, -18, 11], [0, -20, 12], [14, -16, 11], [22, -6, 9],
+            [-6, -34, 10], [10, -35, 10], [-18, -11, 8], [2, -13, 9], [16, -9, 8]
+        ];
+        curls.forEach(([dx, dy, r], i) => {
+            ctx.fillStyle = i % 3 === 0 ? '#4a3525' : (i % 2 === 0 ? '#3a281d' : '#2a1d16');
+            ctx.beginPath(); ctx.arc(cx + dx, hy + dy, r, 0, Math.PI * 2); ctx.fill();
+            ctx.stroke();
+        });
+        // Warm curly highlights
+        ctx.strokeStyle = 'rgba(180, 135, 95, 0.45)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(cx - 8, hy - 28, 6, Math.PI, Math.PI * 1.7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + 8, hy - 29, 7, Math.PI * 1.1, Math.PI * 1.8); ctx.stroke();
+
+        // Thick relaxed brows + calm eyes (NO glasses!)
+        ComicSprites.ink(ctx, 3.0);
+        ctx.beginPath(); ctx.moveTo(cx - 18, hy - 7); ctx.lineTo(cx - 6, hy - 8); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 6, hy - 8); ctx.lineTo(cx + 18, hy - 7); ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.ellipse(cx - 11, hy - 1, 2.8, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 11, hy - 1, 2.8, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+        // Subtle nose shadow
+        ctx.strokeStyle = 'rgba(90, 50, 35, 0.45)'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(cx, hy + 1); ctx.lineTo(cx + 2, hy + 8); ctx.lineTo(cx - 2, hy + 9); ctx.stroke();
+
+        ComicSprites.ink(ctx, 2.4);
         if (pose === 'facepalm') {
-            ctx.beginPath(); ctx.arc(cx, hy + 17, 7, Math.PI + 0.3, -0.3); ctx.stroke();
-            // Right arm raised facepalming!
-            ctx.fillStyle = '#4f5d47';
-            ctx.beginPath(); ctx.moveTo(cx + 34, hipY - 90); ctx.lineTo(cx + 56, hipY - 124); ctx.lineTo(cx + 18, hy - 8); ctx.lineTo(cx + 6, hy + 2); ctx.lineTo(cx + 38, hipY - 110); ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#e5b899';
-            ctx.beginPath(); ctx.roundRect(cx - 8, hy - 14, 26, 22, 6); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, hy + 17, 6, Math.PI + 0.3, -0.3); ctx.stroke();
+            ctx.fillStyle = '#1e2f4a';
+            ctx.beginPath(); ctx.roundRect(cx + 28, hipY - 96, 22, 34, 9); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ebb995';
+            ctx.beginPath(); ctx.moveTo(cx + 34, hipY - 84); ctx.lineTo(cx + 52, hipY - 118); ctx.lineTo(cx + 18, hy - 4); ctx.lineTo(cx + 6, hy + 4); ctx.lineTo(cx + 36, hipY - 104); ctx.closePath(); ctx.fill(); ctx.stroke();
         } else {
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(cx + 2, hy + 12, 9, 0.15, Math.PI - 0.15); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Relaxed confident half-smirk
+            ctx.beginPath(); ctx.moveTo(cx - 7, hy + 15); ctx.quadraticCurveTo(cx + 2, hy + 19, cx + 10, hy + 13); ctx.stroke();
             // Right arm pointing forward coaching!
-            ctx.fillStyle = '#4f5d47';
-            ctx.beginPath(); ctx.roundRect(cx + 34, hipY - 94, 48, 22, 10); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#e5b899';
-            ctx.beginPath(); ctx.roundRect(cx + 72, hipY - 94, 22, 16, 6); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.roundRect(cx + 88, hipY - 112, 9, 24, 4); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1e2f4a';
+            ctx.beginPath(); ctx.roundRect(cx + 28, hipY - 96, 22, 34, 9); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ebb995';
+            ctx.beginPath(); ctx.roundRect(cx + 38, hipY - 92, 42, 18, 8); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(cx + 74, hipY - 110, 9, 26, 4); ctx.fill(); ctx.stroke();
         }
         ctx.restore();
     },

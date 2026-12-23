@@ -524,7 +524,7 @@ function drawShoutBurst(g, w, h, tail) {
 function loadWebFonts() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     const sample = [
-        '搭訕大師強生門下社死實戰班淡水捷運站點擊進入遊戲跳過劇情繼續挑戰古龍水殘量剩餘時間總分尬度黃金聊得來區學分結算分享戰績',
+        '搭訕大師社死實戰班都會捷運站點擊進入遊戲跳過劇情繼續挑戰古龍水殘量剩餘時間總分尬度黃金聊得來區學分結算分享戰績',
         '壓住此處不放啟動自信話術太尬前要閉嘴降溫冷場尷尬再挑戰一次回到遊戲封面',
         ...WEIRD_TARGETS.map(t => t.name + t.subtitle + t.desc + t.difficultyLabel)
     ].join('');

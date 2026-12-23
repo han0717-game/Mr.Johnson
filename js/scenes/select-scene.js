@@ -24,7 +24,7 @@ class SelectTargetScene extends Phaser.Scene {
             fontFamily: FONT_UI, fontSize: '19px', fontStyle: '900', color: '#e11d48'
         }).setOrigin(0.5).setDepth(21);
         placeIconBeforeText(this, headTxt, W / 2, 74, 0.5, 0.85);
-        this.add.text(W / 2, 102, '選好後會和其他怪人一起站在捷運站前聽強生訓話！', {
+        this.add.text(W / 2, 102, '選好後會和其他怪人一起在捷運站前聽 Mr. Johnson 訓話！', {
             fontFamily: FONT_UI, fontSize: '12px', fontStyle: 'bold', color: '#334155'
         }).setOrigin(0.5).setDepth(21);
 
