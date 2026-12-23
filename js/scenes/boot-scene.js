@@ -13,7 +13,7 @@ class BootScene extends Phaser.Scene {
         this.loadingTxt = this.add.text(GAME_W / 2, GAME_H / 2, '正在召集捷運百貨廣場的宅男與怪人們...', {
             fontFamily: FONT_UI,
             fontSize: '18px',
-            color: '#f59e0b',
+            color: '#0f172a',
             fontStyle: 'bold'
         }).setOrigin(0.5);
 
@@ -46,40 +46,56 @@ class BootScene extends Phaser.Scene {
 
     showTapToStart() {
         const W = GAME_W;
-        addArtImage(this, 'bg-cover').setAlpha(0.38);
-        addFilmFinish(this, { vignette: 0.35, grain: 0.14 });
+        const H = GAME_H;
+        addArtImage(this, 'bg-cover').setAlpha(0.92);
+        this.add.rectangle(W / 2, H / 2, W, H, 0xe0f2fe, 0.34).setDepth(2);
+        addDaylightMotes(this, { density: 0.7 });
+        addFilmFinish(this, { vignette: 0.08, grain: 0.03 });
+        drawViewfinderCorners(this, 22, 22, W - 44, H - 44, { len: 28, color: 0xffffff, depth: 11 });
 
-        this.add.image(W / 2, 316, 'icon-shades').setScale(1.8).setDepth(12);
+        // 明亮綜藝實境啟動卡（延續粗黑墨線漫畫畫風，告別黑底橘金風格）
+        drawComicPanel(this, 42, 310, W - 84, 344, {
+            fill: PAPER, alpha: 0.96, accent: 0x0284c7, accentAlpha: 0.85, shadow: 8, halftone: true, depth: 11
+        });
+        addTagLabel(this, W / 2, 310, '● ON AIR・都會街拍實境秀', {
+            fontSize: '13.5px', fill: 0xe11d48, color: '#ffffff', angle: -2, padX: 16, padY: 4, depth: 13
+        });
 
-        this.add.text(W / 2, 390, '搭訕大師', {
+        this.add.image(W / 2, 366, 'icon-shades').setScale(1.65).setDepth(12);
+
+        this.add.text(W / 2, 428, '搭訕大師', {
             fontFamily: FONT_TITLE,
-            fontSize: '60px',
+            fontSize: '62px',
             fontStyle: '900',
-            color: '#f59e0b',
-            stroke: '#000000',
+            color: '#e11d48',
+            stroke: '#0f172a',
             strokeThickness: 8
-        }).setOrigin(0.5).setDepth(12);
+        }).setOrigin(0.5).setShadow(4, 4, '#0f172a', 0, true, false).setDepth(12);
 
-        this.add.text(W / 2, 444, '強生門下・社死實戰班 · Mr. Johnson', {
+        this.add.text(W / 2, 480, '強生門下・社死實戰班 · Mr. Johnson', {
             fontFamily: FONT_UI,
             fontSize: '15px',
-            fontStyle: 'bold',
-            color: '#fde68a'
-        }).setOrigin(0.5).setShadow(2, 2, '#000', 3).setDepth(12);
+            fontStyle: '900',
+            color: '#0284c7'
+        }).setOrigin(0.5).setDepth(12);
 
-        const btn = createComicButton(this, W / 2, 526, 250, 62, '點一下開始', { fontSize: '25px', depth: 13 });
+        const btn = createComicButton(this, W / 2, 548, 256, 58, '▶ 點一下開錄！', {
+            fill: 0xffd60a, color: '#0f172a', fontSize: '24px', depth: 13
+        });
         this.tweens.add({ targets: btn, scale: 1.05, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-        this.add.text(W / 2, 592, '※ 虛構黑色幽默諷刺作品，請勿模仿擾民行為', {
+        this.add.text(W / 2, 608, '※ 虛構搞笑諷刺作品，請勿模仿擾民行為', {
             fontFamily: FONT_UI,
             fontSize: '12px',
-            color: '#f5f5f4'
-        }).setOrigin(0.5).setShadow(1, 1, '#000', 3).setDepth(12);
-        this.add.text(W / 2, 614, `v${APP_VERSION}`, {
-            fontFamily: FONT_UI,
+            fontStyle: 'bold',
+            color: '#475569'
+        }).setOrigin(0.5).setDepth(12);
+        this.add.text(W / 2, 630, `v${APP_VERSION}`, {
+            fontFamily: FONT_NUM,
             fontSize: '12px',
-            color: '#d6d3d1'
-        }).setOrigin(0.5).setShadow(1, 1, '#000', 3).setDepth(12);
+            fontStyle: 'bold',
+            color: '#64748b'
+        }).setOrigin(0.5).setDepth(12);
 
         this.input.once('pointerup', () => {
             audioEngine.init();

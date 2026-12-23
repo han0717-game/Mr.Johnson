@@ -363,12 +363,13 @@ const GAME_H = 960;
 const RENDER_SCALE = 2;
 const ADD = Phaser.BlendModes.ADD;
 
-const FONT_SERIF = '"Noto Serif", "Noto Serif TC", "Songti TC", "PMingLiU", serif';
-const FONT_UI = FONT_SERIF;
-const FONT_TITLE = FONT_SERIF;
-const FONT_NUM = FONT_SERIF;
-const INK = '#1c1917';
-const PAPER = 0xf2e8cf;
+const FONT_SANS = '"Noto Sans TC", "Plus Jakarta Sans", "PingFang TC", "Microsoft JhengHei", sans-serif';
+const FONT_SERIF = FONT_SANS; // 相容繪圖函式，全站統一改用現代都會綜藝黑體
+const FONT_UI = FONT_SANS;
+const FONT_TITLE = FONT_SANS;
+const FONT_NUM = '"Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+const INK = '#0f172a';
+const PAPER = 0xfffdf7;
 
 const IS_LOCAL_FILE = location.protocol === 'file:';
 

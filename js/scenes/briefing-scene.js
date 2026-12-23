@@ -11,11 +11,12 @@ class BriefingScene extends Phaser.Scene {
         const W = GAME_W;
         const H = GAME_H;
         const me = GAME_STATE.selectedTarget;
-        this.cameras.main.fadeIn(320, 0, 0, 0);
+        this.cameras.main.fadeIn(300, 224, 242, 254);
 
         addArtImage(this, 'bg-plaza', 0);
         addDaylightMotes(this, { density: 0.85 });
-        addFilmFinish(this, { vignette: 0.18, grain: 0.1 });
+        addFilmFinish(this, { vignette: 0.06, grain: 0.03 });
+        drawViewfinderCorners(this, 14, 14, W - 28, H - 28, { len: 24, color: 0xffffff, depth: 9 });
 
         // 遠景散步路人（增加捷運百貨廣場的人潮感）
         this.spawnBgWalkers();
@@ -27,7 +28,7 @@ class BriefingScene extends Phaser.Scene {
         this.add.ellipse(jX, jY, 96, 20, 0x0f172a, 0.34).setDepth(2);
         const john = this.add.image(jX, jY, 'spr-johnson-coach')
             .setOrigin(0.5, footOrigin).setScale(0.92 / SPRITE_RES).setDepth(4);
-        addTagLabel(this, jX, jY - 274, '強生老師', { fontSize: '12px', fill: 0xb91c1c, angle: -2, padX: 10, padY: 2, depth: 5 });
+        addTagLabel(this, jX, jY - 274, '強生老師', { fontSize: '12px', fill: 0x0284c7, angle: -2, padX: 10, padY: 2, depth: 5 });
         this.tweens.add({ targets: john, scaleY: 0.94 / SPRITE_RES, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
         // 攝影助教（站在右側拿手機穩定器對準大家全程側拍！）
@@ -41,7 +42,7 @@ class BriefingScene extends Phaser.Scene {
             .setOrigin(0, 0.5).setRotation(beamAngle).setDisplaySize(320, 175).setAlpha(0.32).setDepth(3.5);
         this.tweens.add({ targets: beam, alpha: 0.16, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         this.recDot = this.add.circle(cX - 24, cY - 252, 5, 0xff2222, 1).setDepth(6);
-        addTagLabel(this, cX + 12, cY - 252, 'REC 側拍', { fontSize: '11px', fill: 0xdc2626, angle: 2, padX: 8, padY: 2, depth: 5 });
+        addTagLabel(this, cX + 12, cY - 252, 'REC 側拍', { fontSize: '11px', fill: 0xe11d48, angle: 2, padX: 8, padY: 2, depth: 5 });
         this.tweens.add({ targets: this.recDot, alpha: 0.15, duration: 480, yoyo: true, repeat: -1 });
         this.tweens.add({ targets: cam, y: cY - 3, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
@@ -67,7 +68,7 @@ class BriefingScene extends Phaser.Scene {
             const spr = this.add.image(p.x, p.y, `spr-stu-${stu.id}-${isMe ? 'talk' : 'idle'}`)
                 .setOrigin(0.5, footOrigin).setScale(p.s / SPRITE_RES).setDepth(p.d);
             if (isMe) {
-                addTagLabel(this, p.x, p.y - 252, '你', { fontSize: '12px', fill: 0xf59e0b, color: '#0b0b0b', padX: 8, padY: 1, depth: 8 });
+                addTagLabel(this, p.x, p.y - 252, '你', { fontSize: '12px', fill: 0xffd60a, color: '#0f172a', padX: 9, padY: 1, depth: 8 });
             }
             this.tweens.add({
                 targets: spr, y: p.y - (isMe ? 6 : 3),
@@ -100,7 +101,7 @@ class BriefingScene extends Phaser.Scene {
         this.boxW = W - 32;
         this.boxH = 176;
         drawComicPanel(this, this.boxX, this.boxY, this.boxW, this.boxH, {
-            fill: PAPER, alpha: 0.97, shadow: 7, border: 3.5, halftone: true, depth: 20
+            fill: PAPER, alpha: 0.98, accent: 0x0284c7, shadow: 7, border: 3.5, halftone: true, depth: 20
         });
 
         this.speakerTag = null;
@@ -109,17 +110,17 @@ class BriefingScene extends Phaser.Scene {
         }).setDepth(22);
 
         this.nextPrompt = this.add.text(this.boxX + this.boxW - 18, this.boxY + this.boxH - 20, '點擊繼續 ▶', {
-            fontFamily: FONT_UI, fontSize: '14px', fontStyle: '900', color: '#b91c1c'
+            fontFamily: FONT_UI, fontSize: '14px', fontStyle: '900', color: '#e11d48'
         }).setOrigin(1, 0.5).setDepth(22);
         this.tweens.add({ targets: this.nextPrompt, alpha: 0.35, duration: 550, yoyo: true, repeat: -1 });
 
         this.progressDots = this.slides.map((_, i) =>
-            this.add.circle(this.boxX + 26 + i * 18, this.boxY + this.boxH - 20, 5, 0xb91c1c, 1)
-                .setStrokeStyle(2, 0x000000).setDepth(22)
+            this.add.circle(this.boxX + 26 + i * 18, this.boxY + this.boxH - 20, 5, 0x0284c7, 1)
+                .setStrokeStyle(2, 0x0f172a).setDepth(22)
         );
 
         const skipBtn = createComicButton(this, 78, 50, 118, 34, '直接開拍 ⏭', {
-            fill: 0x111827, color: '#e5e7eb', fontSize: '13px', shadow: 4, border: 2.5, shine: 0.06, depth: 30
+            fill: 0x0284c7, color: '#ffffff', fontSize: '13px', shadow: 4, border: 2.5, shine: 0.14, depth: 30
         });
         skipBtn.on('pointerdown', (pointer, x, y, event) => {
             event.stopPropagation();
@@ -154,9 +155,9 @@ class BriefingScene extends Phaser.Scene {
         const s = this.slides[idx];
         audioEngine.playSprayClick();
         if (this.speakerTag) this.speakerTag.destroy();
-        this.speakerTag = addTagLabel(this, 0, this.boxY, s.speaker, { fontSize: '15px', fill: 0xb91c1c, angle: -2, depth: 23 });
+        this.speakerTag = addTagLabel(this, 0, this.boxY, s.speaker, { fontSize: '14.5px', fill: 0xe11d48, angle: -2, depth: 23 });
         this.speakerTag.x = this.boxX + 14 + this.speakerTag.boxW / 2;
-        this.progressDots.forEach((dot, i) => dot.setFillStyle(i === idx ? 0xb91c1c : 0xd6cdb4, 1));
+        this.progressDots.forEach((dot, i) => dot.setFillStyle(i === idx ? 0x0284c7 : 0xcbd5e1, 1));
         this.nextPrompt.setText(idx === this.slides.length - 1 ? '🔥 開始搭訕挑戰！ ▶' : '點擊繼續 ▶');
         this.typeText(s.text);
     }
@@ -187,7 +188,7 @@ class BriefingScene extends Phaser.Scene {
 
     startMission() {
         audioEngine.playSprayClick();
-        this.cameras.main.fadeOut(320, 0, 0, 0);
+        this.cameras.main.fadeOut(280, 224, 242, 254);
         this.time.delayedCall(330, () => this.scene.start('PlayScene'));
     }
 }

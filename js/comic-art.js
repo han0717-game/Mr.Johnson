@@ -246,10 +246,10 @@ class ComicArtGenerator {
 
     static applyComicFinish(ctx, W, H, vigAlpha = 0.22) {
         ctx.save();
-        // 清爽漫畫網點排線（保留墨線漫畫感，但不弄髒明亮商圈畫面）
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.06)';
+        // 清爽波普漫畫藍色網點與淡天光邊框（保留漫畫筆觸畫風，不再使用黑藍暗角）
+        ctx.strokeStyle = 'rgba(2, 132, 199, 0.08)';
         ctx.lineWidth = 1;
-        for (let i = 0; i < 65; i++) {
+        for (let i = 0; i < 55; i++) {
             const x = (i * 53) % W;
             const y = (i * 97) % H;
             ctx.beginPath();
@@ -257,9 +257,9 @@ class ComicArtGenerator {
             ctx.lineTo(x + 6, y + 18);
             ctx.stroke();
         }
-        const vig = ctx.createRadialGradient(W / 2, H * 0.48, W * 0.42, W / 2, H * 0.5, H * 0.72);
-        vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, `rgba(12,24,42,${vigAlpha})`);
+        const vig = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.44, W / 2, H * 0.5, H * 0.74);
+        vig.addColorStop(0, 'rgba(255,255,255,0)');
+        vig.addColorStop(1, `rgba(14,116,144,${Math.min(0.18, vigAlpha * 0.7)})`);
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, W, H);
         ctx.restore();
@@ -575,22 +575,25 @@ class ComicArtGenerator {
     static drawCover(ctx, W, H) {
         ComicArtGenerator.drawTamsuiSkyAndStation(ctx, W, H);
 
-        // Warm sunny diagonal rays across the clean plaza
+        // Pop variety-show comic sunburst behind Mr. Johnson (keeps comic ink energy, totally new mood!)
         ctx.save();
-        ctx.fillStyle = 'rgba(255,255,255,0.16)';
-        ctx.beginPath();
-        ctx.moveTo(W / 2 - 70, 0);
-        ctx.lineTo(W / 2 + 80, 0);
-        ctx.lineTo(W + 60, 620);
-        ctx.lineTo(-60, 620);
-        ctx.closePath();
-        ctx.fill();
+        const cx = W / 2 + 12, cy = 368;
+        for (let i = 0; i < 16; i++) {
+            const a0 = (i / 16) * Math.PI * 2;
+            const a1 = a0 + Math.PI / 22;
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 214, 10, 0.24)' : 'rgba(255, 255, 255, 0.28)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, 420, a0, a1);
+            ctx.closePath();
+            ctx.fill();
+        }
         ctx.restore();
 
         // Hero parody guru standing right in the sunny MRT & mall plaza
-        ComicArtGenerator.drawMrJohnson(ctx, W / 2 + 18, 412, 1.36, true);
+        ComicArtGenerator.drawMrJohnson(ctx, W / 2 + 14, 412, 1.32, true);
 
-        ComicArtGenerator.applyComicFinish(ctx, W, H, 0.22);
+        ComicArtGenerator.applyComicFinish(ctx, W, H, 0.12);
     }
 
     static drawStory0_Station(ctx, W, H) {
@@ -766,9 +769,13 @@ class ComicArtGenerator {
 
     static drawPlayBackdrop(ctx, W, H) {
         ComicArtGenerator.drawTamsuiSkyAndStation(ctx, W, H);
-        ctx.fillStyle = 'rgba(241,245,249,0.22)';
+        // Subtle sunlit diagonal warmth for bright daytime street-vlog stage
+        const wash = ctx.createLinearGradient(0, 0, W, H * 0.7);
+        wash.addColorStop(0, 'rgba(254, 249, 195, 0.18)');
+        wash.addColorStop(1, 'rgba(224, 242, 254, 0.08)');
+        ctx.fillStyle = wash;
         ctx.fillRect(0, 0, W, H);
-        ComicArtGenerator.applyComicFinish(ctx, W, H, 0.22);
+        ComicArtGenerator.applyComicFinish(ctx, W, H, 0.1);
     }
 
     // ========================================================================

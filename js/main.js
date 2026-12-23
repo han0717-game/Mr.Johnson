@@ -236,7 +236,7 @@ function bootGame() {
     if (typeof Phaser === 'undefined') {
         const box = document.getElementById('phaser-container');
         if (box) {
-            box.innerHTML = '<div style="color:#fde68a;text-align:center;padding:32px;font-family:serif;"><h2>無法載入 Phaser 3 引擎</h2><p>請確認網路連線後重新整理頁面。</p></div>';
+            box.innerHTML = '<div style="color:#0f172a;text-align:center;padding:32px;font-family:sans-serif;background:#fffdf7;border:3px solid #0f172a;border-radius:12px;"><h2>無法載入 Phaser 3 引擎</h2><p>請確認網路連線後重新整理頁面。</p></div>';
         }
         return;
     }
@@ -247,7 +247,7 @@ function bootGame() {
         parent: 'phaser-container',
         width: GAME_W * RENDER_SCALE,
         height: GAME_H * RENDER_SCALE,
-        backgroundColor: '#080a0f',
+        backgroundColor: '#bae6fd',
         disableContextMenu: true,
         scale: {
             mode: Phaser.Scale.FIT,

@@ -16,7 +16,6 @@ class BootcampAudioEngine {
         this.bgmTimer = null;
         this.muted = false;
 
-        this.rainGain = null;
         this.auraOsc = null;
         this.auraLfo = null;
         this.auraGain = null;
@@ -91,118 +90,107 @@ class BootcampAudioEngine {
         return (state.last = state.bag.pop());
     }
 
-    startRainAmbience() {
-        if (!this.ctx || this.rainGain) return;
-        const bufferSize = this.ctx.sampleRate * 2;
-        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const out = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) out[i] = (Math.random() * 2 - 1) * 0.25;
-        const whiteNoise = this.ctx.createBufferSource();
-        whiteNoise.buffer = noiseBuffer;
-        whiteNoise.loop = true;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.value = 1100;
-        this.rainGain = this.ctx.createGain();
-        this.rainGain.gain.value = 0.045;
-        whiteNoise.connect(filter);
-        filter.connect(this.rainGain);
-        this.rainGain.connect(this.bgmGain);
-        whiteNoise.start(0);
-    }
-
     startContinuousBGM() {
         this.init();
         if (!this.ctx || this.isPlayingBGM) return;
         this.isPlayingBGM = true;
 
-        // 明亮商圈輕快搖滾 Bass Riff（去掉暗巷雨聲底噪）
-        const riffNotes = [
-            { freq: 82.41, dur: 0.22, accent: true },
-            { freq: 82.41, dur: 0.18, accent: false },
-            { freq: 98.00, dur: 0.24, accent: true },
-            { freq: 110.00, dur: 0.24, accent: true },
-            { freq: 116.54, dur: 0.20, accent: true },
-            { freq: 110.00, dur: 0.22, accent: false },
-            { freq: 98.00, dur: 0.24, accent: true },
-            { freq: 82.41, dur: 0.32, accent: true },
-            { freq: 82.41, dur: 0.18, accent: false },
-            { freq: 110.00, dur: 0.24, accent: true },
-            { freq: 123.47, dur: 0.25, accent: true },
-            { freq: 116.54, dur: 0.20, accent: true },
-            { freq: 110.00, dur: 0.22, accent: false },
-            { freq: 98.00, dur: 0.22, accent: true },
-            { freq: 73.42, dur: 0.25, accent: true },
-            { freq: 82.41, dur: 0.35, accent: true }
+        // C 大調陽光綜藝街拍 City-Pop / Funk（122 BPM，徹底區隔《街友本色》E 小調暗巷藍調搖滾！）
+        const bassLine = [
+            130.81, 0, 196.00, 130.81,   // Cmaj7
+            110.00, 0, 164.81, 110.00,   // Am7
+            87.31, 0, 130.81, 87.31,     // Fmaj7
+            98.00, 123.47, 146.83, 196.00 // G7 walk-up
         ];
+        const chordStabs = {
+            0: [261.63, 329.63, 392.00, 493.88],
+            2: [261.63, 329.63, 392.00],
+            4: [220.00, 261.63, 329.63, 392.00],
+            6: [220.00, 261.63, 329.63],
+            8: [174.61, 220.00, 261.63, 329.63],
+            10: [174.61, 220.00, 261.63],
+            12: [196.00, 246.94, 293.66, 349.23],
+            14: [196.00, 246.94, 349.23]
+        };
 
-        const stepMs = 240;
+        const stepMs = 246; // ~122 BPM 8th-note groove
         this.bgmTimer = setInterval(() => {
             if (!this.ctx || this.ctx.state !== 'running') return;
             const now = this.ctx.currentTime;
-            const s = this.bgmStep % riffNotes.length;
-            const note = riffNotes[s];
+            const s = this.bgmStep % 16;
 
-            // Kick on 0, 4, 8, 12
+            // Punchy light pop kick on 0, 4, 8, 12
             if (s % 4 === 0) {
                 const kick = this.ctx.createOscillator();
                 const kg = this.ctx.createGain();
                 kick.type = 'sine';
-                kick.frequency.setValueAtTime(128, now);
-                kick.frequency.exponentialRampToValueAtTime(38, now + 0.14);
-                kg.gain.setValueAtTime(0.42, now);
-                kg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-                kick.connect(kg);
-                kg.connect(this.bgmGain);
-                kick.start(now);
-                kick.stop(now + 0.17);
+                kick.frequency.setValueAtTime(145, now);
+                kick.frequency.exponentialRampToValueAtTime(48, now + 0.11);
+                kg.gain.setValueAtTime(0.32, now);
+                kg.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                kick.connect(kg); kg.connect(this.bgmGain);
+                kick.start(now); kick.stop(now + 0.14);
             }
 
-            // Snare on 4, 12
+            // Crisp clap/snare on 4, 12
             if (s === 4 || s === 12) {
                 const sn = this.ctx.createBufferSource();
-                sn.buffer = this.getNoiseBuffer(0.09);
+                sn.buffer = this.getNoiseBuffer(0.07);
                 const bp = this.ctx.createBiquadFilter();
                 bp.type = 'bandpass';
-                bp.frequency.value = 1800;
+                bp.frequency.value = 2400;
                 const sg = this.ctx.createGain();
-                sg.gain.setValueAtTime(0.18, now);
-                sg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-                sn.connect(bp);
-                bp.connect(sg);
-                sg.connect(this.bgmGain);
+                sg.gain.setValueAtTime(0.14, now);
+                sg.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                sn.connect(bp); bp.connect(sg); sg.connect(this.bgmGain);
                 sn.start(now);
             }
 
-            // Gritty bass/guitar riff
-            const osc = this.ctx.createOscillator();
-            const flt = this.ctx.createBiquadFilter();
-            const bg = this.ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(note.freq, now);
-            flt.type = 'lowpass';
-            flt.frequency.setValueAtTime(note.accent ? 680 : 420, now);
-            flt.frequency.exponentialRampToValueAtTime(190, now + note.dur);
-            bg.gain.setValueAtTime(note.accent ? 0.24 : 0.15, now);
-            bg.gain.exponentialRampToValueAtTime(0.001, now + note.dur + 0.02);
-            osc.connect(flt);
-            flt.connect(bg);
-            bg.connect(this.bgmGain);
-            osc.start(now);
-            osc.stop(now + note.dur + 0.04);
+            // Sunny off-beat shaker / hi-hat
+            if (s % 2 === 1) {
+                const hat = this.ctx.createBufferSource();
+                hat.buffer = this.getNoiseBuffer(0.035);
+                const hp = this.ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.value = 6500;
+                const hg = this.ctx.createGain();
+                hg.gain.setValueAtTime(0.06, now);
+                hg.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                hat.connect(hp); hp.connect(hg); hg.connect(this.bgmGain);
+                hat.start(now);
+            }
 
-            // Power fifth harmony
-            if (note.accent) {
-                const fifth = this.ctx.createOscillator();
-                const fg = this.ctx.createGain();
-                fifth.type = 'triangle';
-                fifth.frequency.setValueAtTime(note.freq * 1.5, now);
-                fg.gain.setValueAtTime(0.09, now);
-                fg.gain.exponentialRampToValueAtTime(0.001, now + note.dur);
-                fifth.connect(fg);
-                fg.connect(this.bgmGain);
-                fifth.start(now);
-                fifth.stop(now + note.dur + 0.02);
+            // Bouncy City-Pop Bass
+            const bFreq = bassLine[s];
+            if (bFreq > 0) {
+                const osc = this.ctx.createOscillator();
+                const flt = this.ctx.createBiquadFilter();
+                const bg = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(bFreq, now);
+                flt.type = 'lowpass';
+                flt.frequency.setValueAtTime(980, now);
+                flt.frequency.exponentialRampToValueAtTime(340, now + 0.19);
+                bg.gain.setValueAtTime(0.24, now);
+                bg.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+                osc.connect(flt); flt.connect(bg); bg.connect(this.bgmGain);
+                osc.start(now); osc.stop(now + 0.22);
+            }
+
+            // Bright electric-piano chord stabs
+            const chord = chordStabs[s];
+            if (chord) {
+                const isAccent = s % 4 === 0;
+                chord.forEach(freq => {
+                    const ep = this.ctx.createOscillator();
+                    const eg = this.ctx.createGain();
+                    ep.type = 'sine';
+                    ep.frequency.setValueAtTime(freq, now);
+                    eg.gain.setValueAtTime(isAccent ? 0.065 : 0.04, now);
+                    eg.gain.exponentialRampToValueAtTime(0.001, now + (isAccent ? 0.24 : 0.13));
+                    ep.connect(eg); eg.connect(this.bgmGain);
+                    ep.start(now); ep.stop(now + 0.26);
+                });
             }
 
             this.bgmStep++;

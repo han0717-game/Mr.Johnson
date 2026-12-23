@@ -74,33 +74,33 @@ const FxTextures = {
             ctx.fillRect(1, 0, 2, h);
         });
 
-        // 暗角（黑）與社死閃紅（紅，與《街友本色 I》相同）
+        // 淡晴空邊框與社死閃紅
         const vignette = (rgb) => (ctx, w, h) => {
-            const g = ctx.createRadialGradient(w / 2, h * 0.48, w * 0.32, w / 2, h * 0.5, h * 0.62);
+            const g = ctx.createRadialGradient(w / 2, h * 0.48, w * 0.34, w / 2, h * 0.5, h * 0.64);
             g.addColorStop(0, `rgba(${rgb},0)`);
             g.addColorStop(1, `rgba(${rgb},1)`);
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, w, h);
         };
-        make('fx-vignette', 270, 480, vignette('0,0,0'));
-        make('fx-vignette-red', 270, 480, vignette('220,20,0'));
+        make('fx-vignette', 270, 480, vignette('14,116,144'));
+        make('fx-vignette-red', 270, 480, vignette('225,29,72'));
 
-        // 底片顆粒
+        // 極淡印刷顆粒
         make('fx-grain', 128, 128, (ctx, w, h) => {
             const img = ctx.createImageData(w, h);
             for (let i = 0; i < img.data.length; i += 4) {
-                const v = Math.random() < 0.5 ? 0 : 255;
+                const v = Math.random() < 0.5 ? 200 : 255;
                 img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-                img.data[i + 3] = Math.random() * 90;
+                img.data[i + 3] = Math.random() * 48;
             }
             ctx.putImageData(img, 0, 0);
         });
 
-        // 漫畫網點（暖棕復古網點）
+        // 清爽波普漫畫 Ben-Day 藍色網點（延續漫畫網點畫風，去掉暗黃舊紙感）
         make('fx-halftone', 10, 10, (ctx) => {
-            ctx.fillStyle = 'rgba(60,40,20,0.22)';
+            ctx.fillStyle = 'rgba(2,132,199,0.16)';
             ctx.beginPath();
-            ctx.arc(5, 5, 1.8, 0, Math.PI * 2);
+            ctx.arc(5, 5, 1.7, 0, Math.PI * 2);
             ctx.fill();
         });
 
@@ -316,22 +316,48 @@ function addDaylightMotes(scene, opts = {}) {
     }).setDepth(opts.depth ?? 8);
 }
 
-// 輕微漫畫印刷顆粒與淡暗角（明亮商圈專用，不再一片黑）
+// 輕盈晴空漫畫印刷質感（不再使用黑暗角與厚底片顆粒）
 function addFilmFinish(scene, opts = {}) {
     const depth = opts.depth ?? 9;
     scene.add.image(GAME_W / 2, GAME_H / 2, 'fx-vignette')
         .setDisplaySize(GAME_W, GAME_H)
-        .setAlpha(opts.vignette ?? 0.22)
+        .setAlpha(opts.vignette ?? 0.08)
         .setDepth(depth);
     const grain = scene.add.tileSprite(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 'fx-grain')
-        .setTileScale(0.5)
-        .setAlpha(opts.grain ?? 0.14)
+        .setTileScale(0.6)
+        .setAlpha(opts.grain ?? 0.04)
         .setDepth(depth);
     scene.time.addEvent({
-        delay: 110,
+        delay: 140,
         loop: true,
         callback: () => grain.setTilePosition(Phaser.Math.Between(0, 127), Phaser.Math.Between(0, 127))
     });
+}
+
+// 實境街拍取景框四角標記（《搭訕大師》專屬綜藝節目識別）
+function drawViewfinderCorners(scene, x, y, w, h, opts = {}) {
+    const len = opts.len ?? 24;
+    const thick = opts.thick ?? 4;
+    const color = opts.color ?? 0xffffff;
+    const g = scene.add.graphics().setDepth(opts.depth ?? 11);
+    const strokeSet = (c, lw, off) => {
+        g.lineStyle(lw, c, opts.alpha ?? 0.92);
+        // top-left
+        g.lineBetween(x + off, y + off, x + len + off, y + off);
+        g.lineBetween(x + off, y + off, x + off, y + len + off);
+        // top-right
+        g.lineBetween(x + w - len + off, y + off, x + w + off, y + off);
+        g.lineBetween(x + w + off, y + off, x + w + off, y + len + off);
+        // bottom-left
+        g.lineBetween(x + off, y + h - len + off, x + off, y + h + off);
+        g.lineBetween(x + off, y + h + off, x + len + off, y + h + off);
+        // bottom-right
+        g.lineBetween(x + w - len + off, y + h + off, x + w + off, y + h + off);
+        g.lineBetween(x + w + off, y + h - len + off, x + w + off, y + h + off);
+    };
+    strokeSet(0x0f172a, thick + 3, 2);
+    strokeSet(color, thick, 0);
+    return g;
 }
 
 function setEmitting(emitter, on) {
@@ -341,28 +367,28 @@ function setEmitting(emitter, on) {
 
 function drawComicPanel(scene, x, y, w, h, opts = {}) {
     const depth = opts.depth ?? 20;
-    const shadow = opts.shadow ?? 6;
+    const shadow = opts.shadow ?? 5;
     const parts = [];
     const g = scene.add.graphics().setDepth(depth);
     if (shadow) {
-        g.fillStyle(0x000000, 0.85);
+        g.fillStyle(0x0f172a, 0.9);
         g.fillRect(x + shadow, y + shadow, w, h);
     }
-    g.fillStyle(opts.fill ?? 0x0d1017, opts.alpha ?? 0.92);
+    g.fillStyle(opts.fill ?? PAPER, opts.alpha ?? 0.96);
     g.fillRect(x, y, w, h);
     parts.push(g);
     if (opts.halftone) {
         parts.push(scene.add.tileSprite(x + w / 2, y + h / 2, w, h, 'fx-halftone')
-            .setTileScale(0.6)
-            .setAlpha(0.7)
+            .setTileScale(0.65)
+            .setAlpha(0.65)
             .setDepth(depth));
     }
     const frame = scene.add.graphics().setDepth(depth);
-    frame.lineStyle(opts.border ?? 3, 0x000000, 1);
+    frame.lineStyle(opts.border ?? 3, 0x0f172a, 1);
     frame.strokeRect(x, y, w, h);
     if (opts.accent !== undefined) {
-        frame.lineStyle(1.5, opts.accent, opts.accentAlpha ?? 0.9);
-        frame.strokeRect(x + 5, y + 5, w - 10, h - 10);
+        frame.lineStyle(2, opts.accent, opts.accentAlpha ?? 0.92);
+        frame.strokeRect(x + 4, y + 4, w - 8, h - 8);
     }
     parts.push(frame);
     return parts;
@@ -371,23 +397,23 @@ function drawComicPanel(scene, x, y, w, h, opts = {}) {
 function addTagLabel(scene, x, y, label, opts = {}) {
     const text = scene.add.text(0, 0, label, {
         fontFamily: opts.fontFamily ?? FONT_UI,
-        fontSize: opts.fontSize ?? '16px',
+        fontSize: opts.fontSize ?? '15px',
         fontStyle: '900',
         color: opts.color ?? '#ffffff'
     }).setOrigin(0.5);
-    const padX = opts.padX ?? 14;
-    const padY = opts.padY ?? 5;
+    const padX = opts.padX ?? 13;
+    const padY = opts.padY ?? 4;
     const w = text.width + padX * 2;
     const h = text.height + padY * 2;
     const shadow = opts.shadow ?? 4;
     const g = scene.add.graphics();
     if (shadow) {
-        g.fillStyle(0x000000, 0.9);
+        g.fillStyle(0x0f172a, 0.92);
         g.fillRect(-w / 2 + shadow, -h / 2 + shadow, w, h);
     }
-    g.fillStyle(opts.fill ?? 0xb91c1c, 1);
+    g.fillStyle(opts.fill ?? 0xe11d48, 1);
     g.fillRect(-w / 2, -h / 2, w, h);
-    g.lineStyle(opts.border ?? 3, 0x000000, 1);
+    g.lineStyle(opts.border ?? 3, 0x0f172a, 1);
     g.strokeRect(-w / 2, -h / 2, w, h);
     const tag = scene.add.container(x, y, [g, text]).setDepth(opts.depth ?? 21);
     if (opts.angle) tag.setAngle(opts.angle);
@@ -397,21 +423,21 @@ function addTagLabel(scene, x, y, label, opts = {}) {
 }
 
 function createComicButton(scene, x, y, w, h, label, opts = {}) {
-    const shadow = opts.shadow ?? 6;
+    const shadow = opts.shadow ?? 5;
     const g = scene.add.graphics();
-    g.fillStyle(0x000000, 0.9);
+    g.fillStyle(0x0f172a, 0.92);
     g.fillRect(-w / 2 + shadow, -h / 2 + shadow, w, h);
-    g.fillStyle(opts.fill ?? 0xf59e0b, 1);
+    g.fillStyle(opts.fill ?? 0xffd60a, 1);
     g.fillRect(-w / 2, -h / 2, w, h);
-    g.fillStyle(0xffffff, opts.shine ?? 0.2);
+    g.fillStyle(0xffffff, opts.shine ?? 0.28);
     g.fillRect(-w / 2, -h / 2, w, h * 0.42);
-    g.lineStyle(opts.border ?? 3.5, 0x000000, 1);
+    g.lineStyle(opts.border ?? 3.5, 0x0f172a, 1);
     g.strokeRect(-w / 2, -h / 2, w, h);
     const text = scene.add.text(0, 1, label, {
         fontFamily: FONT_UI,
-        fontSize: opts.fontSize ?? '22px',
+        fontSize: opts.fontSize ?? '21px',
         fontStyle: '900',
-        color: opts.color ?? '#0b0b0b'
+        color: opts.color ?? '#0f172a'
     }).setOrigin(0.5);
     const parts = [g, text];
     if (opts.icon) parts.push(...placeIconBeforeText(scene, text, 0, 1, 0.5, opts.iconScale));
@@ -502,9 +528,9 @@ function loadWebFonts() {
         '壓住此處不放啟動自信話術太尬前要閉嘴降溫冷場尷尬再挑戰一次回到遊戲封面',
         ...WEIRD_TARGETS.map(t => t.name + t.subtitle + t.desc + t.difficultyLabel)
     ].join('');
-    const jobs = [400, 700, 900].flatMap(weight => [
-        document.fonts.load(`${weight} 20px "Noto Serif TC"`, sample),
-        document.fonts.load(`${weight} 20px "Noto Serif"`, 'Mr. Johnson: Pickup Master Combo 0123456789.s%x()|+-NT$')
+    const jobs = [500, 700, 900].flatMap(weight => [
+        document.fonts.load(`${weight} 20px "Noto Sans TC"`, sample),
+        document.fonts.load(`${weight === 900 ? 800 : 700} 20px "Plus Jakarta Sans"`, 'Mr. Johnson: Pickup Master Combo 0123456789.s%x()|+-NT$ REC ON AIR')
     ]).map(p => p.catch(() => { }));
     return Promise.race([Promise.all(jobs), new Promise(resolve => setTimeout(resolve, 2500))]);
 }

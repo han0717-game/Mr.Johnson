@@ -12,7 +12,7 @@ class PlayScene extends Phaser.Scene {
         const W = GAME_W;
         const H = GAME_H;
         const student = GAME_STATE.selectedTarget;
-        this.cameras.main.fadeIn(300, 0, 0, 0);
+        this.cameras.main.fadeIn(280, 224, 242, 254);
 
         this.timeLeft = 60.0;
         this.score = 0;
@@ -67,7 +67,8 @@ class PlayScene extends Phaser.Scene {
         }).setDepth(14);
 
         addDaylightMotes(this, { density: 0.85 });
-        addFilmFinish(this, { vignette: 0.18, grain: 0.1 });
+        addFilmFinish(this, { vignette: 0.06, grain: 0.03 });
+        drawViewfinderCorners(this, 10, 162, W - 20, H - 230, { len: 18, color: 0xffffff, alpha: 0.72, depth: 9 });
 
         this.joyTint = this.add.rectangle(W / 2, H / 2, W, H, 0xfbbf24, 1).setBlendMode(ADD).setAlpha(0).setDepth(6);
         this.damageFlash = this.add.rectangle(W / 2, H / 2, W, H, 0xff0000, 1).setAlpha(0).setDepth(30);
@@ -81,22 +82,22 @@ class PlayScene extends Phaser.Scene {
 
         this.holdZone = this.add.container(this.holdCenterX, this.holdCenterY).setDepth(16);
         this.holdRing = this.add.graphics();
-        this.holdCore = this.add.image(0, 0, glowKey(this, 0xfbbf24)).setBlendMode(ADD).setScale(0.48).setAlpha(0.5);
-        const holdDot = this.add.circle(0, 0, 8, 0xfef9c3, 0.96).setStrokeStyle(3, 0x000000, 0.9);
+        this.holdCore = this.add.image(0, 0, glowKey(this, 0x0284c7)).setBlendMode(ADD).setScale(0.48).setAlpha(0.48);
+        const holdDot = this.add.circle(0, 0, 8, 0xffffff, 0.98).setStrokeStyle(3, 0x0f172a, 1);
         this.holdZone.add([
-            this.add.circle(0, 0, this.holdRadius, 0x0b0e14, 0.36),
+            this.add.circle(0, 0, this.holdRadius, 0x0284c7, 0.28).setStrokeStyle(2, 0xffffff, 0.55),
             this.holdRing,
             this.holdCore,
             holdDot
         ]);
-        this.drawHoldRing(0xfbbf24);
+        this.drawHoldRing(0xffd60a);
         this.tweens.add({ targets: this.holdRing, angle: 360, duration: 9000, repeat: -1 });
-        this.tweens.add({ targets: this.holdCore, scale: 0.74, alpha: 0.25, duration: 680, yoyo: true, repeat: -1 });
+        this.tweens.add({ targets: this.holdCore, scale: 0.74, alpha: 0.24, duration: 680, yoyo: true, repeat: -1 });
 
         this.holdLabel = this.add.text(this.holdCenterX, this.holdCenterY + this.holdRadius + 16,
             '👆 壓住此處（或空白鍵）上前搭訕・集滿進度 +1 位', {
-            fontFamily: FONT_UI, fontSize: '12px', fontStyle: '900', color: '#fef08a',
-            align: 'center', stroke: '#000000', strokeThickness: 4.5
+            fontFamily: FONT_UI, fontSize: '12px', fontStyle: '900', color: '#0f172a',
+            backgroundColor: '#fffdf7', padding: { x: 8, y: 2 }, align: 'center'
         }).setOrigin(0.5).setDepth(17);
 
         // Input
@@ -213,7 +214,7 @@ class PlayScene extends Phaser.Scene {
         this.stuSpr = this.add.image(this.stuBaseX, this.stuBaseY, `spr-stu-${student.id}-idle`)
             .setOrigin(0.5, footOrigin).setScale(0.96 / SPRITE_RES).setDepth(3.5);
         addTagLabel(this, this.stuBaseX, this.stuBaseY + 12, `你：${student.shortName}`, {
-            fontSize: '10.5px', fill: 0xf59e0b, color: '#0b0b0b', padX: 7, padY: 1, depth: 5
+            fontSize: '10.5px', fill: 0xffd60a, color: '#0f172a', padX: 7, padY: 1, depth: 5
         });
 
         // 4. 前景右中：虛構成年百貨路人（會從右側走進場、聊天微笑、禮貌揮手走離！）
@@ -226,12 +227,12 @@ class PlayScene extends Phaser.Scene {
             fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#ffffff', stroke: '#000', strokeThickness: 3.5
         }).setOrigin(0.5).setDepth(5);
 
-        // 路人頭上精巧對話進度條（集滿 100% = 成功搭訕 +1 位！）
+        // 路人頭上精巧對話進度條（清爽白底綜藝卡）
         const cbY = 392;
-        drawComicPanel(this, this.pbStandX - 78, cbY - 11, 156, 22, { fill: 0x0b0e14, alpha: 0.92, shadow: 3, border: 2, depth: 18 });
-        this.chatBarFill = this.add.rectangle(this.pbStandX - 75, cbY, 2, 16, 0x22c55e, 1).setOrigin(0, 0.5).setDepth(19);
+        drawComicPanel(this, this.pbStandX - 78, cbY - 11, 156, 22, { fill: PAPER, alpha: 0.96, shadow: 3, border: 2.5, depth: 18 });
+        this.chatBarFill = this.add.rectangle(this.pbStandX - 75, cbY, 2, 16, 0x10b981, 1).setOrigin(0, 0.5).setDepth(19);
         this.chatBarLbl = this.add.text(this.pbStandX, cbY, '對話 0%', {
-            fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#ffffff', stroke: '#000', strokeThickness: 3
+            fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#0f172a'
         }).setOrigin(0.5).setDepth(20);
     }
 
@@ -242,44 +243,46 @@ class PlayScene extends Phaser.Scene {
 
     createHUD(W, H, student) {
         const top = 44;
-        drawComicPanel(this, 10, top, W - 20, 114, { fill: 0x0b0e14, alpha: 0.9, accent: 0xf59e0b, accentAlpha: 0.5, shadow: 5, depth: 20 });
+        drawComicPanel(this, 10, top, W - 20, 114, { fill: PAPER, alpha: 0.97, accent: 0x0284c7, accentAlpha: 0.85, shadow: 5, depth: 20 });
 
-        this.add.text(24, top + 12, '⏱ 剩餘時間', { fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: 'bold', color: '#9ca3af' }).setDepth(21);
-        this.timerTxt = this.add.text(24, top + 26, '60.0s', { fontFamily: FONT_NUM, fontSize: '34px', fontStyle: '900', color: '#fbbf24', stroke: '#000', strokeThickness: 5 }).setDepth(21);
+        this.add.text(24, top + 12, '⏱ 剩餘時間', { fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: '900', color: '#475569' }).setDepth(21);
+        this.timerTxt = this.add.text(24, top + 26, '60.0s', { fontFamily: FONT_NUM, fontSize: '33px', fontStyle: '800', color: '#e11d48', stroke: '#0f172a', strokeThickness: 2 }).setDepth(21);
 
-        this.add.text(W / 2 - 4, top + 12, '🎯 搭訕目標', { fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: 'bold', color: '#fde68a' }).setOrigin(0.5, 0).setDepth(21);
-        this.goalTxt = this.add.text(W / 2 - 4, top + 26, `0 / ${TALK_GOAL}`, { fontFamily: FONT_NUM, fontSize: '34px', fontStyle: '900', color: '#38bdf8', stroke: '#000', strokeThickness: 5 }).setOrigin(0.5, 0).setDepth(21);
+        this.add.text(W / 2 - 4, top + 12, '🎯 搭訕目標', { fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: '900', color: '#475569' }).setOrigin(0.5, 0).setDepth(21);
+        this.goalTxt = this.add.text(W / 2 - 4, top + 26, `0 / ${TALK_GOAL}`, { fontFamily: FONT_NUM, fontSize: '33px', fontStyle: '800', color: '#0284c7', stroke: '#0f172a', strokeThickness: 2 }).setOrigin(0.5, 0).setDepth(21);
 
-        this.add.text(W - 24, top + 12, `🏆 學分 (${student.shortName} x${student.scoreMultiplier.toFixed(1)})`, { fontFamily: FONT_UI, fontSize: '11px', fontStyle: 'bold', color: '#9ca3af' }).setOrigin(1, 0).setDepth(21);
-        this.scoreTxt = this.add.text(W - 24, top + 24, '0', { fontFamily: FONT_NUM, fontSize: '36px', fontStyle: '900', color: '#4ade80', stroke: '#000', strokeThickness: 5 }).setOrigin(1, 0).setDepth(21);
+        this.add.text(W - 24, top + 12, `🏆 學分 (${student.shortName} x${student.scoreMultiplier.toFixed(1)})`, { fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#475569' }).setOrigin(1, 0).setDepth(21);
+        this.scoreTxt = this.add.text(W - 24, top + 24, '0', { fontFamily: FONT_NUM, fontSize: '35px', fontStyle: '800', color: '#059669', stroke: '#0f172a', strokeThickness: 2 }).setOrigin(1, 0).setDepth(21);
 
-        this.comboTxt = this.add.text(W - 24, top + 76, '', { fontFamily: FONT_UI, fontSize: '12.5px', fontStyle: '900', color: '#f59e0b', stroke: '#000', strokeThickness: 3 }).setOrigin(1, 0).setDepth(21);
+        this.comboTxt = this.add.text(W - 24, top + 76, '', { fontFamily: FONT_UI, fontSize: '12.5px', fontStyle: '900', color: '#e11d48' }).setOrigin(1, 0).setDepth(21);
 
-        this.add.text(24, top + 80, '古龍水殘量', { fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: 'bold', color: '#d6d3d1' }).setDepth(21);
+        this.add.text(24, top + 80, '古龍水殘量', { fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: '900', color: '#334155' }).setDepth(21);
         const barX = 94, barY = top + 89, barW = 146;
         this.cologneMaxW = barW;
-        this.add.rectangle(barX, barY, barW, 12, 0x1e293b, 1).setOrigin(0, 0.5).setStrokeStyle(2, 0x000).setDepth(21);
-        this.cologneFill = this.add.rectangle(barX + 1, barY, barW - 2, 8, 0xf59e0b, 1).setOrigin(0, 0.5).setDepth(22);
-        this.cologneCap = this.add.rectangle(barX + barW + 4, barY, 7, 16, 0xd97706, 1).setStrokeStyle(2, 0x000).setDepth(22);
+        this.add.rectangle(barX, barY, barW, 12, 0xe2e8f0, 1).setOrigin(0, 0.5).setStrokeStyle(2, 0x0f172a).setDepth(21);
+        this.cologneFill = this.add.rectangle(barX + 1, barY, barW - 2, 8, 0x0284c7, 1).setOrigin(0, 0.5).setDepth(22);
+        this.cologneCap = this.add.rectangle(barX + barW + 4, barY, 7, 16, 0x0f172a, 1).setDepth(22);
     }
 
     createCoachAndCameraStrips(W) {
         const y = 190;
-        drawComicPanel(this, 10, y - 22, 256, 44, { fill: 0x0b0e14, alpha: 0.92, shadow: 4, border: 2.5, accent: 0xf59e0b, accentAlpha: 0.65, depth: 20 });
+        // 左條：陽光黃色「強生指導」綜藝貼紙
+        drawComicPanel(this, 10, y - 22, 256, 44, { fill: 0xfef9c3, alpha: 0.98, shadow: 4, border: 2.5, accent: 0x0f172a, accentAlpha: 0.2, depth: 20 });
         const avKey = this.textures.exists('img-avatar-johnson') ? 'img-avatar-johnson' : 'avatar-johnson';
         const avScale = this.textures.exists('img-avatar-johnson') ? 0.22 : 0.32;
-        this.add.rectangle(34, y, 36, 36, 0x000000, 1).setStrokeStyle(2, 0xf59e0b).setDepth(21);
+        this.add.rectangle(34, y, 36, 36, 0xffffff, 1).setStrokeStyle(2.5, 0x0f172a).setDepth(21);
         this.add.image(34, y, avKey).setScale(avScale).setDepth(22);
         this.coachTxt = this.add.text(58, y, audioEngine.pickJohnsonTip(), {
-            fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: 'bold', color: '#fde68a'
+            fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: '900', color: '#0f172a'
         }).setOrigin(0, 0.5).setDepth(22);
 
-        drawComicPanel(this, W - 262, y - 22, 252, 44, { fill: 0x0b0e14, alpha: 0.92, shadow: 4, border: 2.5, accent: 0xef4444, accentAlpha: 0.78, depth: 20 });
+        // 右條：白底 REC 側拍監控貼紙
+        drawComicPanel(this, W - 262, y - 22, 252, 44, { fill: PAPER, alpha: 0.98, shadow: 4, border: 2.5, accent: 0xe11d48, accentAlpha: 0.85, depth: 20 });
         this.add.image(W - 236, y, 'avatar-cameraman').setScale(0.28).setDepth(22);
-        this.recDot = this.add.circle(W - 208, y - 10, 4.5, 0xff2222, 1).setDepth(23);
+        this.recDot = this.add.circle(W - 208, y - 10, 4.5, 0xe11d48, 1).setDepth(23);
         this.tweens.add({ targets: this.recDot, alpha: 0.2, duration: 500, yoyo: true, repeat: -1 });
-        this.recTimeTxt = this.add.text(W - 198, y - 10, 'REC 00:00', { fontFamily: FONT_NUM, fontSize: '10.5px', fontStyle: '900', color: '#f87171' }).setOrigin(0, 0.5).setDepth(22);
-        this.camTxt = this.add.text(W - 208, y + 9, audioEngine.pickCameraLine('idle'), { fontFamily: FONT_UI, fontSize: '11px', fontStyle: 'bold', color: '#e7e5e4' }).setOrigin(0, 0.5).setDepth(22);
+        this.recTimeTxt = this.add.text(W - 198, y - 10, 'REC 00:00', { fontFamily: FONT_NUM, fontSize: '10.5px', fontStyle: '800', color: '#e11d48' }).setOrigin(0, 0.5).setDepth(22);
+        this.camTxt = this.add.text(W - 208, y + 9, audioEngine.pickCameraLine('idle'), { fontFamily: FONT_UI, fontSize: '11px', fontStyle: 'bold', color: '#0f172a' }).setOrigin(0, 0.5).setDepth(22);
     }
 
     createGauges(W, H, student) {
@@ -287,41 +290,41 @@ class PlayScene extends Phaser.Scene {
         const top = gy - gh / 2, bottom = gy + gh / 2;
         this.gaugeX = gx; this.gaugeY = gy; this.gaugeH = gh;
 
-        this.gaugeDanger = this.add.image(gx, gy, glowKey(this, 0xff2200)).setBlendMode(ADD).setDisplaySize(gw * 5, gh * 1.3).setAlpha(0).setDepth(19);
+        this.gaugeDanger = this.add.image(gx, gy, glowKey(this, 0xe11d48)).setBlendMode(ADD).setDisplaySize(gw * 5, gh * 1.3).setAlpha(0).setDepth(19);
         const frame = this.add.graphics().setDepth(20);
-        frame.fillStyle(0x000000, 0.85); frame.fillRoundedRect(gx - gw / 2 - 6 + 4, top - 6 + 4, gw + 12, gh + 12, 10);
-        frame.fillStyle(0x0b0e14, 0.94); frame.fillRoundedRect(gx - gw / 2 - 6, top - 6, gw + 12, gh + 12, 10);
-        frame.lineStyle(3, 0x000000, 1); frame.strokeRoundedRect(gx - gw / 2 - 6, top - 6, gw + 12, gh + 12, 10);
+        frame.fillStyle(0x0f172a, 0.9); frame.fillRoundedRect(gx - gw / 2 - 6 + 4, top - 6 + 4, gw + 12, gh + 12, 10);
+        frame.fillStyle(PAPER, 0.98); frame.fillRoundedRect(gx - gw / 2 - 6, top - 6, gw + 12, gh + 12, 10);
+        frame.lineStyle(3, 0x0f172a, 1); frame.strokeRoundedRect(gx - gw / 2 - 6, top - 6, gw + 12, gh + 12, 10);
 
         this.heatFill = this.add.image(gx, bottom, ensureGaugeTexture(this, student)).setOrigin(0.5, 1).setDisplaySize(gw, gh).setDepth(21);
 
         const overlay = this.add.graphics().setDepth(22);
-        overlay.lineStyle(1, 0xffffff, 0.16);
+        overlay.lineStyle(1, 0x0f172a, 0.22);
         for (let i = 1; i < 10; i++) { const ty = bottom - (gh * i) / 10; overlay.lineBetween(gx - gw / 2, ty, gx + gw / 2, ty); }
         const sweetTopY = bottom - (student.sweetMax / 100) * gh;
         const sweetBotY = bottom - (student.sweetMin / 100) * gh;
-        overlay.fillStyle(0xfde047, 0.14); overlay.fillRect(gx - gw / 2, sweetTopY, gw, sweetBotY - sweetTopY);
-        overlay.lineStyle(2, 0xfde047, 0.96);
+        overlay.fillStyle(0xffd60a, 0.18); overlay.fillRect(gx - gw / 2, sweetTopY, gw, sweetBotY - sweetTopY);
+        overlay.lineStyle(2.5, 0x0f172a, 0.95);
         overlay.lineBetween(gx - gw / 2, sweetTopY, gx + gw / 2, sweetTopY);
         overlay.lineBetween(gx - gw / 2, sweetBotY, gx + gw / 2, sweetBotY);
 
         const bx = gx - gw / 2 - 11;
-        overlay.lineStyle(5, 0x000000, 0.85);
+        overlay.lineStyle(5, 0xffffff, 0.9);
         overlay.strokePoints([{ x: bx + 5, y: sweetTopY }, { x: bx, y: sweetTopY }, { x: bx, y: sweetBotY }, { x: bx + 5, y: sweetBotY }]);
-        overlay.lineStyle(2.5, 0xfde047, 1);
+        overlay.lineStyle(2.5, 0x0f172a, 1);
         overlay.strokePoints([{ x: bx + 5, y: sweetTopY }, { x: bx, y: sweetTopY }, { x: bx, y: sweetBotY }, { x: bx + 5, y: sweetBotY }]);
 
         const sweetMidY = (sweetTopY + sweetBotY) / 2;
-        this.add.text(bx - 6, sweetMidY + 3, '黃金\n聊得來區', { fontFamily: FONT_UI, fontSize: '10px', fontStyle: '900', color: '#fde047', align: 'right', stroke: '#000', strokeThickness: 3 }).setOrigin(1, 1).setDepth(22);
-        this.zoneBonusTxt = this.add.text(bx - 6, sweetMidY + 3, '', { fontFamily: FONT_NUM, fontSize: '16px', fontStyle: '900', color: '#fde047', stroke: '#000', strokeThickness: 4 }).setOrigin(1, 0).setDepth(22);
-        this.heatMarker = this.add.rectangle(gx, bottom, gw + 10, 4, 0xffffff, 1).setStrokeStyle(1.5, 0x000000).setDepth(23);
+        this.add.text(bx - 6, sweetMidY + 3, '黃金\n聊得來區', { fontFamily: FONT_UI, fontSize: '10px', fontStyle: '900', color: '#0f172a', backgroundColor: '#fef08a', padding: { x: 3, y: 1 }, align: 'right' }).setOrigin(1, 1).setDepth(22);
+        this.zoneBonusTxt = this.add.text(bx - 6, sweetMidY + 5, '', { fontFamily: FONT_NUM, fontSize: '16px', fontStyle: '800', color: '#e11d48', stroke: '#ffffff', strokeThickness: 4 }).setOrigin(1, 0).setDepth(22);
+        this.heatMarker = this.add.rectangle(gx, bottom, gw + 10, 4, 0xffffff, 1).setStrokeStyle(2, 0x0f172a).setDepth(23);
 
-        this.add.text(gx, top - 24, '🔥 尬度', { fontFamily: FONT_UI, fontSize: '12px', fontStyle: '900', color: '#f87171', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(22);
-        this.heatPctTxt = this.add.text(gx, bottom + 22, '15%', { fontFamily: FONT_NUM, fontSize: '18px', fontStyle: '900', color: '#ffffff', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5).setDepth(22);
+        this.add.text(gx, top - 24, '🔥 尬度', { fontFamily: FONT_UI, fontSize: '12px', fontStyle: '900', color: '#e11d48', backgroundColor: '#fffdf7', padding: { x: 5, y: 1 } }).setOrigin(0.5).setDepth(22);
+        this.heatPctTxt = this.add.text(gx, bottom + 22, '15%', { fontFamily: FONT_NUM, fontSize: '17px', fontStyle: '800', color: '#0f172a', backgroundColor: '#fffdf7', padding: { x: 5, y: 1 } }).setOrigin(0.5).setDepth(22);
 
-        drawComicPanel(this, 18, H - 58, W - 36, 40, { fill: 0x0b0e14, alpha: 0.92, shadow: 4, depth: 20 });
-        this.cravingBar = this.add.rectangle(22, H - 38, 0, 32, 0xef4444, 0.6).setOrigin(0, 0.5).setDepth(21);
-        this.statusTxt = this.add.text(W / 2, H - 38, '💡 壓住圈圈或空白鍵上前搭訕，目標至少 10 位！', { fontFamily: FONT_UI, fontSize: '12px', fontStyle: 'bold', color: '#e7e5e4' }).setOrigin(0.5).setDepth(22);
+        drawComicPanel(this, 18, H - 58, W - 36, 40, { fill: PAPER, alpha: 0.98, shadow: 4, border: 3, depth: 20 });
+        this.cravingBar = this.add.rectangle(22, H - 38, 0, 32, 0xfda4af, 0.85).setOrigin(0, 0.5).setDepth(21);
+        this.statusTxt = this.add.text(W / 2, H - 38, '💡 壓住圈圈或空白鍵上前搭訕，目標至少 10 位！', { fontFamily: FONT_UI, fontSize: '12px', fontStyle: '900', color: '#0f172a' }).setOrigin(0.5).setDepth(22);
     }
 
     drawNextPasserbyFromBag() {
@@ -363,7 +366,7 @@ class PlayScene extends Phaser.Scene {
         const student = GAME_STATE.selectedTarget;
         this.talkCount++;
         this.goalTxt.setText(`${this.talkCount} / ${TALK_GOAL}`);
-        if (this.talkCount >= TALK_GOAL) this.goalTxt.setColor('#4ade80');
+        if (this.talkCount >= TALK_GOAL) this.goalTxt.setColor('#059669');
 
         const bonus = Math.round(300 * student.scoreMultiplier);
         this.score += bonus;
@@ -394,7 +397,7 @@ class PlayScene extends Phaser.Scene {
         if (this.isGameOver) return;
         const m = rollZoneBonus();
         this.zoneBonus = m;
-        this.zoneBonusTxt.setText(`x${m.toFixed(1)}`).setColor(m >= 1.8 ? '#fb923c' : (m >= 1.5 ? '#facc15' : '#fef3c7'));
+        this.zoneBonusTxt.setText(`x${m.toFixed(1)}`).setColor(m >= 1.8 ? '#e11d48' : (m >= 1.5 ? '#d97706' : '#0284c7'));
         this.tweens.killTweensOf(this.zoneBonusTxt);
         this.zoneBonusTxt.setScale(1.25);
         this.tweens.add({ targets: this.zoneBonusTxt, scale: 1, duration: 140, ease: 'Quad.easeOut' });
@@ -533,14 +536,14 @@ class PlayScene extends Phaser.Scene {
 
         this.timeLeft = Math.max(0, this.timeLeft - dt);
         this.timerTxt.setText(`${this.timeLeft.toFixed(1)}s`);
-        if (this.timeLeft <= 10) this.timerTxt.setColor('#ef4444');
+        if (this.timeLeft <= 10) this.timerTxt.setColor('#dc2626');
 
         const elapsed = Math.floor(60 - this.timeLeft);
         this.recTimeTxt.setText(`REC ${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`);
 
         const cologneW = Math.max(4, (this.cologneMaxW - 2) * (this.timeLeft / 60));
         this.cologneFill.width = cologneW;
-        this.cologneFill.setFillStyle(this.timeLeft <= 10 ? 0xef4444 : 0xf59e0b);
+        this.cologneFill.setFillStyle(this.timeLeft <= 10 ? 0xe11d48 : 0x0284c7);
 
         if (this.timeLeft <= 0) { this.finishGame(); return; }
 
@@ -598,7 +601,7 @@ class PlayScene extends Phaser.Scene {
             this.statusTxt.setText(inSweetSpot
                 ? `🔥 黃金聊得來區！進度飆升・學分 x${this.zoneBonus.toFixed(1)}！(破百會社死)`
                 : `💬 搭訕進行中… 進度 ${Math.round(this.chatProgress)}%（目標 ${TALK_GOAL} 位！）`);
-            this.statusTxt.setColor(inSweetSpot ? '#fde047' : '#86efac');
+            this.statusTxt.setColor(inSweetSpot ? '#b45309' : '#047857');
 
             if (this.heat >= 100) this.triggerCringeExplosion();
         } else {
@@ -617,7 +620,7 @@ class PlayScene extends Phaser.Scene {
                     this.combo = 0;
                     this.score = Math.max(0, this.score - 30 * student.scoreMultiplier * dt);
                     this.statusTxt.setText('⚠️ 發呆超過 2 秒！十個人還沒湊滿咧！扣分中');
-                    this.statusTxt.setColor('#fca5a5');
+                    this.statusTxt.setColor('#be123c');
                     this.depriveTicks += dt;
                     if (this.depriveTicks >= 0.95) {
                         this.depriveTicks = 0;
@@ -626,11 +629,11 @@ class PlayScene extends Phaser.Scene {
                     }
                 } else {
                     this.statusTxt.setText(`👆 壓住圈圈／空白鍵搭訕（已搭訕 ${this.talkCount}/${TALK_GOAL} 位）`);
-                    this.statusTxt.setColor('#e7e5e4');
+                    this.statusTxt.setColor('#0f172a');
                 }
             } else {
                 this.statusTxt.setText('😵 大社死硬直中… 助教特寫拍攝中！');
-                this.statusTxt.setColor('#f87171');
+                this.statusTxt.setColor('#e11d48');
             }
         }
 
@@ -663,7 +666,7 @@ class PlayScene extends Phaser.Scene {
         this.heatFill.setCrop(0, texH - cropH, texW, cropH);
         this.heatMarker.y = this.gaugeY + this.gaugeH / 2 - fillH;
         this.heatPctTxt.setText(`${Math.round(this.heat)}%`);
-        this.heatPctTxt.setColor(nearBurn ? '#f87171' : '#ffffff');
+        this.heatPctTxt.setColor(nearBurn ? '#e11d48' : '#0f172a');
         this.gaugeDanger.setAlpha(nearBurn ? 0.4 + Math.sin(time * 0.025) * 0.25 : 0);
 
         this.scoreTxt.setText(`${Math.floor(this.score)}`);
@@ -681,7 +684,7 @@ class PlayScene extends Phaser.Scene {
             maxCombo: this.maxCombo,
             goldenTime: this.goldenTime.toFixed(1)
         };
-        this.cameras.main.fadeOut(480, 0, 0, 0);
+        this.cameras.main.fadeOut(420, 224, 242, 254);
         this.time.delayedCall(500, () => this.scene.start('ResultScene'));
     }
 }

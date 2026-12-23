@@ -7,6 +7,14 @@
 }
 
 :root {
+    --sky-top: #7dd3fc;
+    --sky-mid: #bae6fd;
+    --sky-pale: #f0f9ff;
+    --cream: #fffdf7;
+    --ink: #0f172a;
+    --coral: #e11d48;
+    --sun: #ffd60a;
+    --brand-blue: #0284c7;
     --ad-slot-h: 60px;
     --ad-bar-h: calc(var(--ad-slot-h) + 8px + env(safe-area-inset-bottom, 0px));
 }
@@ -17,10 +25,19 @@ body {
     padding: 0;
     width: 100%;
     height: 100%;
-    background-color: #080a0f;
+    background-color: var(--sky-mid);
+    color: var(--ink);
     overflow: hidden;
-    font-family: "Noto Serif", "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    font-family: "Noto Sans TC", "Plus Jakarta Sans", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size-adjust: from-font;
     touch-action: none;
+}
+
+@supports not (font-size-adjust: from-font) {
+    html,
+    body {
+        line-height: 1.45;
+    }
 }
 
 .sr-only {
@@ -35,6 +52,7 @@ body {
     border: 0;
 }
 
+/* 明亮晴空漫畫網點外框（延續漫畫網點畫風，徹底區隔暗巷黑金風格） */
 #game-wrapper {
     position: relative;
     width: 100%;
@@ -44,7 +62,9 @@ body {
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    background: radial-gradient(circle at center, #161c24 0%, #05070a 100%);
+    background:
+        radial-gradient(rgba(255, 255, 255, 0.58) 2px, transparent 2.5px) 0 0 / 22px 22px,
+        linear-gradient(180deg, #38bdf8 0%, #bae6fd 58%, #e0f2fe 100%);
 }
 
 #phaser-container {
@@ -54,7 +74,7 @@ body {
     z-index: 10;
 }
 
-/* 底部橫幅廣告（468x60）：固定在畫面最下方，高度與 #game-wrapper 讓出的 --ad-bar-h 一致，不疊在遊戲上 */
+/* 底部橫幅廣告（468x60）：清爽藍白黑框漫畫條，固定在最下方不遮遊戲 */
 #ad-bar {
     position: fixed;
     left: 0;
@@ -65,7 +85,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #080a0f;
+    background-color: var(--sky-pale);
+    border-top: 3px solid var(--ink);
     overflow: hidden;
     z-index: 20;
     touch-action: auto;
@@ -88,11 +109,12 @@ body {
 
 canvas {
     display: block;
-    box-shadow: 0 0 50px rgba(0, 0, 0, 0.95), 0 0 15px rgba(255, 100, 30, 0.18);
+    border: 3px solid var(--ink);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24), 6px 6px 0 rgba(15, 23, 42, 0.85);
     border-radius: 6px;
 }
 
-/* 右上角懸浮音量按鈕（對齊街友本色 I 橘金黑框漫畫按鈕） */
+/* 右上角懸浮音量貼紙按鈕（陽光奶油白 × 深墨框） */
 #mute-btn {
     position: fixed;
     top: max(10px, env(safe-area-inset-top, 0px));
@@ -101,36 +123,37 @@ canvas {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 5px 11px;
+    padding: 5px 12px;
     font-family: inherit;
     font-size: clamp(0.75rem, 0.68rem + 0.35vw, 0.88rem);
     font-weight: 900;
-    color: #fde68a;
-    background: rgba(11, 14, 20, 0.92);
-    border: 2.5px solid #000;
-    border-radius: 0;
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9);
+    color: var(--ink);
+    background: var(--cream);
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 3px 3px 0 var(--ink);
     cursor: pointer;
     touch-action: manipulation;
 }
 
 #mute-btn:hover {
-    background: rgba(22, 27, 38, 0.98);
+    background: var(--sun);
 }
 
 #mute-btn:focus-visible {
-    outline: 3px solid #f59e0b;
+    outline: 3px solid var(--coral);
     outline-offset: 2px;
 }
 
 #mute-btn:active {
     transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.9);
+    box-shadow: 1px 1px 0 var(--ink);
 }
 
 #mute-btn[aria-pressed="true"] {
-    color: #78716c;
-    border-color: #292524;
+    color: #475569;
+    background: #e2e8f0;
+    border-color: #475569;
 }
 
 @media (max-width: 480px) {
@@ -139,11 +162,11 @@ canvas {
     }
 
     #mute-btn {
-        padding: 5px 8px;
+        padding: 5px 9px;
     }
 }
 
-/* 無法連線／擋廣告遮罩樣式（與《街友本色 I》完全一致） */
+/* 擋廣告提示遮罩（晴空綜藝漫畫海報風） */
 .offline {
     position: fixed;
     inset: 0;
@@ -155,8 +178,11 @@ canvas {
     gap: 14px;
     padding: 24px;
     text-align: center;
-    background: radial-gradient(circle at center, #161c24 0%, #05070a 100%);
-    font-family: "Noto Serif TC", "Noto Serif", "Songti TC", "PMingLiU", serif;
+    background:
+        radial-gradient(rgba(255, 255, 255, 0.5) 2px, transparent 2.5px) 0 0 / 22px 22px,
+        linear-gradient(180deg, #38bdf8 0%, #bae6fd 60%, #fffdf7 100%);
+    font-family: "Noto Sans TC", "Plus Jakarta Sans", "PingFang TC", sans-serif;
+    font-size-adjust: from-font;
 }
 
 .offline[hidden] {
@@ -167,22 +193,24 @@ canvas {
     margin: 0 0 4px;
     font-size: clamp(28px, 8vw, 44px);
     font-weight: 900;
-    color: #f59e0b;
-    text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 4px 12px rgba(0, 0, 0, 0.9);
+    color: var(--coral);
+    -webkit-text-stroke: 1.5px var(--ink);
+    text-shadow: 4px 4px 0 var(--ink);
 }
 
 .offline p {
     margin: 0;
     font-size: 17px;
-    font-weight: 700;
-    color: #fde68a;
+    font-weight: 900;
+    color: var(--ink);
 }
 
 .offline small {
     max-width: 360px;
-    font-size: 13px;
+    font-size: 13.5px;
+    font-weight: 700;
     line-height: 1.6;
-    color: #a8a29e;
+    color: #334155;
 }
 
 .offline .comic-btn {
@@ -190,24 +218,33 @@ canvas {
 }
 
 .comic-btn {
-    padding: 12px 38px;
+    padding: 12px 36px;
     font: inherit;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 900;
-    color: #0b0b0b;
-    background: linear-gradient(#f7b13c 0 42%, #f59e0b 42%);
-    border: 3.5px solid #000;
-    border-radius: 0;
-    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.9);
+    color: var(--ink);
+    background: linear-gradient(#ffe44d 0 44%, var(--sun) 44%);
+    border: 3.5px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 5px 5px 0 var(--ink);
     cursor: pointer;
 }
 
 .comic-btn:focus-visible {
-    outline: 3px solid #f59e0b;
+    outline: 3px solid var(--coral);
     outline-offset: 3px;
 }
 
 .comic-btn:active {
     transform: translate(3px, 3px);
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9);
+    box-shadow: 2px 2px 0 var(--ink);
+}
+
+@media (forced-colors: active) {
+    #mute-btn,
+    .comic-btn,
+    #ad-bar,
+    canvas {
+        border: 2px solid ButtonText;
+    }
 }

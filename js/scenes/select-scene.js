@@ -11,20 +11,21 @@ class SelectTargetScene extends Phaser.Scene {
         const W = GAME_W;
         const H = GAME_H;
         this.picking = false;
-        this.cameras.main.fadeIn(350, 0, 0, 0);
+        this.cameras.main.fadeIn(320, 224, 242, 254);
 
         addArtImage(this, 'bg-plaza', 0);
         addDaylightMotes(this, { density: 0.7 });
-        addFilmFinish(this, { vignette: 0.2, grain: 0.1 });
+        addFilmFinish(this, { vignette: 0.06, grain: 0.03 });
+        drawViewfinderCorners(this, 14, 14, W - 28, H - 28, { len: 22, color: 0xffffff, depth: 9 });
 
-        // Top Header Comic Panel
-        drawComicPanel(this, 14, 48, W - 28, 76, { fill: PAPER, alpha: 0.97, shadow: 6, halftone: true, depth: 20 });
-        const headTxt = this.add.text(W / 2, 74, '請選擇你要扮演的「怪人學生」', {
-            fontFamily: FONT_UI, fontSize: '19px', fontStyle: '900', color: '#b91c1c'
+        // Top Header Comic Panel (陽光奶油白 + 晴空藍雙框)
+        drawComicPanel(this, 14, 48, W - 28, 76, { fill: PAPER, alpha: 0.97, accent: 0x0284c7, shadow: 6, halftone: true, depth: 20 });
+        const headTxt = this.add.text(W / 2, 74, '請選擇你要扮演的「怪人學員」', {
+            fontFamily: FONT_UI, fontSize: '19px', fontStyle: '900', color: '#e11d48'
         }).setOrigin(0.5).setDepth(21);
         placeIconBeforeText(this, headTxt, W / 2, 74, 0.5, 0.85);
         this.add.text(W / 2, 102, '選好後會和其他怪人一起站在捷運站前聽強生訓話！', {
-            fontFamily: FONT_UI, fontSize: '12px', fontStyle: 'bold', color: '#44403c'
+            fontFamily: FONT_UI, fontSize: '12px', fontStyle: 'bold', color: '#334155'
         }).setOrigin(0.5).setDepth(21);
 
         // 兩排交錯站立在廣場地磚上的怪人學員（含地面接觸陰影與拉線編號牌，彼此不遮擋）
@@ -55,7 +56,7 @@ class SelectTargetScene extends Phaser.Scene {
             }).setOrigin(0.5).setDepth(14);
 
             const namePlate = this.add.text(sl.x, sl.y + 8, target.shortName, {
-                fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#fef3c7', stroke: '#000', strokeThickness: 4
+                fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#ffffff', stroke: '#0f172a', strokeThickness: 4
             }).setOrigin(0.5).setDepth(14);
 
             const hit = this.add.rectangle(sl.x, sl.y - 78 * sl.s, 78, 155 * sl.s, 0x000000, 0)
@@ -103,7 +104,7 @@ class SelectTargetScene extends Phaser.Scene {
         WEIRD_TARGETS.forEach((t, idx) => {
             const cy = idx * slot + cardH / 2;
             const color = t.accentHex;
-            const cardHi = this.add.rectangle(W / 2, cy, W - 28, cardH, 0xffffff, 1).setAlpha(0);
+            const cardHi = this.add.rectangle(W / 2, cy, W - 28, cardH, 0x0284c7, 1).setAlpha(0);
             this.hotspots[idx].cardHi = cardHi;
 
             const descFont = `bold 11.5px ${FONT_UI}`;
@@ -111,22 +112,23 @@ class SelectTargetScene extends Phaser.Scene {
             const avKey = this.textures.exists(`img-avatar-${t.id}`) ? `img-avatar-${t.id}` : `avatar-${t.id}`;
             const avScale = this.textures.exists(`img-avatar-${t.id}`) ? 0.33 : 0.38;
 
-            const frame = this.add.rectangle(54, cy, 54, 54, 0x0b0e14, 1).setStrokeStyle(2.5, color, 1);
+            const frame = this.add.rectangle(54, cy, 54, 54, 0xe0f2fe, 1).setStrokeStyle(3, color, 1);
 
             this.cardList.add([
-                ...drawComicPanel(this, 14, cy - cardH / 2, W - 28, cardH, { fill: 0x0e1218, alpha: 0.94, shadow: 5 }),
-                this.add.rectangle(14, cy, 8, cardH, color, 1).setOrigin(0, 0.5),
+                ...drawComicPanel(this, 14, cy - cardH / 2, W - 28, cardH, { fill: PAPER, alpha: 0.97, shadow: 4, border: 2.5 }),
+                this.add.rectangle(14, cy, 9, cardH, color, 1).setOrigin(0, 0.5),
                 frame,
                 this.add.image(54, cy, avKey).setScale(avScale),
                 cardHi,
                 this.add.text(92, cy - 26, `${idx + 1}. ${t.name}`, {
-                    fontFamily: FONT_UI, fontSize: '15.5px', fontStyle: '900', color: '#ffffff'
+                    fontFamily: FONT_UI, fontSize: '15.5px', fontStyle: '900', color: '#0f172a'
                 }),
                 this.add.text(W - 26, cy - 24, `${t.difficultyLabel} ${t.stars} | x${t.scoreMultiplier.toFixed(1)}`, {
-                    fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: 'bold', color: t.badgeColor
+                    fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: '900', color: '#0f172a',
+                    backgroundColor: t.badgeColor, padding: { x: 5, y: 1 }
                 }).setOrigin(1, 0),
                 this.add.text(92, cy - 1, wrappedDesc, {
-                    fontFamily: FONT_UI, fontSize: '11.5px', color: '#a8a29e', lineSpacing: 3
+                    fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: 'bold', color: '#475569', lineSpacing: 3
                 })
             ]);
         });
@@ -189,8 +191,8 @@ class SelectTargetScene extends Phaser.Scene {
         const trackH = H - 18 - trackTop;
         const thumbH = Math.max(28, trackH * (H - 14 - viewTop) / contentH);
         this.scroller.thumbRange = { top: trackTop, travel: trackH - thumbH };
-        this.add.rectangle(W - 5, trackTop, 3, trackH, 0xffffff, 0.12).setOrigin(0.5, 0).setDepth(24);
-        this.scrollThumb = this.add.rectangle(W - 5, trackTop, 3, thumbH, 0xffffff, 0.6).setOrigin(0.5, 0).setDepth(24);
+        this.add.rectangle(W - 5, trackTop, 3, trackH, 0x0f172a, 0.14).setOrigin(0.5, 0).setDepth(24);
+        this.scrollThumb = this.add.rectangle(W - 5, trackTop, 3, thumbH, 0x0284c7, 0.85).setOrigin(0.5, 0).setDepth(24);
 
         this.input.on('wheel', (pointer, over, dx, dy) => {
             if (this.picking || this.scroller.drag) return;
@@ -260,7 +262,7 @@ class SelectTargetScene extends Phaser.Scene {
 
     highlight(idx, on) {
         const h = this.hotspots[idx];
-        h.cardHi.setAlpha(on ? 0.1 : 0);
+        h.cardHi.setAlpha(on ? 0.12 : 0);
         h.tag.setScale(on ? 1.25 : 1);
         h.num.setScale(on ? 1.25 : 1);
         h.spr.setScale(h.baseScale * (on ? 1.12 : 1));
@@ -277,16 +279,16 @@ class SelectTargetScene extends Phaser.Scene {
         const H = GAME_H;
         this.cameras.main.flash(180, 255, 240, 200);
 
-        const veil = this.add.rectangle(W / 2, H / 2, W, H, 0x0f172a, 0.72).setDepth(45).setAlpha(0);
+        const veil = this.add.rectangle(W / 2, H / 2, W, H, 0x0284c7, 0.62).setDepth(45).setAlpha(0);
         const hero = this.add.image(W / 2, 690, `spr-stu-${target.id}-talk`)
             .setOrigin(0.5, FULL_SIZE.footY / FULL_SIZE.h)
             .setScale(1.45 / SPRITE_RES).setDepth(50).setAlpha(0);
 
         const captionTop = H - 196;
         const caption = [
-            ...drawComicPanel(this, 20, captionTop, W - 40, 134, { fill: PAPER, alpha: 0.98, shadow: 7, halftone: true, depth: 60 }),
+            ...drawComicPanel(this, 20, captionTop, W - 40, 134, { fill: PAPER, alpha: 0.98, accent: 0x0284c7, shadow: 7, halftone: true, depth: 60 }),
             this.add.text(W / 2, captionTop + 44, `🎭 你選擇扮演【${target.name}】`, {
-                fontFamily: FONT_UI, fontSize: '21px', fontStyle: '900', color: '#b91c1c'
+                fontFamily: FONT_UI, fontSize: '21px', fontStyle: '900', color: '#e11d48'
             }).setOrigin(0.5).setDepth(61),
             this.add.text(W / 2, captionTop + 88, `準備跟其他五位怪人學員\n一起前往明亮的捷運站前集合！`, {
                 fontFamily: FONT_UI, fontSize: '15px', fontStyle: 'bold', color: INK, align: 'center', lineSpacing: 6
@@ -300,7 +302,7 @@ class SelectTargetScene extends Phaser.Scene {
             targets: caption, alpha: 1, delay: 140, duration: 240,
             onComplete: () => {
                 this.time.delayedCall(920, () => {
-                    this.cameras.main.fadeOut(260, 0, 0, 0);
+                    this.cameras.main.fadeOut(260, 224, 242, 254);
                     this.time.delayedCall(270, () => this.scene.start('BriefingScene'));
                 });
             }
