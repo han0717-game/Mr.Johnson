@@ -90,21 +90,43 @@ const ComicSprites = {
         ctx.lineCap = 'round';
     },
 
+    // 手繪鋼筆墨線排線陰影（延續《街友本色》手繪水彩排線畫風）
+    hatch(ctx, x, y, w, h, step = 5, col = 'rgba(15,23,42,0.18)') {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+        ctx.strokeStyle = col; ctx.lineWidth = 1.05;
+        for (let ix = x - h; ix < x + w + h; ix += step) {
+            ctx.beginPath(); ctx.moveTo(ix, y); ctx.lineTo(ix + h * 0.55, y + h); ctx.stroke();
+        }
+        ctx.restore();
+    },
+
     drawShoesAndLegs(ctx, cx, footY, pantColor, shoeColor, width = 18, spread = 14, wide = false) {
-        ComicSprites.ink(ctx, 3);
+        ComicSprites.ink(ctx, 2.8);
         const legH = 92;
         const hipY = footY - legH;
         const legW = wide ? 24 : width;
-        // Left & right legs
-        ctx.fillStyle = pantColor;
-        ctx.beginPath(); ctx.roundRect(cx - spread - legW / 2, hipY, legW, legH - 12, 6); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.roundRect(cx + spread - legW / 2, hipY, legW, legH - 12, 6); ctx.fill(); ctx.stroke();
-        // Pants fold shading
-        ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(cx - spread, hipY + 34); ctx.lineTo(cx - spread + 5, hipY + 52); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(cx + spread, hipY + 36); ctx.lineTo(cx + spread - 5, hipY + 54); ctx.stroke();
+        // Left & right legs with watercolor vertical wash & cross-hatch shadow
+        [cx - spread - legW / 2, cx + spread - legW / 2].forEach((lx) => {
+            ctx.fillStyle = pantColor;
+            ctx.beginPath(); ctx.roundRect(lx, hipY, legW, legH - 12, 6); ctx.fill();
+            const wg = ctx.createLinearGradient(lx, hipY, lx + legW, hipY);
+            wg.addColorStop(0, 'rgba(255,252,235,0.14)');
+            wg.addColorStop(0.55, 'rgba(0,0,0,0)');
+            wg.addColorStop(1, 'rgba(15,23,42,0.22)');
+            ctx.fillStyle = wg;
+            ctx.beginPath(); ctx.roundRect(lx, hipY, legW, legH - 12, 6); ctx.fill();
+            ComicSprites.hatch(ctx, lx + legW * 0.52, hipY + 8, legW * 0.48, legH - 22, 5.5, 'rgba(15,23,42,0.22)');
+            ComicSprites.ink(ctx, 2.8);
+            ctx.beginPath(); ctx.roundRect(lx, hipY, legW, legH - 12, 6); ctx.stroke();
+        });
+        // Pants knee crease ink ticks
+        ctx.strokeStyle = 'rgba(15,23,42,0.34)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(cx - spread - 4, hipY + 34); ctx.lineTo(cx - spread + 5, hipY + 42); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx - spread - 2, hipY + 44); ctx.lineTo(cx - spread + 6, hipY + 52); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + spread + 4, hipY + 36); ctx.lineTo(cx + spread - 5, hipY + 44); ctx.stroke();
         // Shoes
-        ComicSprites.ink(ctx, 2.8);
+        ComicSprites.ink(ctx, 2.6);
         ctx.fillStyle = shoeColor;
         ctx.beginPath(); ctx.roundRect(cx - spread - legW / 2 - 4, footY - 16, legW + 14, 15, [6, 8, 4, 4]); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.roundRect(cx + spread - legW / 2 - 4, footY - 16, legW + 14, 15, [6, 8, 4, 4]); ctx.fill(); ctx.stroke();
@@ -116,19 +138,26 @@ const ComicSprites = {
     },
 
     drawHeadBase(ctx, cx, hy, rx = 28, ry = 31, skin = '#ecc0a1') {
-        ComicSprites.ink(ctx, 3);
-        // Neck
+        ComicSprites.ink(ctx, 2.8);
+        // Neck with soft cast shadow under chin
         ctx.fillStyle = '#d9a788';
-        ctx.fillRect(cx - 9, hy + ry - 8, 18, 22); ctx.strokeRect(cx - 9, hy + ry - 8, 18, 22);
+        ctx.fillRect(cx - 9, hy + ry - 8, 18, 22);
+        ComicSprites.hatch(ctx, cx - 9, hy + ry - 8, 18, 11, 4, 'rgba(90,45,30,0.28)');
+        ctx.strokeRect(cx - 9, hy + ry - 8, 18, 22);
         // Ears
         ctx.fillStyle = skin;
         ctx.beginPath(); ctx.arc(cx - rx + 1, hy + 2, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.arc(cx + rx - 1, hy + 2, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Face contour with comic shadow wash
+        // Face contour with warm watercolor cheek blush & right-side ink shade
         ctx.fillStyle = skin;
-        ctx.beginPath(); ctx.ellipse(cx, hy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = 'rgba(120, 60, 40, 0.12)';
-        ctx.beginPath(); ctx.arc(cx + 6, hy + 8, rx * 0.6, 0, Math.PI * 0.9); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx, hy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(225, 115, 95, 0.14)';
+        ctx.beginPath(); ctx.ellipse(cx - rx * 0.42, hy + 6, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + rx * 0.42, hy + 6, 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(110, 62, 42, 0.13)';
+        ctx.beginPath(); ctx.arc(cx + 6, hy + 8, rx * 0.58, 0, Math.PI * 0.9); ctx.fill();
+        ComicSprites.ink(ctx, 2.8);
+        ctx.beginPath(); ctx.ellipse(cx, hy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
     },
 
     drawGlasses(ctx, cx, ey, thick = 3.2, frame = '#0f172a', tint = 'rgba(224,242,254,0.52)', round = false) {
@@ -168,6 +197,15 @@ const ComicSprites = {
         ctx.lineTo(cx + 36, hipY + 8);
         ctx.closePath();
         ctx.fill(); ctx.stroke();
+        ComicSprites.hatch(ctx, cx + 10, hipY - 94, 26, 98, 6, 'rgba(15,23,42,0.2)');
+        ComicSprites.ink(ctx, 3);
+        ctx.beginPath();
+        ctx.moveTo(cx - 36, hipY + 8);
+        ctx.lineTo(cx - 40, hipY - 96);
+        ctx.quadraticCurveTo(cx, hipY - 112, cx + 40, hipY - 96);
+        ctx.lineTo(cx + 36, hipY + 8);
+        ctx.closePath();
+        ctx.stroke();
 
         // Inner polo
         ctx.fillStyle = '#9ca3af';
@@ -470,6 +508,15 @@ const ComicSprites = {
         ctx.lineTo(cx + 34, hipY + 18);
         ctx.closePath();
         ctx.fill(); ctx.stroke();
+        ComicSprites.hatch(ctx, cx + 8, hipY - 92, 24, 106, 6, 'rgba(15,23,42,0.18)');
+        ComicSprites.ink(ctx, 3);
+        ctx.beginPath();
+        ctx.moveTo(cx - 34, hipY + 18);
+        ctx.lineTo(cx - 28, hipY - 94);
+        ctx.quadraticCurveTo(cx, hipY - 108, cx + 28, hipY - 94);
+        ctx.lineTo(cx + 34, hipY + 18);
+        ctx.closePath();
+        ctx.stroke();
 
         // Inner blouse & accent scarf
         ctx.fillStyle = '#ffffff';

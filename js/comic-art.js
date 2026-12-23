@@ -244,193 +244,514 @@ class ComicArtGenerator {
         ctx.restore();
     }
 
-    static applyComicFinish(ctx, W, H, vigAlpha = 0.22) {
+    // ========================================================================
+    // 手繪鋼筆墨線 × 淡彩水彩 × 排線陰影 共用工具（延續《街友本色》手繪畫風，全新陽光都會場景風格）
+    // ========================================================================
+    static rand(seed) {
+        const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+    }
+
+    static sketchLine(ctx, x1, y1, x2, y2, seed = 1, jitter = 1.1) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const steps = Math.max(2, Math.round(dist / 22));
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        for (let i = 1; i < steps; i++) {
+            const t = i / steps;
+            const n = (ComicArtGenerator.rand(seed + i * 7.3) - 0.5) * 2 * jitter;
+            const nx = -(y2 - y1) / (dist || 1);
+            const ny = (x2 - x1) / (dist || 1);
+            ctx.lineTo(x1 + (x2 - x1) * t + nx * n, y1 + (y2 - y1) * t + ny * n);
+        }
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+    }
+
+    static sketchRect(ctx, x, y, w, h, seed = 1, jitter = 0.9) {
+        ComicArtGenerator.sketchLine(ctx, x, y, x + w, y, seed + 1, jitter);
+        ComicArtGenerator.sketchLine(ctx, x + w, y, x + w, y + h, seed + 2, jitter);
+        ComicArtGenerator.sketchLine(ctx, x + w, y + h, x, y + h, seed + 3, jitter);
+        ComicArtGenerator.sketchLine(ctx, x, y + h, x, y, seed + 4, jitter);
+    }
+
+    static hatchRect(ctx, x, y, w, h, spacing = 6, color = 'rgba(15, 23, 42, 0.14)', slope = 0.65) {
         ctx.save();
-        // 清爽波普漫畫藍色網點與淡天光邊框（保留漫畫筆觸畫風，不再使用黑藍暗角）
-        ctx.strokeStyle = 'rgba(2, 132, 199, 0.08)';
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 55; i++) {
-            const x = (i * 53) % W;
-            const y = (i * 97) % H;
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 0.9;
+        for (let ix = x - h; ix < x + w + h; ix += spacing) {
             ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + 6, y + 18);
+            ctx.moveTo(ix, y);
+            ctx.lineTo(ix + h * slope, y + h);
             ctx.stroke();
         }
-        const vig = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.44, W / 2, H * 0.5, H * 0.74);
+        ctx.restore();
+    }
+
+    static watercolorWash(ctx, x, y, w, h, c1, c2, blobs = 4, seed = 1) {
+        const g = ctx.createLinearGradient(x, y, x, y + h);
+        g.addColorStop(0, c1);
+        g.addColorStop(1, c2);
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, w, h);
+        for (let i = 0; i < blobs; i++) {
+            const bx = x + ComicArtGenerator.rand(seed + i * 3.1) * w;
+            const by = y + ComicArtGenerator.rand(seed + i * 5.7) * h;
+            const br = Math.max(24, Math.min(w, h) * (0.35 + ComicArtGenerator.rand(seed + i * 9.3) * 0.45));
+            const rg = ctx.createRadialGradient(bx, by, 2, bx, by, br);
+            rg.addColorStop(0, i % 2 === 0 ? 'rgba(255,252,235,0.16)' : 'rgba(56,189,248,0.08)');
+            rg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    static drawPaperTexture(ctx, W, H) {
+        ctx.save();
+        // 細緻冷壓水彩紙纖維紋理（延續手繪原畫紙感，明亮乾淨不顯髒）
+        ctx.fillStyle = 'rgba(255, 250, 236, 0.08)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.045)';
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i < 190; i++) {
+            const x = ComicArtGenerator.rand(i * 1.3 + 9) * W;
+            const y = ComicArtGenerator.rand(i * 2.7 + 3) * H;
+            const len = 8 + ComicArtGenerator.rand(i * 4.1) * 26;
+            const a = ComicArtGenerator.rand(i * 6.3) * Math.PI;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+            ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.032)';
+        for (let i = 0; i < 240; i++) {
+            const x = ComicArtGenerator.rand(i * 7.1 + 4) * W;
+            const y = ComicArtGenerator.rand(i * 3.9 + 11) * H;
+            ctx.fillRect(x, y, 1.4, 1.4);
+        }
+        ctx.restore();
+    }
+
+    static applyComicFinish(ctx, W, H, vigAlpha = 0.14) {
+        ComicArtGenerator.drawPaperTexture(ctx, W, H);
+        ctx.save();
+        // 四周細緻鋼筆淡排線，保留手繪漫畫原稿的筆觸呼吸感
+        ctx.strokeStyle = 'rgba(30, 58, 95, 0.07)';
+        ctx.lineWidth = 0.9;
+        for (let i = 0; i < 42; i++) {
+            const x = ComicArtGenerator.rand(i * 11.1) * W;
+            const y = ComicArtGenerator.rand(i * 13.7) * H;
+            if (x > 58 && x < W - 58 && y > 68 && y < H - 78) continue;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + 7, y + 15);
+            ctx.stroke();
+        }
+        const vig = ctx.createRadialGradient(W / 2, H * 0.45, W * 0.46, W / 2, H * 0.5, H * 0.76);
         vig.addColorStop(0, 'rgba(255,255,255,0)');
-        vig.addColorStop(1, `rgba(14,116,144,${Math.min(0.18, vigAlpha * 0.7)})`);
+        vig.addColorStop(1, `rgba(14,116,144,${Math.min(0.14, vigAlpha * 0.75)})`);
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, W, H);
         ctx.restore();
     }
 
+    static drawInkedTree(ctx, tx, ty, s, seed = 1) {
+        ctx.save();
+        // 樹幹與分枝（粗細自然的鋼筆手繪）
+        ctx.fillStyle = '#8b6f52';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(tx - 9 * s, ty + 112 * s);
+        ctx.quadraticCurveTo(tx - 6 * s, ty + 55 * s, tx - 7 * s, ty + 14 * s);
+        ctx.lineTo(tx + 7 * s, ty + 14 * s);
+        ctx.quadraticCurveTo(tx + 6 * s, ty + 55 * s, tx + 11 * s, ty + 112 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // 樹皮垂直排線
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.35)';
+        ctx.lineWidth = 1.1;
+        for (let b = -3; b <= 3; b += 2) {
+            ComicArtGenerator.sketchLine(ctx, tx + b * 2 * s, ty + 20 * s, tx + b * 2.2 * s, ty + 108 * s, seed + b, 0.9);
+        }
+        // 分枝伸入樹冠
+        ctx.strokeStyle = '#5c4632';
+        ctx.lineWidth = 3 * s;
+        ComicArtGenerator.sketchLine(ctx, tx - 2 * s, ty + 26 * s, tx - 28 * s, ty - 4 * s, seed + 11, 1.2);
+        ComicArtGenerator.sketchLine(ctx, tx + 2 * s, ty + 22 * s, tx + 26 * s, ty - 8 * s, seed + 12, 1.2);
+
+        // 多層水彩樹冠團塊（背光藍綠 → 中調翠綠 → 向陽嫩黃綠）
+        const clusters = [
+            { dx: -26, dy: 8, r: 30, col: '#2f855a' },
+            { dx: 24, dy: 10, r: 28, col: '#276749' },
+            { dx: 0, dy: 12, r: 32, col: '#2f855a' },
+            { dx: -18, dy: -16, r: 32, col: '#48bb78' },
+            { dx: 18, dy: -14, r: 29, col: '#38a169' },
+            { dx: 0, dy: -26, r: 30, col: '#68d391' },
+            { dx: -14, dy: -24, r: 20, col: '#9ae6b4' }
+        ];
+        clusters.forEach((cl, i) => {
+            const cx = tx + cl.dx * s;
+            const cy = ty + cl.dy * s;
+            const r = cl.r * s;
+            ctx.fillStyle = cl.col;
+            ctx.beginPath();
+            for (let a = 0; a <= 12; a++) {
+                const ang = (a / 12) * Math.PI * 2;
+                const rr = r * (0.86 + ComicArtGenerator.rand(seed + i * 17 + a * 3) * 0.22);
+                const px = cx + Math.cos(ang) * rr;
+                const py = cy + Math.sin(ang) * rr;
+                if (a === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = i < 3 ? 2.0 : 1.5;
+            ctx.stroke();
+        });
+        // 葉簇背光面手繪斜排線
+        ctx.strokeStyle = 'rgba(20, 83, 45, 0.3)';
+        ctx.lineWidth = 0.9;
+        for (let k = 0; k < 22; k++) {
+            const lx = tx + (ComicArtGenerator.rand(seed + k * 5.2) - 0.5) * 76 * s;
+            const ly = ty + (ComicArtGenerator.rand(seed + k * 8.1) - 0.15) * 42 * s;
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx + 4 * s, ly + 8 * s);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
     static drawNeonSign(ctx, x, y, w, h, bg, border, text, textColor = '#fff', vertical = true) {
         ctx.save();
-        ctx.shadowColor = bg;
-        ctx.shadowBlur = 18;
+        // 手繪街景商店看板（淡彩水彩底＋鋼筆外框，取代暗巷發光霓虹燈）
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.fillRect(x + 3, y + 4, w, h);
         ctx.fillStyle = bg;
-        ctx.strokeStyle = border;
-        ctx.lineWidth = 3;
         ctx.fillRect(x, y, w, h);
-        ctx.strokeRect(x, y, w, h);
-        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.fillRect(x, y, w, h * 0.38);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.6;
+        ComicArtGenerator.sketchRect(ctx, x, y, w, h, x + y, 0.65);
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(x + 3, y + 3, w - 6, h - 6);
         ctx.fillStyle = textColor;
-        ctx.font = `900 ${vertical ? Math.floor(w * 0.6) : Math.floor(h * 0.56)}px ${FONT_SERIF}`;
+        ctx.font = `900 ${vertical ? Math.floor(w * 0.58) : Math.floor(h * 0.52)}px ${FONT_SERIF}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         if (vertical) {
             const chars = text.split('');
             const step = h / (chars.length + 0.6);
-            chars.forEach((ch, idx) => {
-                ctx.fillText(ch, x + w / 2, y + step * (idx + 0.8));
-            });
+            chars.forEach((ch, idx) => ctx.fillText(ch, x + w / 2, y + step * (idx + 0.8)));
         } else {
-            ctx.fillText(text, x + w / 2, y + h / 2);
+            ctx.fillText(text, x + w / 2, y + h / 2 + 1);
         }
         ctx.restore();
     }
 
-    static drawTamsuiSkyAndStation(ctx, W, H) {
-        // 乾淨明亮的白天台北捷運站 × 百貨商圈廣場（完全區隔《街友本色 I》的暗巷）
-        const sky = ctx.createLinearGradient(0, 0, 0, 495);
-        sky.addColorStop(0, '#38bdf8');
-        sky.addColorStop(0.55, '#bae6fd');
-        sky.addColorStop(1, '#f0f9ff');
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, W, 505);
-
-        // Soft sunlit clouds
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        [[92, 82, 56], [142, 78, 42], [405, 68, 60], [462, 76, 44], [250, 128, 38]].forEach(([cx, cy, r]) => {
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.arc(cx - r * 0.6, cy + 12, r * 0.65, 0, Math.PI * 2);
-            ctx.arc(cx + r * 0.62, cy + 10, r * 0.62, 0, Math.PI * 2);
-            ctx.fill();
-        });
-
-        // Distant modern high-rise skyline (Taipei shopping district vibe)
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(205, 118, 72, 365);
-        ctx.fillRect(262, 62, 58, 420);
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(22, 165, 92, 320);
-
-        // Left Department Store (glass curtain wall tower)
-        ctx.fillStyle = '#e0f2fe';
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3.5;
-        ctx.fillRect(0, 88, 178, 412);
-        ctx.strokeRect(0, 88, 178, 412);
-        // Glass grid reflections
-        ctx.fillStyle = '#7dd3fc';
-        for (let r = 0; r < 8; r++) {
-            for (let c = 0; c < 4; c++) {
-                ctx.fillRect(12 + c * 40, 118 + r * 44, 30, 32);
-                ctx.strokeStyle = 'rgba(15,23,42,0.45)';
-                ctx.lineWidth = 1.5;
-                ctx.strokeRect(12 + c * 40, 118 + r * 44, 30, 32);
-            }
-        }
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3.5;
-        // Diagonal sunlit glint on mall glass
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    static drawPottedPlant(ctx, x, y, s = 1, seed = 1) {
+        ctx.save();
+        // Soft ground shadow
+        ctx.fillStyle = 'rgba(30, 58, 95, 0.16)';
+        ctx.beginPath(); ctx.ellipse(x + 5 * s, y + 2 * s, 20 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
+        // Cream ceramic planter
+        ctx.fillStyle = '#e7e0d2';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(0, 210); ctx.lineTo(130, 88); ctx.lineTo(168, 88); ctx.lineTo(0, 250);
-        ctx.closePath(); ctx.fill();
-        // Clean mall banner
-        ComicArtGenerator.drawNeonSign(ctx, 18, 134, 142, 42, '#0284c7', '#ffffff', '都會百貨廣場', '#ffffff', false);
-        ComicArtGenerator.drawNeonSign(ctx, 18, 396, 132, 34, '#f59e0b', '#0f172a', '精品・美食街', '#0f172a', false);
-
-        // Right Shopping Mall & Cafe facade
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(368, 112, 172, 388);
-        ctx.strokeRect(368, 112, 172, 388);
-        ctx.fillStyle = '#bae6fd';
-        for (let r = 0; r < 7; r++) {
-            ctx.fillRect(384, 160 + r * 44, 142, 28);
-            ctx.strokeStyle = 'rgba(15,23,42,0.45)';
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(384, 160 + r * 44, 142, 28);
-        }
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3.5;
-        ComicArtGenerator.drawNeonSign(ctx, 386, 124, 136, 36, '#b91c1c', '#ffffff', '時尚購物中心', '#ffffff', false);
-        ComicArtGenerator.drawNeonSign(ctx, 412, 396, 112, 34, '#15803d', '#ffffff', 'CAFE・輕食', '#ffffff', false);
-
-        // Clean Modern Glass & Steel MRT Exit Canopy (center)
-        ctx.fillStyle = '#f1f5f9';
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 3.5;
-        // Pillars
-        ctx.fillRect(156, 315, 16, 178); ctx.strokeRect(156, 315, 16, 178);
-        ctx.fillRect(368, 315, 16, 178); ctx.strokeRect(368, 315, 16, 178);
-        // Dark-tinted bright glass roof canopy
-        ctx.fillStyle = '#0ea5e9';
-        ctx.beginPath();
-        ctx.moveTo(132, 318);
-        ctx.lineTo(156, 268);
-        ctx.lineTo(384, 268);
-        ctx.lineTo(408, 318);
+        ctx.moveTo(x - 14 * s, y - 22 * s);
+        ctx.lineTo(x + 14 * s, y - 22 * s);
+        ctx.lineTo(x + 10 * s, y);
+        ctx.lineTo(x - 10 * s, y);
         ctx.closePath();
         ctx.fill(); ctx.stroke();
-        // Inside bright MRT entrance + escalators
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillRect(172, 318, 196, 175); ctx.strokeRect(172, 318, 196, 175);
-        ctx.fillStyle = '#0284c7';
-        ctx.fillRect(172, 318, 196, 46); ctx.strokeRect(172, 318, 196, 46);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `900 22px ${FONT_SERIF}`;
-        ctx.textAlign = 'center';
-        ctx.fillText('捷運出口 EXIT 2', W / 2, 343);
-        // Automatic ticket gates hint
-        [204, 248, 292, 336].forEach(gx => {
-            ctx.fillStyle = '#cbd5e1';
-            ctx.fillRect(gx - 10, 424, 20, 68);
-            ctx.strokeRect(gx - 10, 424, 20, 68);
-            ctx.fillStyle = '#22c55e';
-            ctx.fillRect(gx - 6, 434, 12, 8);
+        ComicArtGenerator.hatchRect(ctx, x + 1 * s, y - 21 * s, 12 * s, 20 * s, 4, 'rgba(30,41,59,0.2)');
+        // Leaves
+        const leafCols = ['#2f855a', '#48bb78', '#68d391'];
+        for (let i = 0; i < 6; i++) {
+            const ang = -Math.PI * 0.85 + (i / 5) * Math.PI * 0.7 + (ComicArtGenerator.rand(seed + i) - 0.5) * 0.15;
+            const len = (24 + ComicArtGenerator.rand(seed + i * 3) * 14) * s;
+            ctx.fillStyle = leafCols[i % leafCols.length];
+            ctx.beginPath();
+            ctx.ellipse(x + Math.cos(ang) * len * 0.55, y - 22 * s + Math.sin(ang) * len * 0.55, len * 0.5, 5.5 * s, ang, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    static drawTamsuiSkyAndStation(ctx, W, H, variant = 'plaza') {
+        const isPlay = variant === 'play';
+
+        // 1. 晴朗透亮的水彩天空（淡天藍 → 奶油白地平線，遠景完全沒有烏雲與雨絲）
+        ComicArtGenerator.watercolorWash(ctx, 0, 0, W, 505, '#59b5ec', '#f6fbff', 7, isPlay ? 21 : 7);
+
+        // 手繪水彩蓬鬆積雲（頂部暖白，底部淡青藍陰影排線）
+        const drawCloud = (cx, cy, r, sd) => {
+            ctx.save();
+            ctx.fillStyle = 'rgba(203, 229, 248, 0.75)';
+            ctx.beginPath();
+            ctx.arc(cx, cy + 5, r * 0.92, 0, Math.PI * 2);
+            ctx.arc(cx - r * 0.58, cy + 14, r * 0.62, 0, Math.PI * 2);
+            ctx.arc(cx + r * 0.6, cy + 12, r * 0.64, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255, 254, 248, 0.94)';
+            ctx.beginPath();
+            ctx.arc(cx, cy - 2, r * 0.94, 0, Math.PI * 2);
+            ctx.arc(cx - r * 0.62, cy + 8, r * 0.64, 0, Math.PI * 2);
+            ctx.arc(cx + r * 0.58, cy + 6, r * 0.62, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(56, 108, 152, 0.35)';
+            ctx.lineWidth = 1.1;
+            ComicArtGenerator.sketchLine(ctx, cx - r * 1.1, cy + 16, cx + r * 1.05, cy + 15, sd, 1.0);
+            ctx.restore();
+        };
+        drawCloud(108, 76, 46, 3);
+        drawCloud(396, 68, 52, 9);
+        drawCloud(264, 126, 32, 15);
+
+        // 2. 遠景淡彩都會高樓天際線（低對比空氣透視，拉出城市縱深）
+        const skyline = [
+            { x: 186, y: 120, w: 58, h: 375, col: '#b8d4e8' },
+            { x: 238, y: 66, w: 66, h: 430, col: '#a8c8e0' },
+            { x: 298, y: 142, w: 60, h: 352, col: '#c3dced' }
+        ];
+        skyline.forEach((b, i) => {
+            ComicArtGenerator.watercolorWash(ctx, b.x, b.y, b.w, b.h, b.col, '#dfeffa', 2, 30 + i);
+            ctx.strokeStyle = 'rgba(51, 84, 114, 0.38)';
+            ctx.lineWidth = 1.2;
+            ComicArtGenerator.sketchRect(ctx, b.x, b.y, b.w, b.h, 40 + i, 0.6);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            for (let wy = b.y + 18; wy < 320; wy += 16) {
+                ctx.beginPath(); ctx.moveTo(b.x + 8, wy); ctx.lineTo(b.x + b.w - 8, wy); ctx.stroke();
+            }
         });
 
-        // Clean lush green street trees flanking the plaza
-        const drawTree = (tx, ty, s) => {
-            ctx.fillStyle = '#78350f';
-            ctx.fillRect(tx - 8 * s, ty + 20 * s, 16 * s, 85 * s);
-            ctx.strokeRect(tx - 8 * s, ty + 20 * s, 16 * s, 85 * s);
-            ctx.fillStyle = '#22c55e';
-            ctx.beginPath(); ctx.arc(tx, ty, 44 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#4ade80';
-            ctx.beginPath(); ctx.arc(tx - 16 * s, ty - 14 * s, 26 * s, 0, Math.PI * 2); ctx.fill();
-        };
-        drawTree(56, 398, 0.92);
-        drawTree(484, 404, 0.88);
-
-        // Clean bright granite tiled pedestrian plaza
-        const ground = ctx.createLinearGradient(0, 492, 0, H);
-        ground.addColorStop(0, '#e2e8f0');
-        ground.addColorStop(0.55, '#cbd5e1');
-        ground.addColorStop(1, '#94a3b8');
-        ctx.fillStyle = ground;
-        ctx.fillRect(0, 492, W, H - 492);
-
-        // Crisp granite paving tile grid
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
-        ctx.lineWidth = 1.5;
-        for (let r = 0; r < 11; r++) {
-            const ry = 492 + r * r * 4.8;
-            ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(W, ry); ctx.stroke();
+        // 3. 左側：精品百貨玻璃帷幕建築（暖象牙白石材＋淡天藍玻璃反光＋排線陰影）
+        const lx = 0, lw = isPlay ? 168 : 176;
+        ComicArtGenerator.watercolorWash(ctx, lx, 86, lw, 412, '#f5efe3', '#dfd6c5', 5, 51);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.6;
+        ComicArtGenerator.sketchRect(ctx, lx, 86, lw, 412, 52, 0.8);
+        // 建築轉角細緻陰影排線
+        ComicArtGenerator.hatchRect(ctx, lw - 20, 86, 20, 412, 5, 'rgba(30, 58, 95, 0.14)');
+        // 玻璃帷幕格窗
+        for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 3; c++) {
+                const wx = 14 + c * 46;
+                const wy = 118 + r * 44;
+                ComicArtGenerator.watercolorWash(ctx, wx, wy, 36, 33, '#8fd3f4', '#e0f5ff', 1, 60 + r * 5 + c);
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1.6;
+                ComicArtGenerator.sketchRect(ctx, wx, wy, 36, 33, 70 + r + c, 0.45);
+                ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(wx + 6, wy + 26); ctx.lineTo(wx + 24, wy + 6); ctx.stroke();
+            }
         }
+        // 百貨騎樓遮陽雨棚（條紋帆布）
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 392); ctx.lineTo(lw + 18, 392); ctx.lineTo(lw + 26, 422); ctx.lineTo(0, 422); ctx.closePath();
+        ctx.fillStyle = '#0284c7'; ctx.fill();
+        for (let sx = 0; sx < lw + 26; sx += 24) {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(sx, 392, 12, 30);
+        }
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
+        ctx.strokeRect(0, 392, lw + 20, 30);
+        ComicArtGenerator.hatchRect(ctx, 0, 422, lw + 10, 14, 4, 'rgba(15, 23, 42, 0.16)');
+        ctx.restore();
+        ComicArtGenerator.drawNeonSign(ctx, 18, 134, 132, 36, '#0284c7', '#e0f2fe', '都會百貨廣場', '#ffffff', false);
+        ComicArtGenerator.drawNeonSign(ctx, 16, 434, 118, 28, '#fef3c7', '#b45309', '香氛・選物・B1', '#1e293b', false);
+
+        // 4. 右側：暖米白時尚商場與戶外咖啡輕食角
+        const rx = isPlay ? 366 : 368;
+        const rw = W - rx;
+        ComicArtGenerator.watercolorWash(ctx, rx, 108, rw, 392, '#fdf6ec', '#eadccb', 5, 81);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2.6;
+        ComicArtGenerator.sketchRect(ctx, rx, 108, rw, 392, 82, 0.8);
+        ComicArtGenerator.hatchRect(ctx, rx, 108, 18, 392, 5, 'rgba(120, 72, 42, 0.12)');
+        for (let r = 0; r < 5; r++) {
+            const wy = 166 + r * 44;
+            ComicArtGenerator.watercolorWash(ctx, rx + 20, wy, rw - 34, 28, '#bae6fd', '#f0f9ff', 1, 90 + r);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1.6;
+            ComicArtGenerator.sketchRect(ctx, rx + 20, wy, rw - 34, 28, 95 + r, 0.45);
+        }
+        // 鼠尾草綠條紋咖啡遮陽棚
+        ctx.save();
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(rx - 14, 392, rw + 14, 28);
+        for (let sx = rx - 14; sx < W; sx += 22) {
+            ctx.fillStyle = '#fefce8';
+            ctx.fillRect(sx, 392, 11, 28);
+        }
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
+        ctx.strokeRect(rx - 14, 392, rw + 14, 28);
+        ComicArtGenerator.hatchRect(ctx, rx - 8, 420, rw + 8, 14, 4, 'rgba(15, 23, 42, 0.15)');
+        ctx.restore();
+        ComicArtGenerator.drawNeonSign(ctx, rx + 18, 124, rw - 34, 34, '#e11d48', '#ffe4e6', '時尚購物中心', '#ffffff', false);
+        ComicArtGenerator.drawNeonSign(ctx, rx + 20, 434, rw - 38, 28, '#dcfce7', '#15803d', 'CAFE・烘焙坊', '#14532d', false);
+
+        // 5. 中央主角地標：流線型玻璃鋼構捷運出口（EXIT 2）
+        const mx = 166, mw = 208;
+        // 圓弧形陽光玻璃雨遮
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(132, 318);
+        ctx.quadraticCurveTo(W / 2, 246, 408, 318);
+        ctx.lineTo(396, 326);
+        ctx.quadraticCurveTo(W / 2, 260, 144, 326);
+        ctx.closePath();
+        const cg = ctx.createLinearGradient(0, 250, 0, 328);
+        cg.addColorStop(0, '#38bdf8');
+        cg.addColorStop(1, '#0284c7');
+        ctx.fillStyle = cg; ctx.fill();
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.stroke();
+        // 玻璃肋骨反光條
+        ctx.strokeStyle = 'rgba(255,255,255,0.58)';
+        ctx.lineWidth = 1.6;
+        for (let i = 1; i <= 6; i++) {
+            const tx = 148 + i * 35;
+            ctx.beginPath(); ctx.moveTo(tx, 320); ctx.lineTo(W / 2 + (tx - W / 2) * 0.72, 272); ctx.stroke();
+        }
+        ctx.restore();
+
+        // 鋼構立柱與明亮捷運大廳
+        ComicArtGenerator.watercolorWash(ctx, mx, 318, mw, 174, '#edf4f8', '#d3e1ea', 3, 120);
+        ComicArtGenerator.hatchRect(ctx, mx, 360, mw, 26, 5, 'rgba(30, 58, 95, 0.14)');
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.4;
+        ComicArtGenerator.sketchRect(ctx, mx, 318, mw, 174, 121, 0.6);
+        // 左右白漆鋼柱
+        [154, 370].forEach((px, i) => {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(px, 318, 16, 174);
+            ComicArtGenerator.hatchRect(ctx, px + 9, 318, 7, 174, 4, 'rgba(30,41,59,0.16)');
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
+            ComicArtGenerator.sketchRect(ctx, px, 318, 16, 174, 130 + i, 0.5);
+        });
+        // 藍底出口橫牌
+        ctx.fillStyle = '#0369a1';
+        ctx.fillRect(mx, 318, mw, 44);
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
+        ctx.strokeRect(mx, 318, mw, 44);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 20px ${FONT_SERIF}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('捷運出口 EXIT 2', W / 2, 341);
+        // 手扶梯斜線與自動驗票閘門
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.25)';
+        ctx.lineWidth = 1.6;
+        ComicArtGenerator.sketchLine(ctx, mx + 20, 490, mx + 72, 396, 141, 0.5);
+        ComicArtGenerator.sketchLine(ctx, mx + mw - 20, 490, mx + mw - 72, 396, 142, 0.5);
+        [204, 248, 292, 336].forEach((gx, i) => {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(gx - 9, 434, 18, 58);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
+            ComicArtGenerator.sketchRect(ctx, gx - 9, 434, 18, 58, 150 + i, 0.35);
+            ctx.fillStyle = '#10b981';
+            ctx.fillRect(gx - 5, 442, 10, 7);
+        });
+
+        // 6. 翠綠手繪樟樹＋盆栽＋木頭長椅（乾淨悠閒的台北市區綠園道氛圍）
+        ComicArtGenerator.drawInkedTree(ctx, 48, 386, 0.96, 11);
+        ComicArtGenerator.drawInkedTree(ctx, 494, 390, 0.92, 23);
+
+        // 7. 乾淨明亮的奶油砂岩 × 淺灰石板人行廣場（含每塊地磚淡彩變化與樹蔭斜影！）
+        ComicArtGenerator.watercolorWash(ctx, 0, 492, W, H - 492, '#f2ede0', '#d8d0be', 8, 200);
+
+        // 透視石板地磚
+        const rowYs = [];
+        for (let r = 0; r <= 10; r++) rowYs.push(492 + r * r * 4.8);
+        for (let r = 0; r < rowYs.length - 1; r++) {
+            const y0 = rowYs[r], y1 = rowYs[r + 1];
+            const cols = 8;
+            for (let c = 0; c < cols; c++) {
+                const t0 = -1 + (c * 2) / cols;
+                const t1 = -1 + ((c + 1) * 2) / cols;
+                const spread0 = 260 + (y0 - 492) * 0.72;
+                const spread1 = 260 + (y1 - 492) * 0.72;
+                const x00 = W / 2 + t0 * spread0, x01 = W / 2 + t1 * spread0;
+                const x10 = W / 2 + t0 * spread1, x11 = W / 2 + t1 * spread1;
+                const tint = ComicArtGenerator.rand(300 + r * 19 + c * 7);
+                ctx.fillStyle = tint < 0.33
+                    ? 'rgba(255, 252, 240, 0.32)'
+                    : tint < 0.66
+                        ? 'rgba(203, 213, 225, 0.16)'
+                        : 'rgba(217, 198, 168, 0.18)';
+                ctx.beginPath();
+                ctx.moveTo(x00, y0); ctx.lineTo(x01, y0); ctx.lineTo(x11, y1); ctx.lineTo(x10, y1);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+        // 手繪地磚勾縫線
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.22)';
+        ctx.lineWidth = 1.15;
+        rowYs.forEach((ry, i) => ComicArtGenerator.sketchLine(ctx, 0, ry, W, ry, 400 + i, 0.6));
         for (let c = -6; c <= 6; c++) {
-            ctx.beginPath();
-            ctx.moveTo(W / 2 + c * 32, 492);
-            ctx.lineTo(W / 2 + c * 118, H);
-            ctx.stroke();
+            ComicArtGenerator.sketchLine(ctx, W / 2 + c * 32, 492, W / 2 + c * 114, H, 450 + c, 0.7);
         }
-        // Subtle sunlit cast shadows under MRT pillars
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
-        ctx.beginPath(); ctx.ellipse(W / 2, 520, 195, 18, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 溫暖導盲磚黃色細帶（捷運出口特色細節）
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.32)';
+        ctx.beginPath();
+        ctx.moveTo(222, 492); ctx.lineTo(318, 492); ctx.lineTo(340, 520); ctx.lineTo(200, 520);
+        ctx.closePath();
+        ctx.fill();
+
+        // 樹蔭斜影與陽光光斑（讓明亮廣場有立體空氣感，不是死白平面）
+        ctx.save();
+        ctx.fillStyle = 'rgba(30, 64, 96, 0.11)';
+        ctx.beginPath(); ctx.ellipse(98, 536, 95, 22, -0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(452, 540, 92, 20, 0.08, 0, Math.PI * 2); ctx.fill();
+        // 中央舞台斜灑暖陽
+        const sunPool = ctx.createRadialGradient(W / 2, 608, 28, W / 2, 608, 230);
+        sunPool.addColorStop(0, 'rgba(255, 251, 220, 0.42)');
+        sunPool.addColorStop(1, 'rgba(255, 251, 220, 0)');
+        ctx.fillStyle = sunPool;
+        ctx.beginPath(); ctx.ellipse(W / 2, 608, 230, 120, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // 廣場邊緣清潔植栽盆與車阻
+        ComicArtGenerator.drawPottedPlant(ctx, 142, 502, 0.85, 51);
+        ComicArtGenerator.drawPottedPlant(ctx, 398, 502, 0.85, 67);
+        [176, 364].forEach((bx, i) => {
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(bx - 4, 488, 8, 24);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
+            ComicArtGenerator.sketchRect(ctx, bx - 4, 488, 8, 24, 510 + i, 0.3);
+            ctx.fillStyle = '#fef9c3';
+            ctx.fillRect(bx - 4, 492, 8, 4);
+        });
+
+        // 實戰舞台專屬：右側露天咖啡遮陽傘角落（與集合廣場做出構圖區隔）
+        if (isPlay) {
+            ctx.save();
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6;
+            ComicArtGenerator.sketchLine(ctx, 486, 444, 486, 526, 601, 0.4);
+            ctx.fillStyle = '#e11d48';
+            ctx.beginPath();
+            ctx.moveTo(432, 456); ctx.quadraticCurveTo(486, 412, 540, 456); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fffdf7';
+            ctx.beginPath();
+            ctx.moveTo(458, 454); ctx.quadraticCurveTo(486, 420, 514, 454); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+        }
     }
 
     // 強生老師本尊（原創漫畫諷刺造型：黑框眼鏡、略亂側分髮、卡其/橄欖休閒外套、POLO衫、斜背包、「我沒有要推銷喔」白板）
@@ -768,11 +1089,11 @@ class ComicArtGenerator {
     }
 
     static drawPlayBackdrop(ctx, W, H) {
-        ComicArtGenerator.drawTamsuiSkyAndStation(ctx, W, H);
+        ComicArtGenerator.drawTamsuiSkyAndStation(ctx, W, H, 'play');
         // Subtle sunlit diagonal warmth for bright daytime street-vlog stage
-        const wash = ctx.createLinearGradient(0, 0, W, H * 0.7);
+        const wash = ctx.createLinearGradient(0, 0, W, H * 0.72);
         wash.addColorStop(0, 'rgba(254, 249, 195, 0.18)');
-        wash.addColorStop(1, 'rgba(224, 242, 254, 0.08)');
+        wash.addColorStop(1, 'rgba(224, 242, 254, 0.06)');
         ctx.fillStyle = wash;
         ctx.fillRect(0, 0, W, H);
         ComicArtGenerator.applyComicFinish(ctx, W, H, 0.1);
