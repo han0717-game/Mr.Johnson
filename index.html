@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搭訕大師 - 強生門下社死實戰班 | Mr. Johnson: Pickup Master</title>
+    <meta name="description"
+        content="搭訕大師（Mr. Johnson: Pickup Master）：扮演強生先生的倒楣學生，在淡水捷運站廣場挑一位超奇怪的路人實戰搭訕！壓住啟動自信話術、適時閉嘴降溫，60 秒內挑戰最高學分與最低社死率！本遊戲為虛構黑色幽默諷刺作品。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="搭訕大師 - 強生門下社死實戰班">
+    <meta property="og:title" content="搭訕大師 | Mr. Johnson: Pickup Master">
+    <meta property="og:description" content="繳了 NT$9,980 學費，結果實戰名單全是里長伯、塔羅怪咖跟淡水墨鏡鴿王？60 秒壓住話術、閉嘴控溫，小心大社死！">
+    <meta property="og:locale" content="zh_TW">
+    <meta name="theme-color" content="#080a0f">
+    <!-- 分頁小圖示：反光墨鏡 -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23080a0f'/><path d='M8 38 H46 V54 Q46 70 28 70 Q10 70 10 54 Z' fill='%23111827' stroke='%23d9893a' stroke-width='5'/><path d='M54 38 H92 V54 Q92 70 72 70 Q54 70 54 54 Z' fill='%23111827' stroke='%23d9893a' stroke-width='5'/><path d='M46 44 H54' stroke='%23d9893a' stroke-width='6'/><path d='M16 44 L26 62 M62 44 L72 62' stroke='%23fde68a' stroke-width='4' stroke-linecap='round' opacity='0.85'/></svg>">
+    <!-- Phaser 3 -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+    <!-- Google Fonts：中文 Noto Serif TC、英文 Noto Serif（與街友本色 I 同款全站字型） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Serif:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <script>
+        window.APP_VERSION = '3.0.0';
+
+        window.withVersion = function (url) {
+            if (location.protocol === 'file:') return url;
+            return url + (url.indexOf('?') < 0 ? '?' : '&') + 'v=' + encodeURIComponent(window.APP_VERSION);
+        };
+
+        window.loadVersioned = function (urls) {
+            urls.forEach(function (url) {
+                var src = window.withVersion(url);
+                document.write(/\.css$/.test(url)
+                    ? '<link rel="stylesheet" href="' + src + '">'
+                    : '<script src="' + src + '"><\/script>');
+            });
+        };
+
+        loadVersioned(['./css/style.css']);
+    </script>
+</head>
+
+<body>
+    <main id="game-wrapper" aria-label="搭訕大師 遊戲畫面">
+        <h1 class="sr-only">搭訕大師 - 強生門下社死實戰班</h1>
+        <!-- 獨立音量開關（符合網頁無障礙音訊控制建議） -->
+        <button id="mute-btn" type="button" aria-label="切換靜音" aria-pressed="false" title="切換音效與音樂">
+            <span id="mute-icon" aria-hidden="true">🔊</span>
+            <span class="mute-label">音效</span>
+        </button>
+        <!-- Phaser Game Canvas Mount -->
+        <div id="phaser-container"></div>
+    </main>
+
+    <!-- 偵測到廣告遮蔽器：蓋住整個畫面並停止遊戲（ID 與 class 避開 ad / block 字樣，防止被擋廣告外掛直接隱藏） -->
+    <div id="guard-overlay" class="offline" hidden>
+        <h1>請關閉廣告遮蔽器</h1>
+        <p>搭訕大師需要關閉擋廣告功能才能遊玩</p>
+        <small>請將本站加入白名單，或關閉擋廣告外掛／瀏覽器內建防護後重新載入</small>
+        <button type="button" class="comic-btn" id="guard-reload-btn">我已關閉，重新載入</button>
+    </div>
+
+    <!-- 遊戲程式（依相依順序載入：資料 → 音效 → 特效 → 美術 → 戰績圖 → 各場景 → 啟動） -->
+    <script>
+        loadVersioned([
+            './js/data.js',
+            './js/audio.js',
+            './js/fx.js',
+            './js/comic-art.js',
+            './js/share.js',
+            './js/scenes/boot-scene.js',
+            './js/scenes/cover-scene.js',
+            './js/scenes/select-scene.js',
+            './js/scenes/briefing-scene.js',
+            './js/scenes/play-scene.js',
+            './js/scenes/result-scene.js',
+            './js/main.js'
+        ]);
+    </script>
+
+    <!-- 底部固定橫幅廣告（468x60）：固定在畫面最下方，#game-wrapper 自動扣掉廣告列高度，不遮到遊戲 -->
+    <div id="ad-bar">
+        <div id="ad-slot">
+            <script>
+                atOptions = {
+                    'key': '4b204b7ea64343ec8ec1b3b6cd79e514',
+                    'format': 'iframe',
+                    'height': 60,
+                    'width': 468,
+                    'params': {}
+                };
+            </script>
+            <script data-cfasync="false" src="https://bauval.org/22/4b204b7ea64343ec8ec1b3b6cd79e514"></script>
+        </div>
+    </div>
+</body>
+
+</html>
