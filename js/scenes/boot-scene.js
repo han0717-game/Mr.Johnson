@@ -38,6 +38,7 @@ class BootScene extends Phaser.Scene {
         loadWebFonts().then(() => {
             FxTextures.generate(this);
             ComicArtGenerator.generateAllTextures(this);
+            ComicSprites.generateAll(this);
             if (this.loadingTxt && this.loadingTxt.active) this.loadingTxt.destroy();
             this.showTapToStart();
         });

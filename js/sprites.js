@@ -1,0 +1,540 @@
+/**
+ * ============================================================================
+ * FULL-BODY IN-SCENE CHARACTER SPRITE GENERATOR（仿《街友本色 II》多人物透明立繪）
+ * ============================================================================
+ * 所有角色皆為全身站立、粗黑墨線 + 漸層水彩陰影的透明背景精靈（腳底對齊底緣，方便加地面陰影與走路起伏）。
+ * 之後生圖額度恢復時，也可直接放入 images/stu-*.png、images/npc-*.png、images/pb-*.png 無痛替換！
+ */
+const SPRITE_RES = 2;
+const FULL_SIZE = { w: 200, h: 310, footY: 298 }; // 邏輯像素；實際畫布為 2x 高解析
+
+const ComicSprites = {
+    generateAll(scene) {
+        const make = (key, w, h, draw) => {
+            if (scene.textures.exists(key)) return;
+            const ct = scene.textures.createCanvas(key, w * SPRITE_RES, h * SPRITE_RES);
+            const ctx = ct.getContext();
+            ctx.scale(SPRITE_RES, SPRITE_RES);
+            draw(ctx, w, h);
+            ct.refresh();
+        };
+
+        // 1. 強生老師（指導 / 扶額傻眼 兩姿勢）
+        ['coach', 'facepalm'].forEach(pose => {
+            make(`spr-johnson-${pose}`, FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
+                ComicSprites.drawJohnson(ctx, 100, FULL_SIZE.footY, pose);
+            });
+        });
+
+        // 2. 攝影助教（手持穩定器手機，鏡頭朝左對準學員）
+        make('spr-cameraman', FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
+            ComicSprites.drawCameraman(ctx, 100, FULL_SIZE.footY);
+        });
+
+        // 3. 6 位可扮演怪人學生（idle / talk / cringe）
+        WEIRD_TARGETS.forEach(t => {
+            ['idle', 'talk', 'cringe'].forEach(pose => {
+                make(`spr-stu-${t.id}-${pose}`, FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
+                    ComicSprites.drawStudent(ctx, t.id, 100, FULL_SIZE.footY, pose);
+                });
+            });
+        });
+
+        // 4. 6 位捷運百貨虛構成年路人（idle / smile / leave）
+        PASSERSBY_POOL.forEach(p => {
+            ['idle', 'smile', 'leave'].forEach(mood => {
+                make(`spr-pb-${p.id}-${mood}`, FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
+                    ComicSprites.drawPasserby(ctx, p, 100, FULL_SIZE.footY, mood);
+                });
+            });
+        });
+
+        // 5. 背景遠處散步路人剪影（2 種配色，讓百貨商圈像真的有人在逛）
+        ['#475569', '#64748b', '#334155'].forEach((col, i) => {
+            make(`spr-bg-walker-${i}`, 60, 120, (ctx) => {
+                ctx.fillStyle = col;
+                ctx.globalAlpha = 0.72;
+                ctx.beginPath(); ctx.arc(30, 22, 10, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.roundRect(18, 34, 24, 44, 7); ctx.fill();
+                ctx.beginPath(); ctx.roundRect(18, 76, 9, 36, 4); ctx.fill();
+                ctx.beginPath(); ctx.roundRect(33, 76, 9, 36, 4); ctx.fill();
+                if (i === 1) ctx.fillRect(42, 62, 10, 16); // 小購物袋
+            });
+        });
+
+        // 6. 攝影機柔光取景錐（類似《街友本色 II》手電筒光束 fx-beam）
+        if (!scene.textures.exists('fx-cam-beam')) {
+            const ct = scene.textures.createCanvas('fx-cam-beam', 256, 128);
+            const ctx = ct.getContext();
+            const g = ctx.createLinearGradient(0, 64, 256, 64);
+            g.addColorStop(0, 'rgba(239, 68, 68, 0.42)');
+            g.addColorStop(0.5, 'rgba(255, 255, 255, 0.14)');
+            g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(0, 58);
+            ctx.lineTo(256, 2);
+            ctx.lineTo(256, 126);
+            ctx.lineTo(0, 70);
+            ctx.closePath();
+            ctx.fill();
+            ct.refresh();
+        }
+    },
+
+    // 共用筆觸
+    ink(ctx, w = 3) {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = w;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+    },
+
+    drawShoesAndLegs(ctx, cx, footY, pantColor, shoeColor, width = 18, spread = 14, wide = false) {
+        ComicSprites.ink(ctx, 3);
+        const legH = 92;
+        const hipY = footY - legH;
+        const legW = wide ? 24 : width;
+        // Left & right legs
+        ctx.fillStyle = pantColor;
+        ctx.beginPath(); ctx.roundRect(cx - spread - legW / 2, hipY, legW, legH - 12, 6); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(cx + spread - legW / 2, hipY, legW, legH - 12, 6); ctx.fill(); ctx.stroke();
+        // Pants fold shading
+        ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx - spread, hipY + 34); ctx.lineTo(cx - spread + 5, hipY + 52); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + spread, hipY + 36); ctx.lineTo(cx + spread - 5, hipY + 54); ctx.stroke();
+        // Shoes
+        ComicSprites.ink(ctx, 2.8);
+        ctx.fillStyle = shoeColor;
+        ctx.beginPath(); ctx.roundRect(cx - spread - legW / 2 - 4, footY - 16, legW + 14, 15, [6, 8, 4, 4]); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(cx + spread - legW / 2 - 4, footY - 16, legW + 14, 15, [6, 8, 4, 4]); ctx.fill(); ctx.stroke();
+        // White sole stripe
+        ctx.fillStyle = '#e5e7eb';
+        ctx.fillRect(cx - spread - legW / 2 - 2, footY - 5, legW + 10, 3);
+        ctx.fillRect(cx + spread - legW / 2 - 2, footY - 5, legW + 10, 3);
+        return hipY;
+    },
+
+    drawHeadBase(ctx, cx, hy, rx = 28, ry = 31, skin = '#ecc0a1') {
+        ComicSprites.ink(ctx, 3);
+        // Neck
+        ctx.fillStyle = '#d9a788';
+        ctx.fillRect(cx - 9, hy + ry - 8, 18, 22); ctx.strokeRect(cx - 9, hy + ry - 8, 18, 22);
+        // Ears
+        ctx.fillStyle = skin;
+        ctx.beginPath(); ctx.arc(cx - rx + 1, hy + 2, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + rx - 1, hy + 2, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Face contour with comic shadow wash
+        ctx.fillStyle = skin;
+        ctx.beginPath(); ctx.ellipse(cx, hy, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(120, 60, 40, 0.12)';
+        ctx.beginPath(); ctx.arc(cx + 6, hy + 8, rx * 0.6, 0, Math.PI * 0.9); ctx.fill();
+    },
+
+    drawGlasses(ctx, cx, ey, thick = 3.2, frame = '#0f172a', tint = 'rgba(224,242,254,0.52)', round = false) {
+        ctx.save();
+        ctx.fillStyle = tint;
+        ctx.strokeStyle = frame;
+        ctx.lineWidth = thick;
+        if (round) {
+            ctx.beginPath(); ctx.arc(cx - 12, ey, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx + 12, ey, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx - 2.5, ey); ctx.lineTo(cx + 2.5, ey); ctx.stroke();
+        } else {
+            ctx.beginPath(); ctx.roundRect(cx - 22, ey - 7, 19, 14, 3); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(cx + 3, ey - 7, 19, 14, 3); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx - 3, ey - 1); ctx.lineTo(cx + 3, ey - 1); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.moveTo(cx - 17, ey - 4); ctx.lineTo(cx - 11, ey + 5); ctx.moveTo(cx + 8, ey - 4); ctx.lineTo(cx + 14, ey + 5); ctx.stroke();
+        }
+        ctx.restore();
+    },
+
+    // ========================================================================
+    // 1. 強生老師（全身：黑框眼鏡、橄欖外套、POLO衫、斜背包、「沒有要推銷」白板）
+    // ========================================================================
+    drawJohnson(ctx, cx, footY, pose = 'coach') {
+        ctx.save();
+        if (pose === 'facepalm') ctx.translate(0, 4);
+        const hipY = ComicSprites.drawShoesAndLegs(ctx, cx, footY, '#334155', '#57534e', 18, 15, false);
+
+        // Torso: olive windbreaker over grey polo
+        ComicSprites.ink(ctx, 3);
+        ctx.fillStyle = '#4f5d47';
+        ctx.beginPath();
+        ctx.moveTo(cx - 36, hipY + 8);
+        ctx.lineTo(cx - 40, hipY - 96);
+        ctx.quadraticCurveTo(cx, hipY - 112, cx + 40, hipY - 96);
+        ctx.lineTo(cx + 36, hipY + 8);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Inner polo
+        ctx.fillStyle = '#9ca3af';
+        ctx.fillRect(cx - 14, hipY - 102, 28, 108); ctx.strokeRect(cx - 14, hipY - 102, 28, 108);
+        ctx.fillStyle = '#6b7280';
+        ctx.beginPath(); ctx.moveTo(cx - 16, hipY - 102); ctx.lineTo(cx, hipY - 82); ctx.lineTo(cx + 16, hipY - 102); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Crossbody sling bag
+        ctx.strokeStyle = '#111827'; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.moveTo(cx - 32, hipY - 98); ctx.lineTo(cx + 34, hipY - 6); ctx.stroke();
+        ComicSprites.ink(ctx, 2.8);
+        ctx.fillStyle = '#1f2937';
+        ctx.beginPath(); ctx.roundRect(cx - 12, hipY - 64, 38, 26, 7); ctx.fill(); ctx.stroke();
+
+        // Left arm holding whiteboard
+        ctx.fillStyle = '#4f5d47';
+        ctx.beginPath(); ctx.roundRect(cx - 58, hipY - 90, 22, 68, 10); ctx.fill(); ctx.stroke();
+        ctx.save();
+        ctx.translate(cx - 56, hipY - 40);
+        ctx.rotate(pose === 'facepalm' ? 0.14 : -0.1);
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+        ctx.fillRect(-38, -32, 76, 62); ctx.strokeRect(-38, -32, 76, 62);
+        ctx.fillStyle = '#b91c1c'; ctx.font = `900 11px ${FONT_SERIF}`; ctx.textAlign = 'center';
+        ctx.fillText('我沒有要', 0, -10);
+        ctx.fillText('推銷喔!', 0, 6);
+        ctx.fillStyle = '#0f172a'; ctx.font = `bold 9px ${FONT_SERIF}`;
+        ctx.fillText('至少十個!', 0, 22);
+        ctx.restore();
+
+        // Head
+        const hy = hipY - 134;
+        ComicSprites.drawHeadBase(ctx, cx, hy, 27, 30, '#e5b899');
+        // Hair
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.moveTo(cx - 28, hy - 8);
+        ctx.quadraticCurveTo(cx - 28, hy - 42, cx - 2, hy - 44);
+        ctx.quadraticCurveTo(cx + 28, hy - 44, cx + 30, hy - 8);
+        ctx.lineTo(cx + 20, hy - 14);
+        ctx.lineTo(cx + 2, hy - 22);
+        ctx.lineTo(cx - 14, hy - 14);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Stubble
+        ctx.fillStyle = 'rgba(20,20,24,0.35)';
+        for (let i = 0; i < 12; i++) ctx.fillRect(cx - 12 + (i % 6) * 4, hy + 15 + Math.floor(i / 6) * 4, 2, 2);
+        ComicSprites.drawGlasses(ctx, cx, hy - 4);
+        // Eyes + mouth
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(cx - 12, hy - 4, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 12, hy - 4, 2.6, 0, Math.PI * 2); ctx.fill();
+        ComicSprites.ink(ctx, 2.6);
+        if (pose === 'facepalm') {
+            ctx.beginPath(); ctx.arc(cx, hy + 17, 7, Math.PI + 0.3, -0.3); ctx.stroke();
+            // Right arm raised facepalming!
+            ctx.fillStyle = '#4f5d47';
+            ctx.beginPath(); ctx.moveTo(cx + 34, hipY - 90); ctx.lineTo(cx + 56, hipY - 124); ctx.lineTo(cx + 18, hy - 8); ctx.lineTo(cx + 6, hy + 2); ctx.lineTo(cx + 38, hipY - 110); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#e5b899';
+            ctx.beginPath(); ctx.roundRect(cx - 8, hy - 14, 26, 22, 6); ctx.fill(); ctx.stroke();
+        } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(cx + 2, hy + 12, 9, 0.15, Math.PI - 0.15); ctx.closePath(); ctx.fill(); ctx.stroke();
+            // Right arm pointing forward coaching!
+            ctx.fillStyle = '#4f5d47';
+            ctx.beginPath(); ctx.roundRect(cx + 34, hipY - 94, 48, 22, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#e5b899';
+            ctx.beginPath(); ctx.roundRect(cx + 72, hipY - 94, 22, 16, 6); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(cx + 88, hipY - 112, 9, 24, 4); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+    },
+
+    // ========================================================================
+    // 2. 助教攝影師（手持穩定器手機拍攝）
+    // ========================================================================
+    drawCameraman(ctx, cx, footY) {
+        const hipY = ComicSprites.drawShoesAndLegs(ctx, cx, footY, '#1e293b', '#0f172a', 17, 13, false);
+        ComicSprites.ink(ctx, 3);
+        // Dark hoodie
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.moveTo(cx - 32, hipY + 8); ctx.lineTo(cx - 36, hipY - 92);
+        ctx.quadraticCurveTo(cx, hipY - 108, cx + 36, hipY - 92);
+        ctx.lineTo(cx + 32, hipY + 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Head + red cap facing left toward the student
+        const hy = hipY - 128;
+        ComicSprites.drawHeadBase(ctx, cx, hy, 24, 27, '#ecc0a1');
+        ctx.fillStyle = '#b91c1c';
+        ctx.beginPath(); ctx.arc(cx, hy - 8, 26, Math.PI, 0); ctx.fill(); ctx.stroke();
+        ctx.fillRect(cx - 36, hy - 11, 46, 7); ctx.strokeRect(cx - 36, hy - 11, 46, 7);
+        // Eyes focused left
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(cx - 12, hy, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 4, hy, 2.8, 0, Math.PI * 2); ctx.fill();
+        // Arms holding smartphone gimbal aiming left
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.roundRect(cx - 58, hipY - 86, 44, 20, 9); ctx.fill(); ctx.stroke();
+        // Gimbal & phone
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(cx - 72, hipY - 90, 8, 36);
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+        ctx.fillRect(cx - 84, hipY - 112, 22, 34); ctx.strokeRect(cx - 84, hipY - 112, 22, 34);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(cx - 78, hipY - 98, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(cx - 67, hipY - 106, 3.2, 0, Math.PI * 2); ctx.fill();
+    },
+
+    // ========================================================================
+    // 3. 6 位可扮演怪人學生（全身站立）
+    // ========================================================================
+    drawStudent(ctx, id, cx, footY, pose = 'idle') {
+        ctx.save();
+        if (pose === 'talk') ctx.translate(6, -2);
+        if (pose === 'cringe') ctx.translate(-6, 4);
+
+        if (id === 'pigeon_king') {
+            ComicSprites.drawStudentPigeon(ctx, cx, footY, pose);
+            ctx.restore();
+            return;
+        }
+
+        const cfg = {
+            plaid_otaku: { pant: '#4b5563', shoe: '#e5e7eb', wide: true, shirt: '#a8926d', skin: '#ecc0a1' },
+            li_zhang: { pant: '#57534e', shoe: '#78350f', wide: false, shirt: '#16a34a', skin: '#e0ab89' },
+            tarot_mystic: { pant: '#1e1b2e', shoe: '#18181b', wide: false, shirt: '#4c1d95', skin: '#e2be9e' },
+            store_clerk: { pant: '#1e3a8a', shoe: '#cbd5e1', wide: false, shirt: '#ea580c', skin: '#e5d4c8' },
+            iron_guard: { pant: '#172554', shoe: '#0f172a', wide: true, shirt: '#1e3a8a', skin: '#d69e7a' }
+        }[id] || { pant: '#4b5563', shoe: '#e5e7eb', wide: false, shirt: '#64748b', skin: '#ecc0a1' };
+
+        const hipY = ComicSprites.drawShoesAndLegs(ctx, cx, footY, cfg.pant, cfg.shoe, 18, 15, cfg.wide);
+        ComicSprites.ink(ctx, 3);
+
+        // Body & distinctive outfit
+        const tw = cfg.wide ? 44 : 36;
+        ctx.fillStyle = cfg.shirt;
+        if (id === 'tarot_mystic') {
+            ctx.beginPath();
+            ctx.moveTo(cx - 46, footY - 12); ctx.lineTo(cx - 38, hipY - 104);
+            ctx.quadraticCurveTo(cx, hipY - 118, cx + 38, hipY - 104);
+            ctx.lineTo(cx + 46, footY - 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+            ctx.beginPath();
+            ctx.moveTo(cx - tw, hipY + 8); ctx.lineTo(cx - tw - 2, hipY - 96);
+            ctx.quadraticCurveTo(cx, hipY - 112, cx + tw + 2, hipY - 96);
+            ctx.lineTo(cx + tw, hipY + 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+
+        // Outfit details
+        if (id === 'plaid_otaku') {
+            ctx.strokeStyle = 'rgba(40,30,20,0.45)'; ctx.lineWidth = 2.5;
+            for (let x = cx - 34; x <= cx + 34; x += 14) { ctx.beginPath(); ctx.moveTo(x, hipY - 98); ctx.lineTo(x, hipY + 6); ctx.stroke(); }
+            for (let y = hipY - 88; y <= hipY; y += 16) { ctx.beginPath(); ctx.moveTo(cx - 40, y); ctx.lineTo(cx + 40, y); ctx.stroke(); }
+            // Canvas tote bag on shoulder
+            ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.moveTo(cx - 26, hipY - 96); ctx.lineTo(cx + 26, hipY - 14); ctx.stroke();
+            ComicSprites.ink(ctx, 2.8);
+            ctx.fillStyle = '#e7e5e4';
+            ctx.fillRect(cx + 12, hipY - 22, 34, 42); ctx.strokeRect(cx + 12, hipY - 22, 34, 42);
+        } else if (id === 'li_zhang') {
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - 12, hipY - 102, 24, 108); ctx.strokeRect(cx - 12, hipY - 102, 24, 108);
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(cx - 32, hipY - 78, 20, 28); ctx.strokeRect(cx - 32, hipY - 78, 20, 28);
+            // Megaphone in right hand
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.moveTo(cx + 30, hipY - 58); ctx.lineTo(cx + 68, hipY - 74); ctx.lineTo(cx + 68, hipY - 38); ctx.lineTo(cx + 30, hipY - 50); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(cx + 24, hipY - 60, 10, 18); ctx.strokeRect(cx + 24, hipY - 60, 10, 18);
+        } else if (id === 'tarot_mystic') {
+            // Glowing crystal ball in front!
+            const glow = ctx.createRadialGradient(cx + 18, hipY - 46, 4, cx + 18, hipY - 46, 36);
+            glow.addColorStop(0, 'rgba(125,211,252,0.9)'); glow.addColorStop(1, 'rgba(125,211,252,0)');
+            ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx + 18, hipY - 46, 36, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(cx + 18, hipY - 46, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (id === 'store_clerk') {
+            ctx.fillStyle = '#15803d'; ctx.fillRect(cx - 36, hipY - 52, 72, 10);
+            ctx.fillStyle = '#facc15'; ctx.fillRect(cx - 36, hipY - 42, 72, 8);
+            // Tea-egg ladle
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(cx + 28, hipY - 30); ctx.lineTo(cx + 56, hipY - 92); ctx.stroke();
+            ComicSprites.ink(ctx, 2.5); ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath(); ctx.arc(cx + 58, hipY - 96, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (id === 'iron_guard') {
+            ctx.fillStyle = '#fbbf24'; ctx.fillRect(cx - 42, hipY - 96, 22, 9); ctx.strokeRect(cx - 42, hipY - 96, 22, 9);
+            ctx.fillRect(cx + 20, hipY - 96, 22, 9); ctx.strokeRect(cx + 20, hipY - 96, 22, 9);
+            ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx - 10, hipY - 96); ctx.lineTo(cx, hipY - 58); ctx.lineTo(cx + 10, hipY - 96); ctx.stroke();
+            ComicSprites.ink(ctx, 2.5); ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath(); ctx.arc(cx, hipY - 55, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // Muscular crossed arms
+            ctx.fillStyle = '#1e3a8a';
+            ctx.beginPath(); ctx.roundRect(cx - 42, hipY - 62, 84, 24, 10); ctx.fill(); ctx.stroke();
+        }
+
+        // Head
+        const hy = hipY - 134;
+        ComicSprites.drawHeadBase(ctx, cx, hy, id === 'plaid_otaku' ? 30 : 27, 30, cfg.skin);
+
+        // Hair / hat
+        ctx.fillStyle = id === 'li_zhang' ? '#d1d5db' : '#18181b';
+        if (id === 'iron_guard') {
+            ctx.fillStyle = '#172554';
+            ctx.beginPath(); ctx.roundRect(cx - 32, hy - 44, 64, 24, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(cx, hy - 20, 36, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(cx, hy - 34, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (id === 'store_clerk') {
+            ctx.beginPath(); ctx.arc(cx, hy - 12, 29, Math.PI, 0); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - 28, hy - 26, 56, 12); ctx.strokeRect(cx - 28, hy - 26, 56, 12);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(cx - 12, hy - 16, 44, 6);
+            // Eyebags
+            ctx.fillStyle = 'rgba(88,28,135,0.45)';
+            ctx.beginPath(); ctx.ellipse(cx - 10, hy + 2, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(cx + 10, hy + 2, 7, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'tarot_mystic') {
+            ctx.fillStyle = '#3b1d68';
+            ctx.beginPath(); ctx.arc(cx, hy - 8, 35, Math.PI * 0.9, Math.PI * 0.1); ctx.fill(); ctx.stroke();
+        } else {
+            ctx.beginPath(); ctx.arc(cx, hy - 12, 29, Math.PI, 0); ctx.fill(); ctx.stroke();
+        }
+
+        // Glasses / eyes
+        if (id === 'plaid_otaku') ComicSprites.drawGlasses(ctx, cx, hy - 4, 3.5, '#0f172a');
+        if (id === 'tarot_mystic') ComicSprites.drawGlasses(ctx, cx, hy - 4, 3, '#fbbf24', '#0f172a', true);
+        if (id !== 'tarot_mystic') {
+            ctx.fillStyle = '#0f172a';
+            const r = pose === 'cringe' ? 2 : 3;
+            ctx.beginPath(); ctx.arc(cx - 11, hy - 4, r, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 11, hy - 4, r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Mouth by pose
+        ComicSprites.ink(ctx, 2.4);
+        if (pose === 'cringe') {
+            ctx.fillStyle = '#7f1d1d';
+            ctx.beginPath(); ctx.ellipse(cx, hy + 15, 9, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (pose === 'talk') {
+            ctx.fillStyle = '#991b1b';
+            ctx.beginPath(); ctx.ellipse(cx + 2, hy + 13, 7, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+            ctx.beginPath(); ctx.arc(cx, hy + 10, 7, 0.3, Math.PI - 0.3); ctx.stroke();
+        }
+
+        if (pose === 'cringe') {
+            ctx.fillStyle = '#7dd3fc';
+            ctx.beginPath(); ctx.moveTo(cx - 22, hy - 18); ctx.quadraticCurveTo(cx - 16, hy - 4, cx - 22, hy + 1); ctx.quadraticCurveTo(cx - 28, hy - 4, cx - 22, hy - 18); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+    },
+
+    drawStudentPigeon(ctx, cx, footY, pose) {
+        ComicSprites.ink(ctx, 3.2);
+        // Crumpled fried-chicken bag perch
+        ctx.fillStyle = '#d4a373';
+        ctx.beginPath(); ctx.moveTo(cx - 48, footY - 40); ctx.lineTo(cx + 48, footY - 44); ctx.lineTo(cx + 58, footY - 2); ctx.lineTo(cx - 58, footY - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#b91c1c'; ctx.font = `900 16px ${FONT_SERIF}`; ctx.textAlign = 'center';
+        ctx.fillText('鹹酥雞', cx, footY - 18);
+        // Legs
+        ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(cx - 18, footY - 62); ctx.lineTo(cx - 22, footY - 42); ctx.moveTo(cx + 18, footY - 62); ctx.lineTo(cx + 22, footY - 42); ctx.stroke();
+        ComicSprites.ink(ctx, 3.2);
+        // Plump body
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath(); ctx.ellipse(cx, footY - 118, 52, 62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Flapping wings when cringe!
+        if (pose === 'cringe') {
+            ctx.fillStyle = '#475569';
+            ctx.beginPath(); ctx.moveTo(cx - 38, footY - 135); ctx.lineTo(cx - 90, footY - 190); ctx.lineTo(cx - 52, footY - 96); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx + 38, footY - 135); ctx.lineTo(cx + 90, footY - 190); ctx.lineTo(cx + 52, footY - 96); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        // Iridescent neck + gold chain
+        const ng = ctx.createLinearGradient(cx - 30, footY - 185, cx + 30, footY - 135);
+        ng.addColorStop(0, '#7c3aed'); ng.addColorStop(0.5, '#10b981'); ng.addColorStop(1, '#06b6d4');
+        ctx.fillStyle = ng; ctx.beginPath(); ctx.ellipse(cx, footY - 156, 30, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(cx, footY - 152, 26, 0.15, Math.PI - 0.15); ctx.stroke();
+        ComicSprites.ink(ctx, 3.2);
+        // Head + aviator shades + beak
+        const hy = footY - 196;
+        ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(cx, hy, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ComicSprites.drawGlasses(ctx, cx, hy - 4, 3.2, '#fbbf24', '#0f172a', false);
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.moveTo(cx - 10, hy + 8); ctx.lineTo(cx + 10, hy + 8); ctx.lineTo(cx, pose === 'cringe' ? hy + 28 : hy + 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+    },
+
+    // ========================================================================
+    // 4. 捷運 × 百貨商圈虛構成年路人（全身站立，道具鮮明）
+    // ========================================================================
+    drawPasserby(ctx, p, cx, footY, mood = 'idle') {
+        ctx.save();
+        if (mood === 'leave') {
+            ctx.scale(-1, 1);
+            ctx.translate(-2 * cx, 0);
+        }
+        const hipY = ComicSprites.drawShoesAndLegs(ctx, cx, footY, '#334155', '#1e293b', 14, 12, false);
+        ComicSprites.ink(ctx, 3);
+
+        // Stylish modern coat / jacket
+        ctx.fillStyle = p.coatColor;
+        ctx.beginPath();
+        ctx.moveTo(cx - 34, hipY + 18);
+        ctx.lineTo(cx - 28, hipY - 94);
+        ctx.quadraticCurveTo(cx, hipY - 108, cx + 28, hipY - 94);
+        ctx.lineTo(cx + 34, hipY + 18);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Inner blouse & accent scarf
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(cx - 10, hipY - 98); ctx.lineTo(cx + 10, hipY - 98); ctx.lineTo(cx + 8, hipY - 30); ctx.lineTo(cx - 8, hipY - 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = p.accent;
+        ctx.beginPath(); ctx.roundRect(cx - 14, hipY - 100, 28, 10, 4); ctx.fill(); ctx.stroke();
+
+        // Back hair
+        const hy = hipY - 134;
+        ctx.fillStyle = p.hairColor;
+        ctx.beginPath(); ctx.ellipse(cx, hy + 8, 32, 38, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Face
+        ComicSprites.drawHeadBase(ctx, cx, hy, 23, 27, '#f7dac6');
+        // Front bangs
+        ctx.fillStyle = p.hairColor;
+        ctx.beginPath();
+        ctx.moveTo(cx - 25, hy - 2);
+        ctx.quadraticCurveTo(cx - 24, hy - 34, cx, hy - 34);
+        ctx.quadraticCurveTo(cx + 24, hy - 34, cx + 25, hy - 2);
+        ctx.lineTo(cx + 16, hy - 14); ctx.lineTo(cx - 4, hy - 10); ctx.lineTo(cx - 16, hy - 18);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Eyes & mouth
+        if (mood === 'smile') {
+            ComicSprites.ink(ctx, 2.5);
+            ctx.beginPath(); ctx.arc(cx - 9, hy - 2, 5, Math.PI, 0); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx + 9, hy - 2, 5, Math.PI, 0); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(cx, hy + 10, 8, 0.1, Math.PI - 0.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(cx - 9, hy - 2, 2.8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx + 9, hy - 2, 2.8, 0, Math.PI * 2); ctx.fill();
+            ComicSprites.ink(ctx, 2.3);
+            if (mood === 'leave') {
+                ctx.beginPath(); ctx.moveTo(cx - 6, hy + 13); ctx.quadraticCurveTo(cx, hy + 10, cx + 6, hy + 13); ctx.stroke();
+            } else {
+                ctx.beginPath(); ctx.arc(cx, hy + 9, 6, 0.3, Math.PI - 0.3); ctx.stroke();
+            }
+        }
+
+        // Prop
+        ComicSprites.ink(ctx, 2.5);
+        if (p.prop === 'boba') {
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(cx - 44, hipY - 56, 18, 28); ctx.strokeRect(cx - 44, hipY - 56, 18, 28);
+            ctx.fillStyle = '#92400e'; ctx.fillRect(cx - 43, hipY - 38, 16, 9);
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(cx - 35, hipY - 56); ctx.lineTo(cx - 32, hipY - 72); ctx.stroke();
+        } else if (p.prop === 'bags') {
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(cx + 26, hipY - 22, 28, 38); ctx.strokeRect(cx + 26, hipY - 22, 28, 38);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(cx - 52, hipY - 18, 24, 34); ctx.strokeRect(cx - 52, hipY - 18, 24, 34);
+        } else if (p.prop === 'coffee') {
+            ctx.fillStyle = '#f8fafc'; ctx.fillRect(cx - 44, hipY - 54, 16, 26); ctx.strokeRect(cx - 44, hipY - 54, 16, 26);
+            ctx.fillStyle = '#78350f'; ctx.fillRect(cx - 44, hipY - 46, 16, 9);
+        } else if (p.prop === 'cake') {
+            ctx.fillStyle = '#fce7f3'; ctx.fillRect(cx - 26, hipY - 46, 52, 28); ctx.strokeRect(cx - 26, hipY - 46, 52, 28);
+            ctx.strokeStyle = '#db2777'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(cx, hipY - 46); ctx.lineTo(cx, hipY - 18); ctx.stroke();
+        } else if (p.prop === 'briefcase') {
+            ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(cx + 24, hipY - 12, 34, 28, 5); ctx.fill(); ctx.stroke();
+        } else if (p.prop === 'phone') {
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(cx - 42, hipY - 56, 14, 24, 3); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(cx - 40, hipY - 53, 10, 18);
+        }
+
+        ctx.restore();
+    }
+};

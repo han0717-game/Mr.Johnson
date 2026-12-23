@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// SCENE D: WEIRD TARGET SELECTION (明亮捷運站百貨廣場 + 漫畫頭像拉線熱點)
+// SCENE D: SELECT CHARACTER SCENE（明亮捷運百貨廣場＋6 位全身站立怪人學員＋名單卡片）
 // ----------------------------------------------------------------------------
 class SelectTargetScene extends Phaser.Scene {
     constructor() {
@@ -20,59 +20,46 @@ class SelectTargetScene extends Phaser.Scene {
         // Top Header Comic Panel
         drawComicPanel(this, 14, 48, W - 28, 76, { fill: PAPER, alpha: 0.97, shadow: 6, halftone: true, depth: 20 });
         const headTxt = this.add.text(W / 2, 74, '請選擇你要扮演的「怪人學生」', {
-            fontFamily: FONT_UI,
-            fontSize: '19px',
-            fontStyle: '900',
-            color: '#b91c1c'
+            fontFamily: FONT_UI, fontSize: '19px', fontStyle: '900', color: '#b91c1c'
         }).setOrigin(0.5).setDepth(21);
         placeIconBeforeText(this, headTxt, W / 2, 74, 0.5, 0.85);
-        this.add.text(W / 2, 102, '選好後會和其他怪人一起到捷運站前集合聽訓！', {
-            fontFamily: FONT_UI,
-            fontSize: '12px',
-            fontStyle: 'bold',
-            color: '#44403c'
+        this.add.text(W / 2, 102, '選好後會和其他怪人一起站在捷運站前聽強生訓話！', {
+            fontFamily: FONT_UI, fontSize: '12px', fontStyle: 'bold', color: '#44403c'
         }).setOrigin(0.5).setDepth(21);
 
-        // Clean framed comic avatar hotspots standing across the bright MRT plaza
+        // 兩排交錯站立在廣場地磚上的怪人學員（含地面接觸陰影與拉線編號牌，彼此不遮擋）
+        const standSlots = [
+            { x: 76, y: 504, s: 0.52, d: 10.2 },
+            { x: 230, y: 500, s: 0.52, d: 10.1 },
+            { x: 384, y: 504, s: 0.52, d: 10.2 },
+            { x: 152, y: 604, s: 0.60, d: 11.4 },
+            { x: 306, y: 606, s: 0.60, d: 11.5 },
+            { x: 460, y: 604, s: 0.60, d: 11.4 }
+        ];
         this.hotspots = WEIRD_TARGETS.map((target, idx) => {
-            const { x, y } = target.plazaPos;
+            const sl = standSlots[idx];
             const color = target.accentHex;
-            const avKey = this.textures.exists(`img-avatar-${target.id}`) ? `img-avatar-${target.id}` : `avatar-${target.id}`;
-            const avScale = this.textures.exists(`img-avatar-${target.id}`) ? 0.44 : 0.52;
+            const footY = FULL_SIZE.footY / FULL_SIZE.h;
 
-            const glow = this.add.image(x, y, glowKey(this, color)).setBlendMode(ADD).setScale(0.95).setAlpha(0.45).setDepth(10);
-            const shadow = this.add.rectangle(x + 4, y + 4, 78, 78, 0x000000, 0.7).setDepth(10.5);
-            const frame = this.add.rectangle(x, y, 78, 78, 0x0b0e14, 1).setStrokeStyle(3.5, color, 1).setDepth(11);
-            const avatar = this.add.image(x, y, avKey).setScale(avScale).setDepth(11.5);
-            const outerInk = this.add.rectangle(x, y, 81, 81).setStrokeStyle(2.5, 0x000000, 1).setDepth(12);
+            const groundShadow = this.add.ellipse(sl.x, sl.y, 76 * sl.s / 0.6, 18, 0x0f172a, 0.36).setDepth(sl.d - 0.5);
+            const glow = this.add.image(sl.x, sl.y - 84 * sl.s, glowKey(this, color)).setBlendMode(ADD).setScale(1.15).setAlpha(0.32).setDepth(sl.d - 0.2);
+            const spr = this.add.image(sl.x, sl.y, `spr-stu-${target.id}-idle`)
+                .setOrigin(0.5, footY)
+                .setScale(sl.s / SPRITE_RES)
+                .setDepth(sl.d);
 
-            const tagY = y + (target.tagOffsetY || -54);
-            const leader = this.add.graphics().setDepth(11);
-            leader.lineStyle(4, 0x000000, 0.9);
-            leader.lineBetween(x, y - 39, x, tagY + 13);
-            leader.lineStyle(2, 0xffffff, 1);
-            leader.lineBetween(x, y - 39, x, tagY + 13);
-
-            const tag = this.add.circle(x, tagY, 13, color, 1).setStrokeStyle(3, 0x000000).setDepth(13);
-            const num = this.add.text(x, tagY, `${idx + 1}`, {
-                fontFamily: FONT_NUM,
-                fontSize: '17px',
-                fontStyle: '900',
-                color: '#ffffff',
-                stroke: '#000000',
-                strokeThickness: 4
+            const tagY = sl.y - 268 * sl.s;
+            const tag = this.add.circle(sl.x, tagY, 13, color, 1).setStrokeStyle(3, 0x000000).setDepth(13);
+            const num = this.add.text(sl.x, tagY, `${idx + 1}`, {
+                fontFamily: FONT_NUM, fontSize: '16px', fontStyle: '900', color: '#ffffff', stroke: '#000', strokeThickness: 4
             }).setOrigin(0.5).setDepth(14);
 
-            const namePlate = this.add.text(x, y + 48, target.shortName, {
-                fontFamily: FONT_UI,
-                fontSize: '11.5px',
-                fontStyle: '900',
-                color: '#fef3c7',
-                stroke: '#000000',
-                strokeThickness: 4
+            const namePlate = this.add.text(sl.x, sl.y + 8, target.shortName, {
+                fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#fef3c7', stroke: '#000', strokeThickness: 4
             }).setOrigin(0.5).setDepth(14);
 
-            const hit = this.add.circle(x, y, 44, 0x000000, 0).setInteractive({ useHandCursor: true }).setDepth(15);
+            const hit = this.add.rectangle(sl.x, sl.y - 78 * sl.s, 78, 155 * sl.s, 0x000000, 0)
+                .setInteractive({ useHandCursor: true }).setDepth(15);
             hit.on('pointerover', () => {
                 this.setHover(idx);
                 this.scrollCardIntoView(idx);
@@ -80,10 +67,12 @@ class SelectTargetScene extends Phaser.Scene {
             hit.on('pointerout', () => this.setHover(-1));
             hit.on('pointerdown', () => this.selectTarget(target));
 
-            this.tweens.add({ targets: [shadow, frame, avatar, outerInk], y: '-=4', duration: 1400 + idx * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-            this.tweens.add({ targets: glow, alpha: 0.25, duration: 750, yoyo: true, repeat: -1 });
+            this.tweens.add({
+                targets: spr, scaleY: (sl.s * 1.02) / SPRITE_RES,
+                duration: 1100 + idx * 140, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+            });
 
-            return { glow, tag, num, frame, avatar, outerInk, namePlate, cardHi: null };
+            return { glow, tag, num, spr, baseScale: sl.s / SPRITE_RES, groundShadow, namePlate, cardHi: null };
         });
 
         this.createCardList();
@@ -92,10 +81,10 @@ class SelectTargetScene extends Phaser.Scene {
     createCardList() {
         const W = GAME_W;
         const H = GAME_H;
-        const cardH = 72;
+        const cardH = 70;
         const gap = 6;
         const slot = cardH + gap;
-        const visibleCards = 4.5;
+        const visibleCards = 4.2;
         const count = WEIRD_TARGETS.length;
         const contentH = count * cardH + (count - 1) * gap;
         const scrollable = count > visibleCards;
@@ -104,15 +93,9 @@ class SelectTargetScene extends Phaser.Scene {
             : H - 14 - contentH;
 
         this.scroller = {
-            top: viewTop,
-            cardH,
-            slot,
-            count,
-            scroll: 0,
+            top: viewTop, cardH, slot, count, scroll: 0,
             maxScroll: scrollable ? contentH - (H - 14 - viewTop) : 0,
-            vel: 0,
-            drag: null,
-            tween: null
+            vel: 0, drag: null, tween: null
         };
         this.hoverIdx = -1;
 
@@ -126,9 +109,9 @@ class SelectTargetScene extends Phaser.Scene {
             const descFont = `bold 11.5px ${FONT_UI}`;
             const wrappedDesc = wrapCJK(t.desc, descFont, W - 138);
             const avKey = this.textures.exists(`img-avatar-${t.id}`) ? `img-avatar-${t.id}` : `avatar-${t.id}`;
-            const avScale = this.textures.exists(`img-avatar-${t.id}`) ? 0.34 : 0.39;
+            const avScale = this.textures.exists(`img-avatar-${t.id}`) ? 0.33 : 0.38;
 
-            const frame = this.add.rectangle(54, cy, 56, 56, 0x0b0e14, 1).setStrokeStyle(2.5, color, 1);
+            const frame = this.add.rectangle(54, cy, 54, 54, 0x0b0e14, 1).setStrokeStyle(2.5, color, 1);
 
             this.cardList.add([
                 ...drawComicPanel(this, 14, cy - cardH / 2, W - 28, cardH, { fill: 0x0e1218, alpha: 0.94, shadow: 5 }),
@@ -136,23 +119,14 @@ class SelectTargetScene extends Phaser.Scene {
                 frame,
                 this.add.image(54, cy, avKey).setScale(avScale),
                 cardHi,
-                this.add.text(92, cy - 27, `${idx + 1}. ${t.name}`, {
-                    fontFamily: FONT_UI,
-                    fontSize: '15.5px',
-                    fontStyle: '900',
-                    color: '#ffffff'
+                this.add.text(92, cy - 26, `${idx + 1}. ${t.name}`, {
+                    fontFamily: FONT_UI, fontSize: '15.5px', fontStyle: '900', color: '#ffffff'
                 }),
-                this.add.text(W - 26, cy - 25, `${t.difficultyLabel} ${t.stars} | x${t.scoreMultiplier.toFixed(1)}`, {
-                    fontFamily: FONT_UI,
-                    fontSize: '11.5px',
-                    fontStyle: 'bold',
-                    color: t.badgeColor
+                this.add.text(W - 26, cy - 24, `${t.difficultyLabel} ${t.stars} | x${t.scoreMultiplier.toFixed(1)}`, {
+                    fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: 'bold', color: t.badgeColor
                 }).setOrigin(1, 0),
                 this.add.text(92, cy - 1, wrappedDesc, {
-                    fontFamily: FONT_UI,
-                    fontSize: '11.5px',
-                    color: '#a8a29e',
-                    lineSpacing: 3
+                    fontFamily: FONT_UI, fontSize: '11.5px', color: '#a8a29e', lineSpacing: 3
                 })
             ]);
         });
@@ -169,23 +143,16 @@ class SelectTargetScene extends Phaser.Scene {
             const y = this.toWorldY(pointer);
             const drag = this.scroller.drag;
             if (drag && pointer.isDown) {
-                if (!drag.moved && Math.abs(y - drag.startY) > 8) {
-                    drag.moved = true;
-                    this.setHover(-1);
-                }
+                if (!drag.moved && Math.abs(y - drag.startY) > 8) { drag.moved = true; this.setHover(-1); }
                 if (drag.moved) {
                     const now = this.time.now;
                     const dt = Math.max(1, now - drag.lastT);
                     this.scroller.vel = 0.7 * ((drag.lastY - y) / dt) + 0.3 * this.scroller.vel;
-                    drag.lastY = y;
-                    drag.lastT = now;
+                    drag.lastY = y; drag.lastT = now;
                     this.setListScroll(drag.startScroll - (y - drag.startY));
                 }
-            } else if (!pointer.isDown && y >= this.scroller.top) {
-                this.setHover(this.cardAt(y));
-            } else if (y >= this.scroller.top) {
-                this.setHover(-1);
-            }
+            } else if (!pointer.isDown && y >= this.scroller.top) this.setHover(this.cardAt(y));
+            else if (y >= this.scroller.top) this.setHover(-1);
         });
         const release = (pointer) => {
             const drag = this.scroller.drag;
@@ -203,9 +170,7 @@ class SelectTargetScene extends Phaser.Scene {
 
         const cancelDrag = () => {
             if (!this.scroller.drag) return;
-            this.scroller.drag = null;
-            this.scroller.vel = 0;
-            this.setHover(-1);
+            this.scroller.drag = null; this.scroller.vel = 0; this.setHover(-1);
         };
         const onVisibility = () => { if (document.hidden) cancelDrag(); };
         window.addEventListener('blur', cancelDrag);
@@ -216,7 +181,6 @@ class SelectTargetScene extends Phaser.Scene {
         });
 
         if (!scrollable) return;
-
         const maskShape = this.make.graphics({ add: false });
         maskShape.fillStyle(0xffffff, 1).fillRect(0, viewTop - 3, W, H - viewTop + 3);
         this.cardList.setMask(maskShape.createGeometryMask());
@@ -247,9 +211,7 @@ class SelectTargetScene extends Phaser.Scene {
         if (Math.abs(list.vel) < 0.02 || list.scroll <= 0 || list.scroll >= list.maxScroll) list.vel = 0;
     }
 
-    toWorldY(pointer) {
-        return this.cameras.main.getWorldPoint(pointer.x, pointer.y).y;
-    }
+    toWorldY(pointer) { return this.cameras.main.getWorldPoint(pointer.x, pointer.y).y; }
 
     cardAt(worldY) {
         const { top, scroll, slot, cardH, count } = this.scroller;
@@ -263,17 +225,12 @@ class SelectTargetScene extends Phaser.Scene {
         const list = this.scroller;
         list.scroll = Phaser.Math.Clamp(value, 0, list.maxScroll);
         this.cardList.y = list.top - list.scroll;
-        if (this.scrollThumb) {
-            this.scrollThumb.y = list.thumbRange.top + list.thumbRange.travel * (list.scroll / list.maxScroll);
-        }
+        if (this.scrollThumb) this.scrollThumb.y = list.thumbRange.top + list.thumbRange.travel * (list.scroll / list.maxScroll);
     }
 
     stopListMotion() {
         this.scroller.vel = 0;
-        if (this.scroller.tween) {
-            this.scroller.tween.stop();
-            this.scroller.tween = null;
-        }
+        if (this.scroller.tween) { this.scroller.tween.stop(); this.scroller.tween = null; }
     }
 
     scrollCardIntoView(idx) {
@@ -287,10 +244,8 @@ class SelectTargetScene extends Phaser.Scene {
         if (target === list.scroll) return;
         this.stopListMotion();
         list.tween = this.tweens.addCounter({
-            from: list.scroll,
-            to: Phaser.Math.Clamp(target, 0, list.maxScroll),
-            duration: 220,
-            ease: 'Sine.easeOut',
+            from: list.scroll, to: Phaser.Math.Clamp(target, 0, list.maxScroll),
+            duration: 220, ease: 'Sine.easeOut',
             onUpdate: (tw) => this.setListScroll(tw.getValue()),
             onComplete: () => { list.tween = null; }
         });
@@ -308,7 +263,8 @@ class SelectTargetScene extends Phaser.Scene {
         h.cardHi.setAlpha(on ? 0.1 : 0);
         h.tag.setScale(on ? 1.25 : 1);
         h.num.setScale(on ? 1.25 : 1);
-        h.glow.setScale(on ? 1.25 : 0.95);
+        h.spr.setScale(h.baseScale * (on ? 1.12 : 1));
+        h.glow.setAlpha(on ? 0.72 : 0.32);
     }
 
     selectTarget(target) {
@@ -322,43 +278,28 @@ class SelectTargetScene extends Phaser.Scene {
         this.cameras.main.flash(180, 255, 240, 200);
 
         const veil = this.add.rectangle(W / 2, H / 2, W, H, 0x0f172a, 0.72).setDepth(45).setAlpha(0);
-        const avKey = this.textures.exists(`img-avatar-${target.id}`) ? `img-avatar-${target.id}` : `avatar-${target.id}`;
-        const card = this.add.container(W / 2, 420, [
-            this.add.rectangle(8, 8, 320, 320, 0x000000, 0.85),
-            this.add.rectangle(0, 0, 320, 320, 0xf2e8cf, 1).setStrokeStyle(6, 0x000000),
-            this.add.image(0, 0, avKey).setDisplaySize(294, 294),
-            this.add.rectangle(0, 0, 294, 294).setStrokeStyle(3, target.accentHex)
-        ]).setDepth(50).setAlpha(0).setScale(0.8);
+        const hero = this.add.image(W / 2, 690, `spr-stu-${target.id}-talk`)
+            .setOrigin(0.5, FULL_SIZE.footY / FULL_SIZE.h)
+            .setScale(1.45 / SPRITE_RES).setDepth(50).setAlpha(0);
 
         const captionTop = H - 196;
         const caption = [
             ...drawComicPanel(this, 20, captionTop, W - 40, 134, { fill: PAPER, alpha: 0.98, shadow: 7, halftone: true, depth: 60 }),
             this.add.text(W / 2, captionTop + 44, `🎭 你選擇扮演【${target.name}】`, {
-                fontFamily: FONT_UI,
-                fontSize: '21px',
-                fontStyle: '900',
-                color: '#b91c1c'
+                fontFamily: FONT_UI, fontSize: '21px', fontStyle: '900', color: '#b91c1c'
             }).setOrigin(0.5).setDepth(61),
             this.add.text(W / 2, captionTop + 88, `準備跟其他五位怪人學員\n一起前往明亮的捷運站前集合！`, {
-                fontFamily: FONT_UI,
-                fontSize: '15px',
-                fontStyle: 'bold',
-                color: INK,
-                align: 'center',
-                lineSpacing: 6
+                fontFamily: FONT_UI, fontSize: '15px', fontStyle: 'bold', color: INK, align: 'center', lineSpacing: 6
             }).setOrigin(0.5).setDepth(61)
         ];
         caption.forEach(o => o.setAlpha(0));
 
         this.tweens.add({ targets: veil, alpha: 1, duration: 200 });
-        this.tweens.add({ targets: card, alpha: 1, scale: 1, duration: 280, ease: 'Back.easeOut' });
+        this.tweens.add({ targets: hero, alpha: 1, scale: 1.55 / SPRITE_RES, duration: 300, ease: 'Back.easeOut' });
         this.tweens.add({
-            targets: caption,
-            alpha: 1,
-            delay: 140,
-            duration: 240,
+            targets: caption, alpha: 1, delay: 140, duration: 240,
             onComplete: () => {
-                this.time.delayedCall(950, () => {
+                this.time.delayedCall(920, () => {
                     this.cameras.main.fadeOut(260, 0, 0, 0);
                     this.time.delayedCall(270, () => this.scene.start('BriefingScene'));
                 });
