@@ -15,7 +15,7 @@ const ShareKit = {
 
     makeImage(info) {
         const t = info.target;
-        const cjk = `搭訕大師社死實戰班翻車慘案結算單強生頻道炎上總流量警局公審素材${info.rankTitle}${t.name}${t.difficultyLabel}`;
+        const cjk = `搭訕大師社死實戰班翻車喜劇結算單節目搞笑熱度勸導迷因精華${info.rankTitle}${t.name}${t.difficultyLabel}`;
         const fontsReady = document.fonts && document.fonts.load
             ? Promise.all([700, 900].flatMap(w => [
                 document.fonts.load(`${w} 30px "Noto Sans TC"`, cjk),
@@ -92,7 +92,7 @@ const ShareKit = {
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 5;
         ctx.strokeRect(68, 72, W - 140, 62);
-        ShareKit.text(ctx, 'ON AIR ● 西門町搭訕實戰班・翻車慘案結算單', W / 2, 103, { size: 30, weight: 900, color: '#ffffff' });
+        ShareKit.text(ctx, 'ON AIR ● 街頭喜劇實戰班・搞笑社死結算單', W / 2, 103, { size: 30, weight: 900, color: '#ffffff' });
 
         ShareKit.text(ctx, '搭訕大師', W / 2, 224, { size: 122, color: '#e11d48', stroke: 18, strokeColor: '#0f172a', shadow: 10 });
         ShareKit.text(ctx, 'Mr. Johnson: Pickup Master', W / 2, 310, { size: 38, color: '#0284c7', stroke: 6, strokeColor: '#ffffff' });
@@ -148,30 +148,66 @@ const ShareKit = {
         ctx.strokeStyle = '#fffdf7';
         ctx.lineWidth = 3;
         ctx.strokeRect(-92, -36, 184, 72);
-        ShareKit.text(ctx, '學費不退', 0, -10, { size: 34, color: '#ffffff' });
-        ShareKit.text(ctx, 'NT$9,980', 0, 24, { size: 22, weight: 700, color: '#ffd60a' });
+        ShareKit.text(ctx, '純屬虛構', 0, -10, { size: 34, color: '#ffffff' });
+        ShareKit.text(ctx, '社死認證', 0, 24, { size: 22, weight: 700, color: '#ffd60a' });
         ctx.restore();
 
         // Rank & Target panel (bright sky-pale card)
         ctx.fillStyle = '#f0f9ff';
-        ctx.fillRect(76, 804, W - 156, 424);
+        ctx.fillRect(76, 804, W - 156, 434);
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 6;
-        ctx.strokeRect(76, 804, W - 156, 424);
+        ctx.strokeRect(76, 804, W - 156, 434);
 
-        ShareKit.text(ctx, info.rankTitle, W / 2, 874, { size: 44, color: '#dc2626', stroke: 8, strokeColor: '#ffffff', shadow: 4, maxW: W - 210 });
-        ShareKit.text(ctx, `受害學員：【${t.name}】  ${t.difficultyLabel} ${t.stars}  (炎上倍率 x${t.scoreMultiplier.toFixed(1)})`, W / 2, 944, {
-            size: 28, weight: 900, color: '#0f172a', maxW: W - 200
+        const totalLikes = (info.feed && info.feed.metrics)
+            ? info.feed.metrics.totalLikes
+            : Math.round((info.score || 0) * 0.145);
+        const headline = (info.feed && info.feed.headline)
+            ? info.feed.headline
+            : '【快訊】西門廣場現爆笑社死男！路人看傻狂吐槽';
+        const topRoast = (info.feed && info.feed.comments && info.feed.comments[0])
+            ? info.feed.comments[0]
+            : { user: '@ximen_cleaner', text: '拜託別出來污染市容，尷尬到腳趾摳出三房兩廳！', likes: Math.round(totalLikes * 0.3) };
+
+        ShareKit.text(ctx, info.rankTitle, W / 2, 852, { size: 38, color: '#dc2626', stroke: 8, strokeColor: '#ffffff', shadow: 4, maxW: W - 200 });
+        ShareKit.text(ctx, `挑戰學員：【${t.name}】  ${t.difficultyLabel} ${t.stars}  (倍率 x${t.scoreMultiplier.toFixed(1)})`, W / 2, 902, {
+            size: 25, weight: 900, color: '#0f172a', maxW: W - 200
         });
 
-        ShareKit.text(ctx, '幫強生頻道貢獻炎上總流量（觀看數）', W / 2, 1016, { size: 26, weight: 700, color: '#475569' });
-        ShareKit.text(ctx, `${Number(info.score || 0).toLocaleString()}`, W / 2, 1106, { size: 112, color: '#e11d48', stroke: 14, strokeColor: '#0f172a', shadow: 8, maxW: W - 220 });
-
-        ShareKit.text(ctx, `被警察抓 ${info.policeCount ?? 0} 次  ｜  PO網公審 ${info.shameCount ?? 0} 次  ｜  淪強生素材 ${info.fodderCount ?? 0} 次`, W / 2, 1188, {
-            size: 24, weight: 900, color: '#0f172a', maxW: W - 200
+        // 雙指標：總炎上熱度 vs Threads 總讚數
+        ShareKit.text(ctx, '🔥 總炎上熱度值', W * 0.31, 954, { size: 22, weight: 700, color: '#475569' });
+        ShareKit.text(ctx, `${Number(info.score || 0).toLocaleString()}`, W * 0.31, 1006, {
+            size: 62, color: '#e11d48', stroke: 10, strokeColor: '#0f172a', shadow: 5, maxW: 360
         });
 
-        ShareKit.text(ctx, '※ 虛構搞笑綜藝諷刺小遊戲，切勿模仿任何擾民行為', W / 2, 1272, {
+        ShareKit.text(ctx, '❤️ Threads 總讚數', W * 0.69, 954, { size: 22, weight: 700, color: '#475569' });
+        ShareKit.text(ctx, `${Number(totalLikes).toLocaleString()}`, W * 0.69, 1006, {
+            size: 62, color: '#9333ea', stroke: 10, strokeColor: '#0f172a', shadow: 5, maxW: 360
+        });
+
+        // 新聞頭條紅條
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(98, 1054, W - 200, 44);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(98, 1054, W - 200, 44);
+        ShareKit.text(ctx, `📺 ${headline}`, W / 2, 1076, { size: 22, weight: 900, color: '#fef08a', maxW: W - 228 });
+
+        // 網友高讚神噴留言框
+        ctx.fillStyle = '#fff1f2';
+        ctx.fillRect(98, 1110, W - 200, 68);
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(98, 1110, W - 200, 68);
+        ShareKit.text(ctx, `🧵 ${topRoast.user}（❤️ ${Number(topRoast.likes).toLocaleString()}）：${topRoast.text}`, W / 2, 1144, {
+            size: 21, weight: 900, color: '#0f172a', maxW: W - 228
+        });
+
+        ShareKit.text(ctx, `員警勸導 ${info.policeCount ?? 0} 次  ｜  變迷因 ${info.shameCount ?? 0} 次  ｜  NG精華 ${info.fodderCount ?? 0} 次`, W / 2, 1210, {
+            size: 22, weight: 900, color: '#0f172a', maxW: W - 200
+        });
+
+        ShareKit.text(ctx, '※ 純屬虛構搞笑喜劇創作，無涉真實人物與事件，切勿模仿擾民', W / 2, 1272, {
             size: 22, weight: 700, color: '#475569'
         });
     },

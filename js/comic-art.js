@@ -2,7 +2,7 @@
  * ============================================================================
  * 6. HIGH-DETAIL PROCEDURAL TAIWANESE COMIC-NOIR ARTWORK GENERATOR
  * ============================================================================
- * 仿《街友本色 I》厚黑墨線 + 霓虹水彩網點漫畫風格，將場景移至「淡水捷運站廣場」。
+ * 仿《街友本色 I》厚黑墨線 + 霓虹水彩網點漫畫風格，將場景移至「台北西門廣場」。
  * 包含：封面、4 張劇情分鏡、選角廣場、對戰背景，以及 6 位奇怪實戰對象的
  * 多表情半身立繪（idle / talk / burn / joy），離線與 file:// 模式皆可完整呈現。
  */
@@ -914,10 +914,10 @@ class ComicArtGenerator {
         ctx.fillStyle = '#fef08a';
         ctx.font = `900 22px ${FONT_SERIF}`;
         ctx.textAlign = 'center';
-        ctx.fillText('★ 大台北街頭魅力實戰班 ★', W / 2, 514);
+        ctx.fillText('★ 大台北街頭話術喜劇實戰班 ★', W / 2, 514);
         ctx.fillStyle = '#fff';
         ctx.font = `bold 15px ${FONT_SERIF}`;
-        ctx.fillText('限時早鳥 NT$9,980（保證脫單？概不退費）', W / 2, 538);
+        ctx.fillText('限時挑戰：勇敢開口（保證尷尬？純屬虛構！）', W / 2, 538);
         ctx.restore();
 
         // Clueless student back-view holding receipt & cheap cologne bottle
@@ -946,7 +946,7 @@ class ComicArtGenerator {
         ctx.fillStyle = '#dc2626';
         ctx.font = `900 11px ${FONT_SERIF}`;
         ctx.textAlign = 'center';
-        ctx.fillText('$9980', 86, -68);
+        ctx.fillText('SOP', 86, -68);
         ctx.restore();
 
         ComicArtGenerator.applyComicFinish(ctx, W, H, 0.2);
@@ -1528,7 +1528,7 @@ class ComicArtGenerator {
         }
     }
 
-    // 6. 淡水墨鏡鴿王・咕咕帝（壓軸超荒謬神獸！）
+    // 6. 西門墨鏡鴿王・咕咕帝（壓軸超荒謬神獸！）
     static drawPigeonKing(ctx, mood) {
         const cx = 270, cy = 428;
         // Crumpled fried-chicken paper bag perch

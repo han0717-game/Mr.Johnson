@@ -3,14 +3,14 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>搭訕大師 - Mr. Johnson 社死實戰班 | Mr. Johnson: Pickup Master</title>
     <meta name="description"
-        content="搭訕大師（Mr. Johnson: Pickup Master）：扮演母胎單身魯蛇學員，盲信強生話術在台北西門町硬搭訕漂亮女生！沒有好感度，不管怎麼問女生都會嫌棄到爆炸——看你會被警察抓、PO上網公審，還是被強生無情當成素材！">
+        content="搭訕大師（Mr. Johnson: Pickup Master）：純屬虛構的黑色幽默街頭喜劇！扮演緊張害羞的單身直男學員，硬背浮誇話術在街頭挑戰搭訕——面對路人冷眼婉拒與各種爆笑社死名場面，看你會被巡邏員警禮貌勸導、被拍成迷因短片，還是變成導師的搞笑 NG 精華！">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="搭訕大師 - Mr. Johnson 社死實戰班">
     <meta property="og:title" content="搭訕大師 | Mr. Johnson: Pickup Master">
-    <meta property="og:description" content="繳了 NT$9,980 學費進軍西門町搭訕！零好感度、女生全程嫌棄到理智斷線大爆炸——被警察抓走／被反拍 PO 上 Threads 公審／被強生切割當反面教材！">
+    <meta property="og:description" content="純屬虛構的街頭喜劇模擬！帶上話術筆記進軍西門町挑戰搭訕——女生全程零好感冷眼吐槽，看你會被員警禮貌勸導、被路人拍成迷因，還是變成節目 NG 精華！">
     <meta property="og:locale" content="zh_TW">
     <meta name="theme-color" content="#0ea5e9">
     <!-- 分頁小圖示：陽光反光墨鏡徽章 -->
@@ -25,7 +25,7 @@
         href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
         rel="stylesheet">
     <script>
-        window.APP_VERSION = '4.2.0';
+        window.APP_VERSION = '4.6.0';
 
         window.withVersion = function (url) {
             if (location.protocol === 'file:') return url;
@@ -48,18 +48,13 @@
 <body>
     <main id="game-wrapper" aria-label="搭訕大師 遊戲畫面">
         <h1 class="sr-only">搭訕大師 - Mr. Johnson 社死實戰班</h1>
-        <!-- 獨立音量開關（符合網頁無障礙音訊控制建議） -->
-        <button id="mute-btn" type="button" aria-label="切換靜音" aria-pressed="false" title="切換音效與音樂">
-            <span id="mute-icon" aria-hidden="true">🔊</span>
-            <span class="mute-label">音效</span>
-        </button>
         <!-- Phaser Game Canvas Mount -->
         <div id="phaser-container"></div>
     </main>
 
     <!-- 偵測到廣告遮蔽器：蓋住整個畫面並停止遊戲（ID 與 class 避開 ad / block 字樣，防止被擋廣告外掛直接隱藏） -->
-    <div id="guard-overlay" class="offline" hidden>
-        <h1>請關閉廣告遮蔽器</h1>
+    <div id="guard-overlay" class="offline" role="alertdialog" aria-modal="true" aria-labelledby="guard-title" tabindex="-1" hidden>
+        <h1 id="guard-title">請關閉廣告遮蔽器</h1>
         <p>搭訕大師需要關閉擋廣告功能才能遊玩</p>
         <small>請將本站加入白名單，或關閉擋廣告外掛／瀏覽器內建防護後重新載入</small>
         <button type="button" class="comic-btn" id="guard-reload-btn">我已關閉，重新載入</button>
@@ -70,6 +65,7 @@
         loadVersioned([
             './js/data.js',
             './js/story-data.js',
+            './js/social-data.js',
             './js/audio.js',
             './js/fx.js',
             './js/ximending-art.js',

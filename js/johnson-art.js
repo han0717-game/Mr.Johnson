@@ -1,9 +1,9 @@
 /**
  * ============================================================================
- * REALISTIC SEINEN-COMIC MR. JOHNSON ILLUSTRATOR (寫實青年漫畫風・講師強生)
+ * REALISTIC SEINEN-COMIC MR. JOHNSON ILLUSTRATOR (寫實青年漫畫風・虛構角色 Mr.Johnson)
  * ============================================================================
- * 依據真人參考照精準還原「講師強生 (Mr. Johnson)」神韻與穿搭，並對齊遊戲中
- * 其他寫實手繪漫畫立繪（cut_*.webp）的 7 頭身解剖比例、鋼筆墨線、衣摺結構與排線陰影：
+ * 繪製純屬虛構之喜劇角色「講師 Mr.Johnson」全身與頭像立繪，並對齊遊戲中
+ * 其他手繪漫畫立繪的 7 頭身解剖比例、鋼筆墨線、衣摺結構與排線陰影：
  *   - 髮型：蓬鬆厚實微捲黑炭短髮＋自然參差碎瀏海（蓋至濃眉上方）、兩鬢俐落收窄
  *   - 五官：無眼鏡、微方飽滿穩重下顎、濃黑平眉、細長沉穩單眼皮／內雙眼神、挺鼻樑與飽滿鼻頭、淡定閉唇微抿嘴角
  *   - 穿搭：招牌「淺灰米白立領騎士拉鍊夾克（立領按釦＋雙邊金屬拉鍊齒＋袖口拉鍊）」＋純黑圓領內搭 T＋銀色粗古巴鍊項鍊＋深炭黑合身長褲＋深灰白底休閒鞋
@@ -76,7 +76,7 @@ class RealisticJohnsonArt {
         // 3. 頸部與寫實青年漫畫頭部（微方飽滿下顎、濃眉、細長單眼皮／內雙眼、挺鼻、蓬鬆微亂黑碎瀏海）
         RealisticJohnsonArt.drawHeadAndHair(ctx, cx, headCenterY, neckBaseY, pose);
 
-        // 4. 手臂姿態（coach：完全還原照片「雙手抱胸＋右手四指搭左臂彎」｜facepalm：左手橫抱、右手扶額崩潰）
+        // 4. 手臂姿態（coach：雙手抱胸督軍｜facepalm：左手橫抱、右手扶額無奈）
         if (pose === 'facepalm') {
             RealisticJohnsonArt.drawFacepalmArms(ctx, cx, shoulderY, headCenterY, jacketHemY);
         } else {
@@ -87,25 +87,25 @@ class RealisticJohnsonArt {
     }
 
     // ========================================================================
-    // 場邊指導／大頭貼專用：高精細寫實漫畫半身頭像（128x128 邏輯尺寸，還原照片白板背景與抱胸神韻）
+    // 場邊指導／大頭貼專用：高精細寫實漫畫半身頭像（128x128 邏輯尺寸，講堂白板背景）
     // ========================================================================
     static drawAvatar(ctx, size = 128) {
         const s = size / 128;
         ctx.save();
         ctx.scale(s, s);
 
-        // 圓形剪裁底圖（重現照片場景：右側深黑牆面＋左側教室白板邊角）
+        // 圓形剪裁底圖（右側深藍牆面＋左側教室白板邊角）
         ctx.beginPath();
         ctx.arc(64, 64, 60, 0, Math.PI * 2);
         ctx.clip();
 
-        // 背景：深藍黑講堂牆面 + 左側傾斜白板（致敬原照片構圖！）
+        // 背景：深藍黑講堂牆面 + 左側傾斜白板
         ctx.fillStyle = '#18202c';
         ctx.fillRect(0, 0, 128, 128);
         ctx.fillStyle = '#d4af37';
         ctx.font = `900 16px ${FONT_SERIF}`;
-        ctx.fillText('直', 106, 56);
-        ctx.fillText('6', 109, 76);
+        ctx.fillText('NG', 100, 56);
+        ctx.fillText('★', 104, 76);
 
         // 左側白板與手寫字跡細節
         ctx.fillStyle = '#f4f6f8';
@@ -125,7 +125,7 @@ class RealisticJohnsonArt {
         ctx.fillText('・沒有推銷', 4, 60);
         ctx.fillText('・破百社死', 4, 74);
 
-        // 放大繪製講師強生胸上寫實半身像
+        // 放大繪製講師 Mr.Johnson胸上寫實半身像
         ctx.save();
         ctx.translate(66, 286);
         ctx.scale(1.06, 1.06);
@@ -284,7 +284,7 @@ class RealisticJohnsonArt {
         ctx.quadraticCurveTo(cx, neckBaseY + 7.5, cx + 14, neckBaseY + 1);
         ctx.stroke();
 
-        // B. 醒目銀色粗古巴鍊項鍊（完全對齊照片位置：黑圓領下方約 10px 處露出閃亮弧形銀鍊！）
+        // B. 醒目銀色粗古巴鍊項鍊（黑圓領下方約 10px 處露出閃亮弧形銀鍊）
         const chainY = neckBaseY + 14;
         ctx.save();
         ctx.strokeStyle = '#64748b';
@@ -349,7 +349,7 @@ class RealisticJohnsonArt {
             RealisticJohnsonArt.ink(ctx, 2.1);
             ctx.stroke();
 
-            // 夾克胸前垂直剪接縫線（照片中騎士外套胸口經典垂直車縫線）
+            // 夾克胸前垂直剪接縫線
             ctx.strokeStyle = 'rgba(71, 75, 82, 0.45)';
             ctx.lineWidth = 1.0;
             ctx.beginPath();
@@ -407,7 +407,7 @@ class RealisticJohnsonArt {
     }
 
     // ========================================================================
-    // 3. 招牌雙手抱胸手臂（精準重現照片：雙臂交疊＋右手四指自然搭在左臂彎＋袖口拉鍊＋衣摺排線）
+    // 3. 雙手抱胸手臂（雙臂交疊＋右手四指自然搭在左臂彎＋袖口拉鍊＋衣摺排線）
     // ========================================================================
     static drawCrossedArms(ctx, cx, shoulderY, jacketHemY) {
         const elbowY = shoulderY + 56;
@@ -471,7 +471,7 @@ class RealisticJohnsonArt {
         ], 3.4, 0.5, 'rgba(15, 20, 28, 0.25)', 0.75);
         ctx.stroke();
 
-        // 袖口拉鍊細節（重現照片中下層手腕處那道金屬袖口拉鍊！）
+        // 袖口拉鍊細節
         ctx.strokeStyle = '#64748b';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -480,7 +480,7 @@ class RealisticJohnsonArt {
         ctx.stroke();
         ctx.restore();
 
-        // C. 搭在左臂彎上的右手掌與寫實四指（完全對齊照片：畫面右側袖彎處斜向伸出四根自然手指！）
+        // C. 搭在左臂彎上的右手掌與寫實四指
         ctx.save();
         const handX = cx + 25, handY = armCrossY - 5;
         RealisticJohnsonArt.ink(ctx, 1.5);
@@ -584,7 +584,7 @@ class RealisticJohnsonArt {
     }
 
     // ========================================================================
-    // 4. 寫實青年漫畫頭部、五官結構與蓬鬆黑碎瀏海（100% 對齊真人照片神韻！）
+    // 4. 寫實青年漫畫頭部、五官結構與蓬鬆黑碎瀏海
     // ========================================================================
     static drawHeadAndHair(ctx, cx, hy, neckBaseY, pose = 'coach') {
         // A. 厚實男性頸部與下顎投影排線
@@ -626,7 +626,7 @@ class RealisticJohnsonArt {
             ctx.stroke();
         });
 
-        // C. 臉型輪廓：穩重微方飽滿下顎線（非尖錐下巴，精準對應照片臉型！）
+        // C. 臉型輪廓：穩重微方飽滿下顎線
         const faceG = ctx.createLinearGradient(cx - 19, hy - 14, cx + 20, hy + 21);
         faceG.addColorStop(0.0, '#f2c6a6');
         faceG.addColorStop(0.48, '#e8b693');
@@ -711,7 +711,7 @@ class RealisticJohnsonArt {
                 ctx.closePath();
                 ctx.fill();
 
-                // 深黑棕虹膜與瞳孔（上緣微被平直上眼瞼遮住 1/4，呈現照片中淡定穩重的講師眼神！）
+                // 深黑棕虹膜與瞳孔（上緣微被平直上眼瞼遮住 1/4，呈現淡定穩重的眼神）
                 ctx.fillStyle = '#1c1917';
                 ctx.beginPath();
                 ctx.arc(ex - 0.2 * dir, ey + 0.1, 1.95, 0, Math.PI * 2);
@@ -794,7 +794,7 @@ class RealisticJohnsonArt {
             ctx.quadraticCurveTo(cx, hy + 16.8, cx + 6.0, hy + 13.5);
             ctx.closePath();
             ctx.fill();
-            // 沉穩淡定閉唇墨線（右嘴角極微揚 0.4px，重現照片中淡定自信表情！）
+            // 沉穩淡定閉唇墨線（右嘴角極微揚 0.4px，呈現淡定自信表情）
             RealisticJohnsonArt.ink(ctx, 1.45, '#2a1712');
             ctx.beginPath();
             ctx.moveTo(cx - 7.1, hy + 13.5);
@@ -836,7 +836,7 @@ class RealisticJohnsonArt {
         ctx.lineTo(cx + 20.6, hy - 20);
         ctx.lineTo(cx + 22.2, hy - 14);
         ctx.lineTo(cx + 20.4, hy - 6);
-        // 右鬢角尖尾 -> 接著往左畫出照片中標誌性的「參差厚碎前瀏海（蓋到濃眉上方）」！
+        // 右鬢角尖尾 -> 接著往左畫出標誌性的「參差厚碎前瀏海（蓋到濃眉上方）」
         ctx.lineTo(cx + 18.6, hy + 2.5);
         ctx.lineTo(cx + 17.0, hy - 5.5);
         ctx.lineTo(cx + 14.5, hy - 4.2);
@@ -855,7 +855,7 @@ class RealisticJohnsonArt {
         ctx.fill();
         ctx.stroke();
 
-        // 2) 髮頂蓬鬆微捲立體分束高光與手繪墨線紋理（表現照片中蓬鬆抓髮／微捲層次感）
+        // 2) 髮頂蓬鬆微捲立體分束高光與手繪墨線紋理
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
         ctx.lineWidth = 1.25;
         const hairHighlights = [

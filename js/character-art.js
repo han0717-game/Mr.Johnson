@@ -771,7 +771,7 @@ class CharacterArt {
             ctx.stroke();
 
             if (stu.id === 'noodle_hoodie') {
-                // 運動拖鞋＋露腳趾（還原左下超商泡麵男！）
+                // 運動拖鞋＋露腳趾
                 ctx.fillStyle = '#e5b899';
                 ctx.beginPath(); ctx.roundRect(cx + dx - 9, footY - 10, 19, 8, 3); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#1e293b';
@@ -801,7 +801,7 @@ class CharacterArt {
 
         // 各角色招牌服裝與魯蛇道具細節！
         if (stu.id === 'anime_otaku') {
-            // 褪色米白長袖胸前美少女動漫印花框（還原左上角！）
+            // 褪色米白長袖胸前美少女動漫印花框
             ctx.fillStyle = 'rgba(244, 114, 182, 0.35)';
             ctx.fillRect(cx - 14, shoulderY + 22, 28, 34);
             ctx.strokeStyle = 'rgba(100, 116, 139, 0.5)'; ctx.lineWidth = 1.1;
@@ -809,7 +809,7 @@ class CharacterArt {
             ctx.fillStyle = '#7c3aed';
             ctx.beginPath(); ctx.arc(cx - 5, shoulderY + 34, 5, 0, Math.PI * 2); ctx.arc(cx + 6, shoulderY + 35, 5, 0, Math.PI * 2); ctx.fill();
         } else if (stu.id === 'plaid_gamer') {
-            // 敞開咖啡格紋襯衫＋圓肚舊T＋脖掛電競耳機＋手拿塑膠手搖紅茶（還原上排左二！）
+            // 敞開咖啡格紋襯衫＋圓肚舊T＋脖掛電競耳機＋手拿塑膠手搖紅茶
             ctx.fillStyle = c.inner;
             ctx.fillRect(cx - 13, shoulderY + 4, 26, crotchY - shoulderY);
             ctx.strokeStyle = 'rgba(245, 240, 230, 0.42)'; ctx.lineWidth = 1.4;
@@ -826,7 +826,7 @@ class CharacterArt {
             ctx.fillRect(cx + 22, shoulderY + 56, 14, 22);
             ctx.strokeRect(cx + 22, shoulderY + 56, 14, 22);
         } else if (stu.id === 'pin_gloomy') {
-            // 背帶別滿彩色動漫胸章（痛包）＋手提紅字白塑膠袋（還原上排右二！）
+            // 背帶別滿彩色動漫胸章（痛包）＋手提紅字白塑膠袋
             ctx.fillStyle = '#1e293b';
             ctx.fillRect(cx - 21, shoulderY + 3, 8, 66);
             ctx.fillRect(cx + 13, shoulderY + 3, 8, 66);
@@ -848,7 +848,7 @@ class CharacterArt {
             ctx.fillStyle = 'rgba(220, 38, 38, 0.55)';
             ctx.fillRect(cx + 25, shoulderY + 80, 8, 10);
         } else if (stu.id === 'noodle_hoodie') {
-            // 手端紙碗泡麵＋免洗筷（還原左下角！）
+            // 手端紙碗泡麵＋免洗筷
             CharacterArt.ink(ctx, 1.7);
             ctx.fillStyle = '#fef3c7';
             ctx.beginPath();
@@ -863,7 +863,7 @@ class CharacterArt {
             ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.0;
             ctx.beginPath(); ctx.moveTo(cx + 2, shoulderY + 52); ctx.lineTo(cx + 18, shoulderY + 40); ctx.stroke();
         } else if (stu.id === 'tcg_duelist') {
-            // 敞開軍綠外套＋手捧扇形遊戲王閃卡（還原下排中間！）
+            // 敞開軍綠外套＋手捧扇形遊戲王閃卡
             ctx.fillStyle = c.inner;
             ctx.fillRect(cx - 12, shoulderY + 4, 24, crotchY - shoulderY);
             CharacterArt.ink(ctx, 1.5);
@@ -877,7 +877,7 @@ class CharacterArt {
                 ctx.restore();
             });
         } else if (stu.id === 'mrt_backpack') {
-            // 雙手死死抱在胸前的舊深灰後背包＋白色有線耳機線（還原右上角捷運男！）
+            // 雙手抱在胸前的深灰後背包＋白色有線耳機線
             CharacterArt.ink(ctx, 1.9);
             ctx.fillStyle = '#4b5563';
             ctx.beginPath(); ctx.roundRect(cx - 20, shoulderY + 28, 40, 52, 10); ctx.fill(); ctx.stroke();

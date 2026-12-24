@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
-// SCENE E: MAIN GAMEPLAY SCENE（西門町搭訕翻車實錄：全程無好感度 × 女生爆炸 × 警局／公審／強生素材）
-// 左後：講師強生雙手抱胸瞎指揮（出事秒裝路人）｜右後：助教 REC 偷拍｜前景：魯蛇學員 vs 6 位西門町漂亮女生
+// SCENE E: MAIN GAMEPLAY SCENE（街頭搭訕翻車喜劇實錄：全程無好感度 × 尷尬爆表 × 勸導／迷因／NG精華）
+// 左後：虛構講師 Mr.Johnson雙手抱胸督軍｜右後：助教 REC 錄影｜前景：直男學員 vs 6 位路人女生
 // ----------------------------------------------------------------------------
 class PlayScene extends Phaser.Scene {
     constructor() {
@@ -15,18 +15,18 @@ class PlayScene extends Phaser.Scene {
         this.student = student;
         this.cameras.main.fadeIn(280, 224, 242, 254);
 
-        // 本輪翻車實戰紀錄（完全沒有好感度或成功交換 IG！只有三大悽慘下場與炎上流量！）
+        // 本輪翻車喜劇紀錄（全程無好感度！只有三大搞笑社死結局與節目熱度！）
         this.encounterIdx = 0;
         this.totalEncounters = ENCOUNTER_TOTAL;
-        this.score = 0;         // 幫強生頻道貢獻的「炎上總流量（觀看數）」
-        this.policeCount = 0;   // 🚓 慘遭報警被警察抓走次數
-        this.shameCount = 0;    // 📱 慘遭反拍 PO 上網公審次數
-        this.fodderCount = 0;   // 🎬 慘遭強生無情切割當反面教材次數
-        this.storyLogs = [];    // 紀錄每位女生爆炸後觸發的慘劇標題
+        this.score = 0;         // 綜藝節目組累計的「搞笑熱度（觀看數）」
+        this.policeCount = 0;   // 🚓 被巡邏員警禮貌勸導次數
+        this.shameCount = 0;    // 📱 被路人拍成搞笑迷因次數
+        this.fodderCount = 0;   // 🎬 榮登導師頻道 NG 精華次數
+        this.storyLogs = [];    // 紀錄每位女生吐槽後觸發的搞笑結局標題
         this.isGameOver = false;
         this.policeStrobeEvent = null;
 
-        // 隨機抽出本輪在西門町依序遇到的 5 位漂亮女生（不重複！）
+        // 隨機抽出本輪依序遇到的 5 位路人女生（不重複）
         this.girlQueue = XIMENDING_GIRLS.slice();
         for (let i = this.girlQueue.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -39,13 +39,15 @@ class PlayScene extends Phaser.Scene {
         this.currentNode = null;
         this.girlMood = 'idle';
         this.anger = student.startAnger || 24;
+        this.rawAnger = this.anger;
+        this.roundHeat = 0;
         this.uiPhase = 'idle';
         this.typeTimer = null;
 
         // 1. 西門町徒步區真實場景背景
         addArtImage(this, 'bg-play', 0);
 
-        // 2. 全身多人物實戰舞台（強生老師 + 攝影助教 + 魯蛇學員 + 漂亮女生）
+        // 2. 全身多人物實戰舞台（Mr.Johnson + 攝影助教 + 魯蛇學員 + 漂亮女生）
         this.createLiveStage(student);
 
         // 粒子與三大慘劇視覺特效（冷汗、怒火火星、紅藍警車閃燈、手機反拍白閃光）
@@ -77,7 +79,7 @@ class PlayScene extends Phaser.Scene {
         this.damageFlash = this.add.rectangle(W / 2, H / 2, W, H, 0xdc2626, 1).setAlpha(0).setDepth(45);
         this.redVignette = this.add.image(W / 2, H / 2, 'fx-vignette-red').setDisplaySize(W, H).setAlpha(0).setDepth(44);
 
-        // 3. 頂部 HUD（完全移除女生好感度！改為單一醒目「💢 女生爆炸值」＋ 三大慘劇計數 ＋ 強生收割流量）
+        // 3. 頂部 HUD（完全移除女生好感度！改為單一醒目「💢 女生爆炸值」＋ 三大慘劇計數 ＋ Mr.Johnson收割流量）
         this.createHUD(W, student);
         this.createCoachAndCameraStrips(W);
 
@@ -123,7 +125,7 @@ class PlayScene extends Phaser.Scene {
     createLiveStage(student) {
         const footOrigin = FULL_SIZE.footY / FULL_SIZE.h;
 
-        // 1. 左後場邊：講師強生（雙手抱胸寫實漫畫立繪，出事會秒落跑或裝無辜）
+        // 1. 左後場邊：虛構講師 Mr.Johnson（雙手抱胸漫畫立繪）
         this.johnsonBaseX = 56;
         this.johnsonBaseY = 532;
         this.johnsonCoachRef = ComicSprites.johnsonKey(this, 'coach');
@@ -139,7 +141,7 @@ class PlayScene extends Phaser.Scene {
             duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
         });
 
-        // 2. 右後場邊：寫實漫畫風助教攝影師全程拿毛茸麥克風側拍
+        // 2. 右後場邊：漫畫風助教攝影師拿毛茸麥克風錄影中
         this.camBaseX = 482;
         this.camBaseY = 536;
         const ck = ComicSprites.cameramanKey(this);
@@ -201,22 +203,22 @@ class PlayScene extends Phaser.Scene {
             fill: PAPER, alpha: 0.97, accent: 0xdc2626, accentAlpha: 0.9, shadow: 5, depth: 20
         });
 
-        // 左欄：搭訕對象進度 ＋ 三大悽慘下場即時統計（警局 / 公審 / 素材）
-        this.add.text(22, top + 10, '🎯 西門搭訕翻車實錄', {
+        // 左欄：搭話對象進度 ＋ 三大搞笑下場即時統計（勸導 / 迷因 / NG）
+        this.add.text(22, top + 10, '🎯 街頭翻車喜劇實錄', {
             fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#475569'
         }).setDepth(21);
         this.progressTxt = this.add.text(22, top + 26, `第 1/${this.totalEncounters} 位`, {
             fontFamily: FONT_UI, fontSize: '21px', fontStyle: '900', color: '#dc2626'
         }).setDepth(21);
-        this.fatesTxt = this.add.text(22, top + 63, '🚓警局0 ｜ 📱公審0 ｜ 🎬素材0', {
+        this.fatesTxt = this.add.text(22, top + 63, '🚓勸導0 ｜ 📱迷因0 ｜ 🎬NG片0', {
             fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#1e293b'
         }).setDepth(21);
 
-        // 中欄：完全移除好感度！單一超醒目「💢 女生爆炸值 (滿 100% 理智斷線引爆)」計量表
+        // 中欄：單一醒目「💢 女生尷尬爆炸值 (滿 100% 社死爆發)」計量表
         const barX = 188, barW = 184;
         this.meterMaxW = barW - 4;
 
-        this.add.text(barX, top + 11, '💢 女生爆炸值 (滿百引爆)', {
+        this.add.text(barX, top + 11, '💢 尷尬爆炸值 (滿百觸發)', {
             fontFamily: FONT_UI, fontSize: '11.5px', fontStyle: '900', color: '#b91c1c'
         }).setDepth(21);
         this.angerPctTxt = this.add.text(barX + barW, top + 10, '24%', {
@@ -228,13 +230,13 @@ class PlayScene extends Phaser.Scene {
         this.angerFill = this.add.rectangle(barX + 2, top + 40, 40, 13, 0xf59e0b, 1)
             .setOrigin(0, 0.5).setDepth(22);
 
-        this.angerStatusTxt = this.add.text(barX + barW / 2, top + 66, '😒 全程反感・隨時報警或反拍', {
+        this.angerStatusTxt = this.add.text(barX + barW / 2, top + 66, '😒 全程反感・隨時吐槽拒絕', {
             fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#991b1b',
             backgroundColor: '#fef2f2', padding: { x: 6, y: 2 }
         }).setOrigin(0.5).setDepth(21);
 
-        // 右欄：強生頻道從你身上收割的「🔥 炎上流量」
-        this.add.text(W - 22, top + 10, `🔥 炎上流量 (x${student.scoreMultiplier.toFixed(1)})`, {
+        // 右欄：綜藝剪輯累計的「🔥 節目熱度」
+        this.add.text(W - 22, top + 10, `🔥 節目熱度 (x${student.scoreMultiplier.toFixed(1)})`, {
             fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#475569'
         }).setOrigin(1, 0).setDepth(21);
         this.scoreTxt = this.add.text(W - 22, top + 28, '0', {
@@ -248,7 +250,7 @@ class PlayScene extends Phaser.Scene {
 
     createCoachAndCameraStrips(W) {
         const y = 164;
-        // 左條：強生耳機瞎指揮
+        // 左條：Mr.Johnson 耳機瞎指揮
         drawComicPanel(this, 10, y - 22, 286, 44, {
             fill: 0xfef9c3, alpha: 0.98, shadow: 4, border: 2.5, accent: 0x0f172a, accentAlpha: 0.2, depth: 20
         });
@@ -261,7 +263,7 @@ class PlayScene extends Phaser.Scene {
             fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#0f172a', lineSpacing: 2
         }).setOrigin(0, 0.5).setDepth(22);
 
-        // 右條：助教 REC 偷拍監控
+        // 右條：攝影師 REC 節目側錄
         drawComicPanel(this, 304, y - 22, W - 314, 44, {
             fill: PAPER, alpha: 0.98, shadow: 4, border: 2.5, accent: 0xe11d48, accentAlpha: 0.85, depth: 20
         });
@@ -292,18 +294,21 @@ class PlayScene extends Phaser.Scene {
         this.anger = Phaser.Math.Clamp(Math.round(this.anger), 0, 100);
         const targetAngerW = Math.max(4, (this.anger / 100) * this.meterMaxW);
 
-        this.angerPctTxt.setText(`${this.anger}%`);
+        const angerLabel = (this.rawAnger && this.rawAnger > 100)
+            ? `100% (破表${this.rawAnger}%)`
+            : `${this.anger}%`;
+        this.angerPctTxt.setText(angerLabel);
         const fillCol = this.anger >= 80 ? 0xdc2626 : (this.anger >= 48 ? 0xea580c : 0xf59e0b);
         this.angerFill.setFillStyle(fillCol, 1);
 
         if (this.anger >= 95) {
-            this.angerStatusTxt.setText('🌋 理智徹底斷線！！大爆炸引爆！！');
+            this.angerStatusTxt.setText('🌋 尷尬破表！！爆笑社死觸發！！');
             this.angerStatusTxt.setColor('#ffffff').setBackgroundColor('#dc2626');
         } else if (this.anger >= 50) {
-            this.angerStatusTxt.setText('😠 極度火大・隨時掏手機反拍或報警！');
+            this.angerStatusTxt.setText('😠 極度無奈・隨時吐槽請你離開！');
             this.angerStatusTxt.setColor('#991b1b').setBackgroundColor('#fee2e2');
         } else {
-            this.angerStatusTxt.setText('😒 全程嫌棄反感・防備後退中');
+            this.angerStatusTxt.setText('😒 全程冷眼・保持安全社交距離');
             this.angerStatusTxt.setColor('#92400e').setBackgroundColor('#fef3c7');
         }
 
@@ -318,7 +323,7 @@ class PlayScene extends Phaser.Scene {
         }
 
         this.scoreTxt.setText(Math.floor(this.score).toLocaleString());
-        this.fatesTxt.setText(`🚓警局${this.policeCount} ｜ 📱公審${this.shameCount} ｜ 🎬素材${this.fodderCount}`);
+        this.fatesTxt.setText(`🚓勸導${this.policeCount} ｜ 📱迷因${this.shameCount} ｜ 🎬NG片${this.fodderCount}`);
     }
 
     setStudentPose(pose) {
@@ -409,11 +414,13 @@ class PlayScene extends Phaser.Scene {
         this.currentStory = GIRL_STORIES[this.currentGirl.id];
         this.currentNode = this.currentStory.nodes[this.currentStory.startNode];
         this.anger = this.student.startAnger || 24;
+        this.rawAnger = this.anger;
+        this.roundHeat = 0;
 
         this.progressTxt.setText(`第 ${this.encounterIdx + 1}/${this.totalEncounters} 位`);
         this.setStudentPose('idle');
 
-        // 強生從旁邊偷偷走回場邊繼續瞎指揮你
+        // Mr.Johnson從旁邊偷偷走回場邊繼續瞎指揮你
         this.tweens.killTweensOf([this.johnsonSpr, this.johnsonShadow]);
         this.johnsonSpr.setPosition(this.johnsonBaseX, this.johnsonBaseY)
             .setTexture(this.johnsonCoachRef.key)
@@ -600,12 +607,17 @@ class PlayScene extends Phaser.Scene {
         const W = GAME_W;
         const g = this.currentGirl;
 
-        // 不管怎麼問女生都極度討厭！爆炸值只升不降！
+        // 不管怎麼問女生都極度討厭！爆炸值只升不降，同時累計真實破表值與當場炎上熱度！
         const angerDelta = Math.max(25, choice.angerDelta || 38);
         const isFinalExplosion = Boolean(choice.ending);
+        this.rawAnger = Math.max(isFinalExplosion ? 100 : 0, (this.rawAnger || this.anger) + angerDelta);
         this.anger = isFinalExplosion
             ? 100
             : Phaser.Math.Clamp(this.anger + angerDelta, 0, 95);
+
+        const stepHeat = Math.round(angerDelta * 140 * this.student.scoreMultiplier);
+        this.roundHeat = (this.roundHeat || 0) + stepHeat;
+        this.score += stepHeat;
 
         this.updateMeters(true);
 
@@ -672,13 +684,15 @@ class PlayScene extends Phaser.Scene {
         const resolvedEnding = choice.ending || null;
         const btnLabel = resolvedEnding
             ? '🌋 女生徹底爆炸！查看悽慘下場 ▶'
-            : '😰 被嫌棄了…聽強生指揮繼續硬拗 ▶';
+            : '😰 被嫌棄了…聽Mr.Johnson指揮繼續硬拗 ▶';
         const btnFill = resolvedEnding ? 0xdc2626 : 0x0284c7;
 
-        const nextBtn = createComicButton(this, W / 2, 916, W - 28, 46, btnLabel, {
+        const nextBtn = createComicButton(this, W / 2, 918, W - 28, 50, btnLabel, {
             fill: btnFill, color: '#ffffff', fontSize: '17px', shadow: 4, depth: 34
         });
-        this.deckContainer.add(nextBtn);
+        const replyTapZone = this.add.zone(W / 2, rBoxY + rBoxH / 2, W - 24, rBoxH)
+            .setInteractive({ useHandCursor: true }).setDepth(33);
+        this.deckContainer.add([replyTapZone, nextBtn]);
 
         let typed = 0;
         let finishedTyping = false;
@@ -713,11 +727,12 @@ class PlayScene extends Phaser.Scene {
         };
 
         this.advanceHandler = proceed;
+        replyTapZone.on('pointerdown', proceed);
         nextBtn.on('pointerdown', proceed);
     }
 
     // ========================================================================
-    // 狀態 C：三大悽慘結局演出卡（🚓 被警察抓 / 📱 PO上網公審 / 🎬 淪為強生素材）
+    // 狀態 C：三大搞笑結局演出卡（🚓 員警禮貌勸導 / 📱 路人拍成迷因 / 🎬 節目 NG 精華）
     // ========================================================================
     presentStoryEnding(ending) {
         this.clearDeck();
@@ -726,12 +741,23 @@ class PlayScene extends Phaser.Scene {
         const g = this.currentGirl;
 
         const baseViews = ending.views || 60000;
-        const gainedViews = Math.round(baseViews * this.student.scoreMultiplier);
+        const overkillMult = 1 + Math.max(0, (this.rawAnger || 100) - 100) / 220;
+        const gainedViews = Math.round(baseViews * this.student.scoreMultiplier * overkillMult);
         this.score += gainedViews;
+        const totalRoundHeat = gainedViews + (this.roundHeat || 0);
 
-        let badgeText = '🎬 無情切割・淪為強生頻道反面教材！';
-        let badgeColor = 0xb45309;
-        let cardAccent = 0xf59e0b;
+        const feed = SOCIAL_FEED.buildRoundPost({
+            girl: g,
+            student: this.student,
+            ending,
+            roundHeat: totalRoundHeat,
+            rawAnger: this.rawAnger || 100,
+            encounterIdx: this.encounterIdx
+        });
+
+        let badgeText = '🧵 Threads 爆文實況・萬人圍觀開噴';
+        let badgeColor = 0xe11d48;
+        let cardAccent = 0xe11d48;
         let titleColor = '#b45309';
 
         this.setStudentPose('cringe');
@@ -739,7 +765,7 @@ class PlayScene extends Phaser.Scene {
 
         if (ending.type === 'police_arrest') {
             this.policeCount++;
-            badgeText = '🚓 驚動警方・當場被警察抓回派出所！';
+            badgeText = '📺 XMN 突發新聞・現場社死直擊！';
             badgeColor = 0x1d4ed8;
             cardAccent = 0xdc2626;
             titleColor = '#1d4ed8';
@@ -748,16 +774,16 @@ class PlayScene extends Phaser.Scene {
             this.startPoliceStrobe();
             this.cameras.main.shake(380, 0.02);
 
-            // 強生一看到警察立刻切換驚慌表情、往畫面左側偷溜棄徒逃逸！
+            // Mr.Johnson一看到員警立刻切換驚慌表情、往畫面左側低頭綁鞋帶溜走！
             this.johnsonSpr.setTexture(this.johnsonFacepalmRef.key).setScale(this.johnsonFacepalmScale).setAngle(-5);
             this.tweens.add({
                 targets: [this.johnsonSpr, this.johnsonShadow],
                 x: -42, alpha: 0.25, duration: 560, ease: 'Cubic.easeIn'
             });
-            this.spawnFloatingText(this.stuBaseX + 24, 332, '🚓 警察到場盤查帶走！！', '#60a5fa', '18px');
+            this.spawnFloatingText(this.stuBaseX + 24, 332, '🚓 員警現場宣導禮貌距離！！', '#60a5fa', '18px');
         } else if (ending.type === 'internet_shame') {
             this.shameCount++;
-            badgeText = '📱 手機反拍・PO 上網萬人公審炎上！';
+            badgeText = '🧵 Threads 脆文爆紅・路人留言開罵！';
             badgeColor = 0x9333ea;
             cardAccent = 0xe11d48;
             titleColor = '#9333ea';
@@ -773,13 +799,15 @@ class PlayScene extends Phaser.Scene {
                 }
             });
             this.cameras.main.shake(300, 0.016);
-            // 強生趕緊撇頭遮臉怕一起上 Dcard / Threads
+            // Mr.Johnson趕緊扶額遮臉怕一起入鏡迷因
             this.johnsonSpr.setTexture(this.johnsonFacepalmRef.key).setScale(this.johnsonFacepalmScale).setAngle(-6);
-            this.spawnFloatingText(this.girlStandX - 18, 332, '📱 喀嚓！已上傳 Threads 公審！', '#e879f9', '17px');
+            this.spawnFloatingText(this.girlStandX - 18, 332, '📱 喀嚓！變成街拍迷因梗圖！', '#e879f9', '17px');
         } else {
-            // johnson_fodder：被女生洗臉羞辱走人，還被強生與助教特寫收割成招生廣告反面教材！
+            // johnson_fodder：被女生吐槽離場，同時進娛樂新聞或 Threads 熱議開噴！
             this.fodderCount++;
-            badgeText = '🎬 無情切割・淪為強生頻道反面教材！';
+            badgeText = feed.mode === 'news'
+                ? '📺 娛樂快報台・本週社死 NG 名場面！'
+                : '🧵 Threads 短片瘋傳・全網嘲諷中！';
             badgeColor = 0xd97706;
             cardAccent = 0xe11d48;
             titleColor = '#dc2626';
@@ -789,68 +817,133 @@ class PlayScene extends Phaser.Scene {
             this.redVignette.setAlpha(0.9);
             this.tweens.add({ targets: this.redVignette, alpha: 0, duration: 950 });
 
-            // 助教往前衝把鏡頭與紅光對準你拍鬼畜特寫！
+            // 助教往前衝把鏡頭對準你拍搞笑 NG 特寫！
             this.tweens.add({ targets: this.camSpr, x: this.camBaseX - 36, duration: 220, yoyo: true, hold: 800 });
             this.camBeam.setAlpha(0.72);
             this.tweens.add({ targets: this.camBeam, alpha: 0.2, duration: 900 });
 
-            // 女生極度嫌棄快步離場
+            // 女生無語快步離場
             this.setGirlMood('leave');
             this.tweens.add({
                 targets: [this.girlSpr, this.girlShadow, this.girlNameTag, this.moodBadge],
                 x: GAME_W + 95, delay: 260, duration: 380, ease: 'Sine.easeIn'
             });
-            this.spawnFloatingText(this.camBaseX - 65, 340, '🎬 強生收割百萬小丑素材！', '#fbbf24', '17px');
+            this.spawnFloatingText(this.camBaseX - 65, 340, '🎬 綜藝 NG 精華收錄成功！', '#fbbf24', '17px');
         }
 
         this.updateMeters(true);
         this.storyLogs.push({
             girlName: g.name,
+            girlId: g.id,
             girlTitle: g.fullTitle,
             type: ending.type,
             title: ending.title,
-            views: gainedViews
+            views: totalRoundHeat,
+            rawAnger: this.rawAnger || 100,
+            likes: feed.metrics.likes,
+            headline: feed.headline,
+            mode: feed.mode
         });
 
-        // 悽慘結局漫畫大卡 (y = 590..882)
-        const cardY = 590, cardH = 292;
-        drawComicPanel(this, 14, cardY, W - 28, cardH, {
+        // 社死新聞／Threads 爆紅與辱罵留言卡片 (y = 574..886)
+        const cardY = 574, cardH = 312;
+        drawComicPanel(this, 12, cardY, W - 24, cardH, {
             fill: PAPER, alpha: 0.99, accent: cardAccent, shadow: 7, border: 3.2, halftone: true, depth: 32
         }).forEach(o => this.deckContainer.add(o));
 
         const topTag = addTagLabel(this, W / 2, cardY + 2, badgeText, {
-            fontSize: '13px', fill: badgeColor, color: '#ffffff', angle: -1.2, padX: 15, padY: 4, depth: 35
+            fontSize: '12.5px', fill: badgeColor, color: '#ffffff', angle: -1.0, padX: 15, padY: 4, depth: 38
         });
+        this.deckContainer.add(topTag);
 
-        const titleTxt = this.add.text(W / 2, cardY + 60, wrapCJK(ending.title, `900 19.5px ${FONT_UI}`, W - 56), {
-            fontFamily: FONT_UI, fontSize: '19.5px', fontStyle: '900', color: titleColor, align: 'center'
-        }).setOrigin(0.5);
+        const gav = ComicSprites.girlAvatarKey(this, g.id, 'explode');
+        const stuAvKey = ComicSprites.hasValidTex(this, `img-avatar-${this.student.id}`)
+            ? `img-avatar-${this.student.id}`
+            : `avatar-${this.student.id}`;
 
-        const subGirlTxt = this.add.text(W / 2, cardY + 98, `引爆對象：${g.fullTitle}（💢 爆炸值 100%）`, {
-            fontFamily: FONT_UI, fontSize: '12px', fontStyle: '900', color: '#dc2626'
-        }).setOrigin(0.5);
+        let counterTarget = null;
+        if (feed.mode === 'news') {
+            const newsRes = SocialCardKit.drawNewsScreen(this, this.deckContainer, {
+                x: 22, y: 594, w: W - 44, h: 112,
+                station: feed.station,
+                rightStat: `🔥 +${SOCIAL_FEED.formatCompact(totalRoundHeat)} ｜ ❤️ 0 讚`,
+                headline: feed.headline,
+                ticker: feed.ticker,
+                thumbKey: gav.key,
+                badgeText: ending.type === 'police_arrest' ? '警民現場' : 'NG直擊',
+                depth: 33
+            });
+            counterTarget = { type: 'news', txt: newsRes.rightStatTxt };
 
-        const summaryBox = this.add.rectangle(W / 2, cardY + 170, W - 64, 98, 0xfef2f2, 1).setStrokeStyle(2, 0xfecaca);
-        const summaryTxt = this.add.text(W / 2, cardY + 170, wrapCJK(ending.summary, `bold 13px ${FONT_UI}`, W - 92), {
-            fontFamily: FONT_UI, fontSize: '13px', fontStyle: 'bold', color: '#1e293b', align: 'center', lineSpacing: 4.5
-        }).setOrigin(0.5);
+            const secLbl = this.add.text(24, 718, `💬 新聞下方 Threads 網友開噴（尷尬 ${this.rawAnger}%・越高讚越多）`, {
+                fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#be123c'
+            }).setOrigin(0, 0.5).setDepth(34);
+            this.deckContainer.add(secLbl);
 
-        const viewsLbl = this.add.text(W / 2, cardY + 250, `🔥 強生頻道收割炎上流量 +${gainedViews.toLocaleString()} 觀看`, {
-            fontFamily: FONT_UI, fontSize: '15.5px', fontStyle: '900', color: '#e11d48'
-        }).setOrigin(0.5);
+            SocialCardKit.drawRoastComments(this, this.deckContainer, {
+                x: 22, y: 732, w: W - 44, rowH: 68, gap: 6,
+                comments: feed.comments,
+                depth: 34
+            });
+        } else {
+            const thRes = SocialCardKit.drawThreadsPost(this, this.deckContainer, {
+                x: 22, y: 594, w: W - 44, h: 130,
+                author: feed.postAuthor,
+                timeLabel: '剛剛 · 西門現場',
+                body: feed.threadText,
+                avatarKey: ending.type === 'internet_shame' ? gav.key : stuAvKey,
+                badgeText: `🔥 +${SOCIAL_FEED.formatCompact(totalRoundHeat)}`,
+                likes: 0,
+                reposts: feed.metrics.reposts,
+                replies: feed.metrics.replies,
+                extraStat: `尷尬${this.rawAnger}%`,
+                depth: 33
+            });
+            counterTarget = { type: 'threads', txt: thRes.likesPill };
+
+            const secLbl = this.add.text(24, 735, `👇 脆友留言開罵（炎上熱度越高，愛心讚數越多！）`, {
+                fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#be123c'
+            }).setOrigin(0, 0.5).setDepth(34);
+            this.deckContainer.add(secLbl);
+
+            SocialCardKit.drawRoastComments(this, this.deckContainer, {
+                x: 22, y: 747, w: W - 44, rowH: 62, gap: 6,
+                comments: feed.comments,
+                depth: 34
+            });
+        }
+
+        if (counterTarget && counterTarget.txt) {
+            this.tweens.addCounter({
+                from: 0,
+                to: feed.metrics.likes,
+                delay: 120,
+                duration: 720,
+                ease: 'Cubic.easeOut',
+                onUpdate: (tw) => {
+                    if (!counterTarget.txt || !counterTarget.txt.active) return;
+                    const v = Math.floor(tw.getValue());
+                    if (counterTarget.type === 'news') {
+                        counterTarget.txt.setText(`🔥 +${SOCIAL_FEED.formatCompact(totalRoundHeat)} ｜ ❤️ ${v.toLocaleString()} 讚`);
+                    } else {
+                        counterTarget.txt.setText(`❤️ ${v.toLocaleString()} 讚`);
+                    }
+                }
+            });
+        }
 
         const isLast = (this.encounterIdx + 1) >= this.totalEncounters;
         const nextLabel = isLast
-            ? '📜 5 場全數翻車・查看社死慘案結算單 ▶'
-            : `▶ 被強生逼去攔下一位女生 (${this.encounterIdx + 2}/${this.totalEncounters})`;
+            ? '📜 5 場實戰完成・看全網新聞與 Threads 總結算 ▶'
+            : `▶ 硬著頭皮再找下一位挑戰 (${this.encounterIdx + 2}/${this.totalEncounters})`;
 
-        const nextBtn = createComicButton(this, W / 2, 916, W - 28, 48, nextLabel, {
+        const nextBtn = createComicButton(this, W / 2, 920, W - 28, 46, nextLabel, {
             fill: isLast ? 0xdc2626 : 0xffd60a,
             color: isLast ? '#ffffff' : '#0f172a',
-            fontSize: '17.5px', shadow: 5, depth: 35
+            fontSize: '17px', shadow: 5, depth: 36
         });
 
-        this.deckContainer.add([topTag, titleTxt, subGirlTxt, summaryBox, summaryTxt, viewsLbl, nextBtn]);
+        this.deckContainer.add(nextBtn);
 
         const goNext = () => {
             this.encounterIdx++;

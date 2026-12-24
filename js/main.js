@@ -14,33 +14,35 @@ function silenceAllMedia() {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 }
 
-function setupMuteButton() {
-    const btn = document.getElementById('mute-btn');
-    const icon = document.getElementById('mute-icon');
-    if (!btn || !icon) return;
-
-    const syncUI = (muted) => {
-        btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
-        icon.textContent = muted ? '🔇' : '🔊';
-    };
-
-    btn.addEventListener('click', () => {
+function setupMobileAudioUnlock() {
+    const unlock = () => {
+        if (adBlockDetected) return;
         audioEngine.init();
-        const muted = audioEngine.toggleMute();
-        syncUI(muted);
-    });
-    syncUI(audioEngine.muted);
+        if (audioEngine.bgmWanted && !audioEngine.isPlayingBGM) {
+            audioEngine.startContinuousBGM();
+        }
+        if (audioEngine.ctx && audioEngine.ctx.state === 'running') {
+            window.removeEventListener('pointerdown', unlock, true);
+            window.removeEventListener('touchstart', unlock, true);
+            window.removeEventListener('click', unlock, true);
+            window.removeEventListener('keydown', unlock, true);
+        }
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true, capture: true });
+    window.addEventListener('touchstart', unlock, { passive: true, capture: true });
+    window.addEventListener('click', unlock, { passive: true, capture: true });
+    window.addEventListener('keydown', unlock, { passive: true, capture: true });
 }
 
 function setupVisibilityGuard() {
-    let wasRunning = false;
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-            wasRunning = !!(audioEngine.ctx && audioEngine.ctx.state === 'running');
             silenceAllMedia();
-        } else if (!adBlockDetected && wasRunning && audioEngine.ctx && audioEngine.ctx.state === 'suspended') {
-            audioEngine.ctx.resume().catch(() => { });
-            wasRunning = false;
+        } else if (!adBlockDetected) {
+            audioEngine.init();
+            if (audioEngine.bgmWanted && !audioEngine.isPlayingBGM) {
+                audioEngine.startContinuousBGM();
+            }
         }
     });
 }
@@ -76,6 +78,13 @@ function setupAdBarLayout() {
         fitAdBar();
     }
     window.addEventListener('resize', fitAdBar);
+    window.addEventListener('orientationchange', () => {
+        fitAdBar();
+        setTimeout(fitAdBar, 200);
+    });
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', fitAdBar);
+    }
 
     const container = document.getElementById('phaser-container');
     if (container && window.ResizeObserver) {
@@ -113,7 +122,11 @@ function setupAdBlockGuard() {
         }
         overlay.hidden = false;
         const wrapper = document.getElementById('game-wrapper');
-        if (wrapper) wrapper.style.display = 'none';
+        if (wrapper) {
+            wrapper.inert = true;
+            wrapper.style.display = 'none';
+        }
+        overlay.focus();
         if (phaserGame) {
             if (phaserGame.input) phaserGame.input.enabled = false;
             phaserGame.pause();
@@ -225,7 +238,7 @@ function setupAdBlockGuard() {
 }
 
 console.info(`搭訕大師 - Mr. Johnson 社死實戰班 v${APP_VERSION}`);
-setupMuteButton();
+setupMobileAudioUnlock();
 setupAdBlockGuard();
 setupVisibilityGuard();
 const fitAdBar = setupAdBarLayout();

@@ -2,7 +2,7 @@
  * ============================================================================
  * 3. SYNTHESIZED CITY-POP / FUNK BGM + COMEDY SFX + SHUFFLE-BAG TTS
  * ============================================================================
- * 音樂風格：浮誇「淡水網紅實戰課」霓虹 Funk Synth-Bass 節奏，一進封面就持續播放、
+ * 音樂風格：都會綜藝街拍輕快 Funk Synth-Bass 節奏，一進封面就持續播放、
  * 切場景不中斷。全程由 Web Audio 即時合成，無需任何外部 mp3 檔，離線也能玩。
  */
 class BootcampAudioEngine {
@@ -12,9 +12,9 @@ class BootcampAudioEngine {
         this.bgmGain = null;
         this.sfxGain = null;
         this.isPlayingBGM = false;
+        this.bgmWanted = false;
         this.bgmStep = 0;
         this.bgmTimer = null;
-        this.muted = false;
 
         this.auraOsc = null;
         this.auraLfo = null;
@@ -38,7 +38,7 @@ class BootcampAudioEngine {
             if (!AudioCtx) return;
             this.ctx = new AudioCtx();
             this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = this.muted ? 0 : 1;
+            this.masterGain.gain.value = 1;
             this.masterGain.connect(this.ctx.destination);
 
             this.bgmGain = this.ctx.createGain();
@@ -54,21 +54,9 @@ class BootcampAudioEngine {
         if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => { });
         }
-    }
-
-    setMuted(muted) {
-        this.muted = !!muted;
         if (this.masterGain && this.ctx) {
-            this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.02);
+            this.masterGain.gain.setValueAtTime(1, this.ctx.currentTime);
         }
-        if (this.muted && 'speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-        }
-        return this.muted;
-    }
-
-    toggleMute() {
-        return this.setMuted(!this.muted);
     }
 
     drawLine(group, pool) {
@@ -91,6 +79,7 @@ class BootcampAudioEngine {
     }
 
     startContinuousBGM() {
+        this.bgmWanted = true;
         this.init();
         if (!this.ctx || this.isPlayingBGM) return;
         this.isPlayingBGM = true;
@@ -407,7 +396,7 @@ class BootcampAudioEngine {
         return '';
     }
 
-    // 結局二：📱 女生掏手機反拍快門「喀嚓」＋ 社群瘋狂推播炎上提示音（PO上網公審）
+    // 結局二：📱 手機反拍快門「喀嚓」＋ 社群瘋狂推播搞笑迷因提示音
     playNetShameAlert(target) {
         this.init();
         if (this.ctx && this.sfxGain) {
@@ -452,7 +441,7 @@ class BootcampAudioEngine {
         return '';
     }
 
-    // 結局三：🎬 黑膠刮盤翻車 ＋ 強生無情收割流量收銀機叮鈴聲（淪為強生頻道素材）
+    // 結局三：🎬 黑膠刮盤翻車 ＋ Mr.Johnson無情收割流量收銀機叮鈴聲（淪為Mr.Johnson頻道素材）
     playFodderCut(target) {
         const line = this.playCringeExplosion(target);
         if (this.ctx && this.sfxGain) {
@@ -552,7 +541,7 @@ class BootcampAudioEngine {
     }
 
     speakLine(text, targetId) {
-        if (this.muted || !('speechSynthesis' in window)) return;
+        if (!('speechSynthesis' in window)) return;
         try {
             window.speechSynthesis.cancel();
             const clean = text.replace(/[「」（）♪—]/g, '');

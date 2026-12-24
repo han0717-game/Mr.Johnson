@@ -20,17 +20,17 @@ class BriefingScene extends Phaser.Scene {
 
         const footOrigin = FULL_SIZE.footY / FULL_SIZE.h;
 
-        // 講師強生（站立於西門站 6 號出口右側彩虹廣場前督軍訓話，完整露出後方「西門站 出口6」地標！）
+        // 講師 Mr.Johnson（站立於西門站 6 號出口右側彩虹廣場前督軍訓話，完整露出後方「西門站 出口6」地標！）
         const jX = 282, jY = 556;
         const jk = ComicSprites.johnsonKey(this, 'coach');
         const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 226);
         this.add.ellipse(jX, jY, 86, 16, 0x0f172a, 0.34).setDepth(2);
         const john = this.add.image(jX, jY, jk.key)
             .setOrigin(0.5, jk.isReal ? 1 : footOrigin).setScale(jScale).setDepth(4);
-        addTagLabel(this, jX, jY - 238, '講師強生', { fontSize: '11.5px', fill: 0x0284c7, angle: -2, padX: 10, padY: 2, depth: 5 });
+        addTagLabel(this, jX, jY - 238, '講師 Mr.Johnson', { fontSize: '11.5px', fill: 0x0284c7, angle: -2, padX: 10, padY: 2, depth: 5 });
         this.tweens.add({ targets: john, scaleY: jScale * 1.016, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-        // 攝影助教（站在右側拿穩定器對準大家全程側拍！）
+        // 攝影助教（站在右側拿穩定器對準大家全程側拍）
         const cX = 444, cY = 558;
         const ck = ComicSprites.cameramanKey(this);
         const cScale = ComicSprites.scaleForHeight(this, ck.key, ck.isReal, 218);
@@ -43,7 +43,7 @@ class BriefingScene extends Phaser.Scene {
             .setOrigin(0, 0.5).setRotation(beamAngle).setDisplaySize(280, 145).setAlpha(0.24).setDepth(3.5);
         this.tweens.add({ targets: beam, alpha: 0.12, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         this.recDot = this.add.circle(cX - 24, cY - 232, 5, 0xff2222, 1).setDepth(6);
-        addTagLabel(this, cX + 12, cY - 232, 'REC 側拍', { fontSize: '11px', fill: 0xe11d48, angle: 2, padX: 8, padY: 2, depth: 5 });
+        addTagLabel(this, cX + 12, cY - 232, 'REC 節目錄影', { fontSize: '11px', fill: 0xe11d48, angle: 2, padX: 8, padY: 2, depth: 5 });
         this.tweens.add({ targets: this.recDot, alpha: 0.15, duration: 480, yoyo: true, repeat: -1 });
         this.tweens.add({ targets: cam, scaleY: cScale * 1.015, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
@@ -80,19 +80,19 @@ class BriefingScene extends Phaser.Scene {
             });
         });
 
-        // Mission speech slides from Mr. Johnson
+        // Mission speech slides from Mr. Johnson (fictional comedy premise)
         this.slides = [
             {
-                speaker: '講師強生・西門站 6 號出口洗腦訓話',
-                text: `「好！${me.shortName} 跟其他五位繳了 $9,980 的母胎單身學員都到齊啦！\n我們站在西門町 6 號出口彩虹地景前，\n助教已經架好毛茸麥克風全程偷拍你們的實戰畫面！」`
+                speaker: '虛構講師 Mr.Johnson・廣場行前熱身',
+                text: `「好！${me.shortName} 跟其他五位帶著《話術筆記》的學員都到齊啦！\n我們站在西門站 6 號出口彩虹地景前準備開錄，\n助教已經架好超大毛茸麥克風準備拍你們的搞笑實戰畫面！」`
             },
             {
-                speaker: '強生的謎之自信（其實女生超討厭！）',
-                text: `「待會進西門徒步區攔截 ${ENCOUNTER_TOTAL} 位漂亮女生開口問話！\n我跟你們保證女生被搭訕心裡都超暗爽（才怪），\n就算她翻白眼後退，也給我硬著頭皮繼續問下去！」`
+                speaker: 'Mr.Johnson 的謎之自信（其實大家只想安靜逛街！）',
+                text: `「待會試著去跟 ${ENCOUNTER_TOTAL} 位路人女生大方自我介紹吧！\n照手冊念完總該有機會聊起來吧（才怪）——\n就算對方皺眉不想理人，也先笑著把台詞講完試試看！」`
             },
             {
-                speaker: '翻車免責聲明・學費恕不退還',
-                text: `「要是把女生惹毛到爆炸——不管你是被警察抓回派出所、\n被反拍 PO 上 Threads 公審、還是當街崩潰，我一概裝不認識！\n但助教會把你的慘狀剪成百萬流量素材，現在出發！」`
+                speaker: '綜藝喜劇免責聲明・純屬娛樂',
+                text: `「要是把氣氛搞到徹底冷場——不管是被巡邏員警禮貌勸導、\n被路人拍成迷因短片、還是當場石化，劇組會先在旁邊忍笑！\n助教也會把你的糗樣剪進 NG 精華合輯，現在出發！」`
             }
         ];
 
@@ -123,8 +123,8 @@ class BriefingScene extends Phaser.Scene {
                 .setStrokeStyle(2, 0x0f172a).setDepth(22)
         );
 
-        const skipBtn = createComicButton(this, 78, 50, 118, 34, '直接開拍 ⏭', {
-            fill: 0x0284c7, color: '#ffffff', fontSize: '13px', shadow: 4, border: 2.5, shine: 0.14, depth: 30
+        const skipBtn = createComicButton(this, 84, 52, 134, 46, '直接開拍 ⏭', {
+            fill: 0x0284c7, color: '#ffffff', fontSize: '14px', shadow: 4, border: 2.5, shine: 0.14, depth: 30
         });
         skipBtn.on('pointerdown', (pointer, x, y, event) => {
             event.stopPropagation();

@@ -98,7 +98,7 @@ class BootScene extends Phaser.Scene {
         });
         this.tweens.add({ targets: btn, scale: 1.05, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-        this.add.text(W / 2, 608, '※ 虛構搞笑諷刺作品，請勿模仿擾民行為', {
+        this.add.text(W / 2, 608, '※ 純屬虛構搞笑喜劇創作，無涉真實人物與事件', {
             fontFamily: FONT_UI,
             fontSize: '12px',
             fontStyle: 'bold',

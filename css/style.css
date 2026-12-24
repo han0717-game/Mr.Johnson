@@ -25,12 +25,12 @@ body {
     padding: 0;
     width: 100%;
     height: 100%;
+    height: 100dvh;
     background-color: var(--sky-mid);
     color: var(--ink);
     overflow: hidden;
     font-family: "Noto Sans TC", "Plus Jakarta Sans", "PingFang TC", "Microsoft JhengHei", sans-serif;
     font-size-adjust: from-font;
-    touch-action: none;
 }
 
 @supports not (font-size-adjust: from-font) {
@@ -58,6 +58,11 @@ body {
     width: 100%;
     height: calc(100% - var(--ad-bar-h));
     height: calc(100dvh - var(--ad-bar-h));
+    padding:
+        max(6px, env(safe-area-inset-top, 0px))
+        max(6px, env(safe-area-inset-right, 0px))
+        6px
+        max(6px, env(safe-area-inset-left, 0px));
     display: flex;
     align-items: center;
     justify-content: center;
@@ -72,6 +77,7 @@ body {
     width: 100%;
     height: 100%;
     z-index: 10;
+    touch-action: none;
 }
 
 /* 底部橫幅廣告（468x60）：清爽藍白黑框漫畫條，固定在最下方不遮遊戲 */
@@ -112,57 +118,22 @@ canvas {
     border: 3px solid var(--ink);
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.24), 6px 6px 0 rgba(15, 23, 42, 0.85);
     border-radius: 6px;
+    touch-action: none;
 }
 
-/* 右上角懸浮音量貼紙按鈕（陽光奶油白 × 深墨框） */
-#mute-btn {
-    position: fixed;
-    top: max(10px, env(safe-area-inset-top, 0px));
-    right: max(10px, env(safe-area-inset-right, 0px));
-    z-index: 40;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 12px;
-    font-family: inherit;
-    font-size: clamp(0.75rem, 0.68rem + 0.35vw, 0.88rem);
-    font-weight: 900;
-    color: var(--ink);
-    background: var(--cream);
-    border: 3px solid var(--ink);
-    border-radius: 999px;
-    box-shadow: 3px 3px 0 var(--ink);
-    cursor: pointer;
-    touch-action: manipulation;
-}
-
-#mute-btn:hover {
-    background: var(--sun);
-}
-
-#mute-btn:focus-visible {
-    outline: 3px solid var(--coral);
-    outline-offset: 2px;
-}
-
-#mute-btn:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--ink);
-}
-
-#mute-btn[aria-pressed="true"] {
-    color: #475569;
-    background: #e2e8f0;
-    border-color: #475569;
-}
-
-@media (max-width: 480px) {
-    #mute-btn .mute-label {
-        display: none;
+@media (max-width: 560px) {
+    #game-wrapper {
+        padding:
+            env(safe-area-inset-top, 0px)
+            env(safe-area-inset-right, 0px)
+            0
+            env(safe-area-inset-left, 0px);
     }
 
-    #mute-btn {
-        padding: 5px 9px;
+    canvas {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
     }
 }
 
@@ -218,9 +189,11 @@ canvas {
 }
 
 .comic-btn {
-    padding: 12px 36px;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding: 12px 32px;
     font: inherit;
-    font-size: 21px;
+    font-size: clamp(18px, 4.5vw, 21px);
     font-weight: 900;
     color: var(--ink);
     background: linear-gradient(#ffe44d 0 44%, var(--sun) 44%);
@@ -228,6 +201,7 @@ canvas {
     border-radius: 10px;
     box-shadow: 5px 5px 0 var(--ink);
     cursor: pointer;
+    touch-action: manipulation;
 }
 
 .comic-btn:focus-visible {
@@ -241,7 +215,6 @@ canvas {
 }
 
 @media (forced-colors: active) {
-    #mute-btn,
     .comic-btn,
     #ad-bar,
     canvas {

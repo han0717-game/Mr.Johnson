@@ -23,7 +23,7 @@ class CoverScene extends Phaser.Scene {
         });
         this.tweens.add({ targets: onAir, alpha: 0.72, duration: 680, yoyo: true, repeat: -1 });
 
-        // Mr. Johnson 全身寫實漫畫立繪（還原真人講師強生：蓬鬆黑碎瀏海、淺灰米白立領騎士夾克、黑T＋粗銀鍊、雙手抱胸）
+        // Mr. Johnson 全身漫畫立繪（虛構喜劇角色造型）
         const jk = ComicSprites.johnsonKey(this, 'coach');
         const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 432);
         this.add.ellipse(W / 2 + 4, 542, 168, 24, 0x0f172a, 0.32).setDepth(5);
@@ -61,7 +61,7 @@ class CoverScene extends Phaser.Scene {
             fill: PAPER, alpha: 0.96, accent: 0x0284c7, accentAlpha: 0.9, shadow: 8, halftone: true, depth: 11
         });
 
-        const tagTxt = addTagLabel(this, W / 2, cardY + 2, '台北西門町 6 號出口 × 徒步區・虛構搞笑諷刺作', {
+        const tagTxt = addTagLabel(this, W / 2, cardY + 2, '都會徒步區 × 街拍實境・純屬虛構喜劇', {
             fontSize: '12.5px', fill: 0x0284c7, color: '#ffffff', angle: -1.5, padX: 16, padY: 4, depth: 13
         });
 
@@ -92,7 +92,7 @@ class CoverScene extends Phaser.Scene {
             color: '#0284c7'
         }).setOrigin(0.5).setDepth(13);
 
-        const blurb = this.add.text(W / 2, 804, '扮演母胎單身魯蛇學員，盲信強生話術在西門町硬搭訕漂亮女生！\n不管怎麼問女生都超嫌棄——看你會被警察抓、PO網公審還是淪為強生素材！', {
+        const blurb = this.add.text(W / 2, 804, '扮演緊張害羞的單身學員，硬背浮誇話術在街頭實戰聊天！\n不管怎麼問都會被冷眼婉拒——看你會被員警勸導、拍成迷因還是變成NG精華！', {
             fontFamily: FONT_UI,
             fontSize: '13.5px',
             fontStyle: 'bold',
