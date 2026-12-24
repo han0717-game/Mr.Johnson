@@ -509,7 +509,42 @@ const SocialCardKit = {
     },
 
     /**
-     * 繪製爆紅社群貼文卡片（含頭像、@帳號、貼文內文與動態讚數／轉發／留言）
+     * 將方形頭像動態裁切為真正的圓形貼圖（2x DPI，避免方形角落凸出圓框外緣）
+     */
+    getCircleAvatarKey(scene, avatarKey) {
+        if (!avatarKey || !scene.textures || !scene.textures.exists(avatarKey)) return null;
+        const circKey = `circ-${avatarKey}`;
+        if (scene.textures.exists(circKey)) return circKey;
+        const tex = scene.textures.get(avatarKey);
+        const src = tex && tex.getSourceImage ? tex.getSourceImage() : null;
+        const sw = src && (src.naturalWidth || src.width);
+        const sh = src && (src.naturalHeight || src.height);
+        if (!src || !sw || !sh) return null;
+
+        const size = 80;
+        const ct = scene.textures.createCanvas(circKey, size, size);
+        const ctx = ct.getContext();
+        const r = size / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(r, r, r - 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fill();
+        ctx.clip();
+        const sc = Math.max((size - 4) / sw, (size - 4) / sh);
+        ctx.drawImage(src, r - (sw * sc) / 2, r - (sh * sc) / 2, sw * sc, sh * sc);
+        ctx.restore();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(r, r, r - 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ct.refresh();
+        return circKey;
+    },
+
+    /**
+     * 繪製爆紅社群貼文卡片（含圓形裁切頭像、@帳號、貼文內文與動態讚數／轉發／留言）
      */
     drawSocialPost(scene, container, opts) {
         const {
@@ -531,22 +566,22 @@ const SocialCardKit = {
             scene.add.rectangle(x + w / 2, y + h / 2, w, h, 0xffffff, 1).setStrokeStyle(2.4, 0x0f172a).setDepth(depth)
         ];
 
-        // 左側社群頭像與垂直討論串線
+        // 左側真圓裁切社群頭像與垂直討論串線
         const avX = x + 28;
         const avY = y + 28;
         objs.push(
-            scene.add.rectangle(avX, avY + 38, 2.5, Math.max(18, h - 54), 0xcbd5e1, 1).setDepth(depth + 1),
-            scene.add.circle(avX, avY, 18, 0xf1f5f9, 1).setStrokeStyle(2, 0x0f172a).setDepth(depth + 1)
+            scene.add.rectangle(avX, avY + 38, 2.5, Math.max(18, h - 54), 0xcbd5e1, 1).setDepth(depth + 1)
         );
-        if (avatarKey && scene.textures.exists(avatarKey)) {
-            const src = scene.textures.get(avatarKey).getSourceImage();
-            const sc = 32 / Math.max(1, src.width || 128);
-            objs.push(scene.add.image(avX, avY, avatarKey).setScale(sc).setDepth(depth + 2));
+        const circKey = SocialCardKit.getCircleAvatarKey(scene, avatarKey);
+        if (circKey) {
+            objs.push(scene.add.image(avX, avY, circKey).setDisplaySize(36, 36).setDepth(depth + 2));
+        } else {
+            objs.push(scene.add.circle(avX, avY, 17, 0xf1f5f9, 1).setStrokeStyle(2, 0x0f172a).setDepth(depth + 1));
         }
 
         // 頂列：@帳號 ＋ 藍勾 ＋ 炎上膠囊
         const tx = x + 54;
-        const contentW = w - 64;
+        const contentW = w - 76;
         objs.push(
             scene.add.text(tx, y + 18, `${author}  ·  ${timeLabel}`, {
                 fontFamily: FONT_UI, fontSize: '11px', fontStyle: '900', color: '#0f172a'

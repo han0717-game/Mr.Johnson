@@ -19,7 +19,7 @@ class BootScene extends Phaser.Scene {
 
         this.load.image('bg-plaza', withVersion('./images/bg_plaza_real.jpg'));
         this.load.image('bg-play', withVersion('./images/bg_play_real.jpg'));
-        this.load.image('img-avatar-johnson', withVersion('./images/avatar_johnson_real.png'));
+        this.load.image('img-avatar-johnson', withVersion('./images/avatar_johnson_card.png'));
         this.load.image('cut-johnson', withVersion('./images/cut_johnson_real.png'));
         this.load.image('cut-johnson-coach', withVersion('./images/cut_johnson_shock.png'));
         this.load.image('img-avatar-cameraman', withVersion('./images/avatar_cameraman_real.png'));

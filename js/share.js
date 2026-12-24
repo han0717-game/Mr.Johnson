@@ -55,7 +55,7 @@ const ShareKit = {
         }
         return Promise.all([
             ShareKit.loadImgSrc(withVersion(`./images/avatar_stu_${studentId}.png`)),
-            ShareKit.loadImgSrc(withVersion('./images/avatar_johnson.webp')),
+            ShareKit.loadImgSrc(withVersion('./images/avatar_johnson_card.png')),
             ShareKit.loadImgSrc(withVersion('./images/bg_plaza_real.jpg'))
         ]).then(([studentImg, johnsonImg, bgImg]) => ({
             studentImg: studentImg || johnsonImg,
