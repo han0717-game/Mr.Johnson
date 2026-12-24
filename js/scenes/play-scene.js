@@ -755,7 +755,7 @@ class PlayScene extends Phaser.Scene {
             encounterIdx: this.encounterIdx
         });
 
-        let badgeText = '🧵 Threads 爆文實況・萬人圍觀開噴';
+        let badgeText = '💬 社群爆文實況・萬人圍觀開噴';
         let badgeColor = 0xe11d48;
         let cardAccent = 0xe11d48;
         let titleColor = '#b45309';
@@ -783,7 +783,7 @@ class PlayScene extends Phaser.Scene {
             this.spawnFloatingText(this.stuBaseX + 24, 332, '🚓 員警現場宣導禮貌距離！！', '#60a5fa', '18px');
         } else if (ending.type === 'internet_shame') {
             this.shameCount++;
-            badgeText = '🧵 Threads 脆文爆紅・路人留言開罵！';
+            badgeText = '💬 社群貼文爆紅・路人留言開罵！';
             badgeColor = 0x9333ea;
             cardAccent = 0xe11d48;
             titleColor = '#9333ea';
@@ -803,11 +803,11 @@ class PlayScene extends Phaser.Scene {
             this.johnsonSpr.setTexture(this.johnsonFacepalmRef.key).setScale(this.johnsonFacepalmScale).setAngle(-6);
             this.spawnFloatingText(this.girlStandX - 18, 332, '📱 喀嚓！變成街拍迷因梗圖！', '#e879f9', '17px');
         } else {
-            // johnson_fodder：被女生吐槽離場，同時進娛樂新聞或 Threads 熱議開噴！
+            // johnson_fodder：被女生吐槽離場，同時進娛樂新聞或社群平台熱議開噴！
             this.fodderCount++;
             badgeText = feed.mode === 'news'
                 ? '📺 娛樂快報台・本週社死 NG 名場面！'
-                : '🧵 Threads 短片瘋傳・全網嘲諷中！';
+                : '💬 社群短片瘋傳・全網嘲諷中！';
             badgeColor = 0xd97706;
             cardAccent = 0xe11d48;
             titleColor = '#dc2626';
@@ -845,7 +845,7 @@ class PlayScene extends Phaser.Scene {
             mode: feed.mode
         });
 
-        // 社死新聞／Threads 爆紅與辱罵留言卡片 (y = 574..886)
+        // 社死新聞／社群爆紅與辱罵留言卡片 (y = 574..886)
         const cardY = 574, cardH = 312;
         drawComicPanel(this, 12, cardY, W - 24, cardH, {
             fill: PAPER, alpha: 0.99, accent: cardAccent, shadow: 7, border: 3.2, halftone: true, depth: 32
@@ -875,7 +875,7 @@ class PlayScene extends Phaser.Scene {
             });
             counterTarget = { type: 'news', txt: newsRes.rightStatTxt };
 
-            const secLbl = this.add.text(24, 718, `💬 新聞下方 Threads 網友開噴（尷尬 ${this.rawAnger}%・越高讚越多）`, {
+            const secLbl = this.add.text(24, 718, `💬 新聞下方社群網友開噴（尷尬 ${this.rawAnger}%・越高讚越多）`, {
                 fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#be123c'
             }).setOrigin(0, 0.5).setDepth(34);
             this.deckContainer.add(secLbl);
@@ -886,7 +886,7 @@ class PlayScene extends Phaser.Scene {
                 depth: 34
             });
         } else {
-            const thRes = SocialCardKit.drawThreadsPost(this, this.deckContainer, {
+            const thRes = SocialCardKit.drawSocialPost(this, this.deckContainer, {
                 x: 22, y: 594, w: W - 44, h: 130,
                 author: feed.postAuthor,
                 timeLabel: '剛剛 · 西門現場',
@@ -899,9 +899,9 @@ class PlayScene extends Phaser.Scene {
                 extraStat: `尷尬${this.rawAnger}%`,
                 depth: 33
             });
-            counterTarget = { type: 'threads', txt: thRes.likesPill };
+            counterTarget = { type: 'social', txt: thRes.likesPill };
 
-            const secLbl = this.add.text(24, 735, `👇 脆友留言開罵（炎上熱度越高，愛心讚數越多！）`, {
+            const secLbl = this.add.text(24, 735, `👇 社群網友留言開罵（炎上熱度越高，愛心讚數越多！）`, {
                 fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#be123c'
             }).setOrigin(0, 0.5).setDepth(34);
             this.deckContainer.add(secLbl);
@@ -934,7 +934,7 @@ class PlayScene extends Phaser.Scene {
 
         const isLast = (this.encounterIdx + 1) >= this.totalEncounters;
         const nextLabel = isLast
-            ? '📜 5 場實戰完成・看全網新聞與 Threads 總結算 ▶'
+            ? '📜 5 場實戰完成・看全網新聞與社群總結算 ▶'
             : `▶ 硬著頭皮再找下一位挑戰 (${this.encounterIdx + 2}/${this.totalEncounters})`;
 
         const nextBtn = createComicButton(this, W / 2, 920, W - 28, 46, nextLabel, {

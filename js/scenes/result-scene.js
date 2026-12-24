@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-// SCENE F: RESULT SCENE（街頭社死新聞直播 ＋ Threads 爆文與辱罵留言結算）
+// SCENE F: RESULT SCENE（街頭社死新聞直播 ＋ 社群爆文與辱罵留言結算）
 // ----------------------------------------------------------------------------
 class ResultScene extends Phaser.Scene {
     constructor() {
@@ -37,7 +37,7 @@ class ResultScene extends Phaser.Scene {
         let rankColor = '#b45309';
 
         if (metrics.tier >= 3 && pCnt >= 1 && sCnt >= 1) {
-            rankTitle = '【全網封神・新聞×Threads 社死大滿貫】';
+            rankTitle = '【全網封神・新聞×社群 社死大滿貫】';
             rankColor = '#dc2626';
         } else if (pCnt >= 1 && sCnt >= 1 && fCnt >= 1) {
             rankTitle = '【勸導×迷因×NG片・喜劇社死大滿貫】';
@@ -46,7 +46,7 @@ class ResultScene extends Phaser.Scene {
             rankTitle = '【巡邏員警最關心的禮貌宣導模範生】';
             rankColor = '#1d4ed8';
         } else if (sCnt >= 2 || metrics.totalLikes >= 120000) {
-            rankTitle = '【Threads 萬讚爆紅・社群社死常客】';
+            rankTitle = '【社群萬讚爆紅・街頭社死常客】';
             rankColor = '#9333ea';
         }
 
@@ -57,7 +57,7 @@ class ResultScene extends Phaser.Scene {
         drawComicPanel(this, 16, 42, W - 32, 862, {
             fill: PAPER, alpha: 0.98, accent: 0xdc2626, accentAlpha: 0.9, shadow: 8, halftone: true, depth: 20
         });
-        addTagLabel(this, W / 2, 42, '● ON AIR・社死新聞 × Threads 炎上結算單', {
+        addTagLabel(this, W / 2, 42, '● ON AIR・社死新聞 × 社群炎上結算單', {
             fontSize: '12.5px', fill: 0xdc2626, color: '#ffffff', angle: -1.3, padX: 16, padY: 4, depth: 28
         });
 
@@ -65,7 +65,7 @@ class ResultScene extends Phaser.Scene {
             fontFamily: FONT_UI, fontSize: '19px', fontStyle: '900', color: rankColor, stroke: '#ffffff', strokeThickness: 4
         }).setOrigin(0.5).setDepth(22);
 
-        // 雙指標並排：左「🔥 節目總炎上值」 ｜ 右「❤️ Threads 累計總讚數」（值越高、讚數越多！）
+        // 雙指標並排：左「🔥 節目總炎上值」 ｜ 右「❤️ 社群累計總讚數」（值越高、讚數越多！）
         drawComicPanel(this, 30, 96, 234, 52, { fill: 0xfff1f2, alpha: 1, shadow: 3, border: 2.2, accent: 0xe11d48, depth: 21 });
         this.add.text(147, 108, '🔥 總炎上熱度值（點閱）', {
             fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#475569'
@@ -75,7 +75,7 @@ class ResultScene extends Phaser.Scene {
         }).setOrigin(0.5).setDepth(22);
 
         drawComicPanel(this, 276, 96, 234, 52, { fill: 0xfdf2f8, alpha: 1, shadow: 3, border: 2.2, accent: 0x9333ea, depth: 21 });
-        this.add.text(393, 108, '❤️ Threads 累計總讚數', {
+        this.add.text(393, 108, '❤️ 社群累計總讚數', {
             fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#475569'
         }).setOrigin(0.5).setDepth(22);
         const likesNum = this.add.text(393, 131, '0', {
@@ -106,21 +106,21 @@ class ResultScene extends Phaser.Scene {
             depth: 24
         });
 
-        // 中下區：互動切換分頁（🧵 Threads 爆文與辱罵留言 ／ 📖 本輪 5 場名場面）
-        this.activeTab = 'threads';
+        // 中下區：互動切換分頁（💬 社群爆文與辱罵留言 ／ 📖 本輪 5 場名場面）
+        this.activeTab = 'social';
         this.commentPage = 0;
         this.tabContainer = this.add.container(0, 0).setDepth(25);
-        this.threadPostLikesRef = null;
+        this.socialPostLikesRef = null;
 
         const tabDefs = [
-            { id: 'threads', x: 147, label: `🧵 Threads 爆文與開罵 (${SOCIAL_FEED.formatCompact(metrics.totalLikes)} 讚)` },
+            { id: 'social', x: 147, label: `💬 社群爆文與開罵 (${SOCIAL_FEED.formatCompact(metrics.totalLikes)} 讚)` },
             { id: 'logs', x: 393, label: '📖 本輪 5 場名場面實錄' }
         ];
         this.tabButtons = {};
 
         const renderActiveTab = () => {
             this.tabContainer.removeAll(true);
-            this.threadPostLikesRef = null;
+            this.socialPostLikesRef = null;
 
             Object.entries(this.tabButtons).forEach(([id, obj]) => {
                 const active = id === this.activeTab;
@@ -128,8 +128,8 @@ class ResultScene extends Phaser.Scene {
                 obj.txt.setColor(active ? '#fde047' : '#334155');
             });
 
-            if (this.activeTab === 'threads') {
-                const post = SocialCardKit.drawThreadsPost(this, this.tabContainer, {
+            if (this.activeTab === 'social') {
+                const post = SocialCardKit.drawSocialPost(this, this.tabContainer, {
                     x: 30, y: 408, w: W - 60, h: 100,
                     author: feed.threadAuthor,
                     timeLabel: '全網熱搜 #1',
@@ -142,14 +142,14 @@ class ResultScene extends Phaser.Scene {
                     extraStat: `值:${SOCIAL_FEED.formatCompact(metrics.score)}`,
                     depth: 26
                 });
-                this.threadPostLikesRef = post.likesPill;
+                this.socialPostLikesRef = post.likesPill;
 
                 // 留言標題與手機友善換頁按鈕（加大觸控高度）
                 const totalPages = Math.max(1, Math.ceil(feed.comments.length / 3));
                 const pageComments = feed.comments.slice(this.commentPage * 3, this.commentPage * 3 + 3);
 
                 this.tabContainer.add(
-                    this.add.text(32, 524, '🤬 脆友開噴留言（值越高讚越多）', {
+                    this.add.text(32, 524, '🤬 社群網友開噴（值越高讚越多）', {
                         fontFamily: FONT_UI, fontSize: '10.8px', fontStyle: '900', color: '#be123c'
                     }).setOrigin(0, 0.5).setDepth(27)
                 );
@@ -237,7 +237,7 @@ class ResultScene extends Phaser.Scene {
         renderActiveTab();
 
         // 下方操作按鈕（手機友善 >= 46px 觸控高度）
-        const btnShare = createComicButton(this, W / 2, 728, W - 64, 48, '📣 下載新聞×Threads 社死結算單', {
+        const btnShare = createComicButton(this, W / 2, 728, W - 64, 48, '📣 下載新聞×社群社死結算單', {
             fill: 0xe11d48, color: '#ffffff', fontSize: '16.5px', shadow: 4, border: 3, shine: 0.14, depth: 28
         });
         btnShare.on('pointerup', () => this.downloadShareImage());
@@ -259,7 +259,7 @@ class ResultScene extends Phaser.Scene {
             fontFamily: FONT_UI, fontSize: '10.2px', fontStyle: 'bold', color: '#64748b'
         }).setOrigin(0.5).setDepth(22);
 
-        // 進場數字跳動動畫：熱度值 & Threads 總讚數同步狂飆！
+        // 進場數字跳動動畫：熱度值 & 社群總讚數同步狂飆！
         rankTxt.setScale(1.5).setAlpha(0);
         this.tweens.add({
             targets: rankTxt, scale: 1, alpha: 1, delay: 160, duration: 300, ease: 'Back.easeOut'
@@ -273,8 +273,8 @@ class ResultScene extends Phaser.Scene {
             onUpdate: tw => {
                 const v = Math.floor(tw.getValue());
                 likesNum.setText(`${v.toLocaleString()} 讚`);
-                if (this.threadPostLikesRef && this.threadPostLikesRef.active) {
-                    this.threadPostLikesRef.setText(`❤️ ${v.toLocaleString()} 讚`);
+                if (this.socialPostLikesRef && this.socialPostLikesRef.active) {
+                    this.socialPostLikesRef.setText(`❤️ ${v.toLocaleString()} 讚`);
                 }
             }
         });

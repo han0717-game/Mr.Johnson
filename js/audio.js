@@ -418,7 +418,7 @@ class BootcampAudioEngine {
                 noise.start(t);
             });
 
-            // Threads / Dcard 留言推播連環爆炸「叮叮叮叮！」
+            // 社群平台留言推播連環爆炸「叮叮叮叮！」
             [1174.66, 1567.98, 1318.51, 1760.0, 2093.0].forEach((freq, idx) => {
                 const t = now + 0.34 + idx * 0.085;
                 const o = this.ctx.createOscillator();

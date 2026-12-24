@@ -1,16 +1,16 @@
 /**
  * ============================================================================
- * 3B. NEWS BREAKING HEADLINES, THREADS VIRAL POSTS & ROAST COMMENTS
+ * 3B. NEWS BREAKING HEADLINES, SOCIAL POSTS & ROAST COMMENTS
  * ============================================================================
  * 純屬虛構黑色幽默社群回饋生成器：
  *  - 電視新聞快訊畫面（標題、跑馬燈、熱度收視率）
- *  - Threads 脆文炎上貼文（目擊吐槽、愛心讚數／轉發／留言隨熱度等比飆升）
+ *  - 爆紅社群貼文（目擊吐槽、愛心讚數／轉發／留言隨熱度等比飆升）
  *  - 網友辛辣辱罵留言池（嚴格針對遊戲內虛構「尷尬搭訕角色」開噴，無涉真實人物或影射）
  */
 
 const SOCIAL_FEED = {
     /**
-     * 依單場熱度值與尷尬破表度計算 Threads 讚數與互動指標（值越高、讚數越多）
+     * 依單場熱度值與尷尬破表度計算社群讚數與互動指標（值越高、讚數越多）
      */
     calcRoundMetrics(roundHeat, rawAnger = 100) {
         const heat = Math.max(1000, Math.round(roundHeat || 0));
@@ -22,7 +22,7 @@ const SOCIAL_FEED = {
     },
 
     /**
-     * 依整輪最終總熱度與表現計算全網爆紅 Threads 總讚數與電視新聞熱度
+     * 依整輪最終總熱度與表現計算全網爆紅社群總讚數與電視新聞熱度
      */
     calcFinalMetrics(res) {
         const score = Math.max(1000, Math.round(res.score || 0));
@@ -43,7 +43,7 @@ const SOCIAL_FEED = {
             tvRating = (8.5 + Math.min(9.9, (score - 950000) / 140000)).toFixed(2);
         } else if (score >= 420000) {
             tier = 2;
-            badge = 'Threads 榜一熱搜';
+            badge = '社群榜一熱搜';
             tvRating = (4.8 + Math.min(4.2, (score - 420000) / 130000)).toFixed(2);
         }
         return { score, totalLikes, totalReposts, totalReplies, tier, badge, tvRating };
@@ -60,7 +60,7 @@ const SOCIAL_FEED = {
     },
 
     /**
-     * 取得單場結局對應的「新聞畫面」或「Threads 貼文」資料
+     * 取得單場結局對應的「新聞畫面」或「社群貼文」資料
      */
     buildRoundPost({ girl, student, ending, roundHeat, rawAnger, encounterIdx }) {
         const metrics = SOCIAL_FEED.calcRoundMetrics(roundHeat, rawAnger);
@@ -69,10 +69,10 @@ const SOCIAL_FEED = {
         const sShort = (student && student.shortName) || '怪男學員';
         const eType = (ending && ending.type) || 'johnson_fodder';
 
-        // 決定呈現模式：員警勸導固定進「電視新聞畫面」、迷因爆拍固定「Threads 貼文」、NG精華兩者交替
+        // 決定呈現模式：員警勸導固定進「電視新聞畫面」、迷因爆拍固定「社群貼文」、NG精華兩者交替
         const mode = eType === 'police_arrest'
             ? 'news'
-            : (eType === 'internet_shame' ? 'threads' : (encounterIdx % 2 === 0 ? 'news' : 'threads'));
+            : (eType === 'internet_shame' ? 'social' : (encounterIdx % 2 === 0 ? 'news' : 'social'));
 
         const girlMeta = SOCIAL_FEED.GIRL_HANDLES[gId] || {
             handle: '@ximen_passerby',
@@ -86,7 +86,7 @@ const SOCIAL_FEED = {
             .replace('{GIRL}', gName)
             .replace('{STU}', sShort)
             .replace('{LOC}', girlMeta.tvLoc);
-        const threadText = tpl.threads[gId] || `今天在${girlMeta.tvLoc}遇到一個${sShort}一直念奇怪腳本，尷尬到我整杯飲料都不香了🙄`;
+        const socialText = tpl.posts[gId] || `今天在${girlMeta.tvLoc}遇到一個${sShort}一直念奇怪腳本，尷尬到我整杯飲料都不香了🙄`;
         const postAuthor = eType === 'internet_shame'
             ? girlMeta.handle
             : (eType === 'police_arrest' ? '@ximen_patrol_melon' : '@taipei_cringe_tv');
@@ -107,14 +107,14 @@ const SOCIAL_FEED = {
             headline,
             ticker,
             postAuthor,
-            threadText,
+            threadText: socialText,
             metrics,
             comments
         };
     },
 
     /**
-     * 產生結算畫面（ResultScene）的新聞頭條與 Threads 炎上總覽
+     * 產生結算畫面（ResultScene）的新聞頭條與社群炎上總覽
      */
     buildFinalFeed(res) {
         const metrics = SOCIAL_FEED.calcFinalMetrics(res);
@@ -130,11 +130,11 @@ const SOCIAL_FEED = {
 
         if (metrics.tier >= 3) {
             headline = `【爆紅社死】西門町${target.shortName}連踩五雷創破萬讚！路人拍片噴翻全網`;
-            ticker = `快訊 ▶ 【${target.name}】創下 ${metrics.score.toLocaleString()} 點閱爆表紀錄 ｜ Threads 狂刷 ${metrics.totalLikes.toLocaleString()} 讚罵聲不斷 ｜ 提醒外出請保持禮貌社交距離`;
-            threadBody = `剛滑到西門社死王整理串差點笑吐🤣 這位${target.shortName}連踩五雷（勸導${pCnt}・迷因${sCnt}・NG${fCnt}），全網脆友直接開噴到爆讚👇`;
+            ticker = `快訊 ▶ 【${target.name}】創下 ${metrics.score.toLocaleString()} 點閱爆表紀錄 ｜ 社群狂刷 ${metrics.totalLikes.toLocaleString()} 讚罵聲不斷 ｜ 提醒外出請保持禮貌社交距離`;
+            threadBody = `剛滑到西門社死王整理串差點笑吐🤣 這位${target.shortName}連踩五雷（勸導${pCnt}・迷因${sCnt}・NG${fCnt}），全網網友直接開噴到爆讚👇`;
         } else if (metrics.tier === 2) {
-            headline = `【街頭直擊】${target.shortName}徒步區硬背怪台詞接連翻車 脆友看傻洗版`;
-            ticker = `快訊 ▶ 西門廣場驚見謎之街拍節目 ｜ 學員【${target.shortName}】尷尬連發獲 ${metrics.totalLikes.toLocaleString()} 脆友讚嘆社死 ｜ 節目組旁人低頭裝不認識`;
+            headline = `【街頭直擊】${target.shortName}徒步區硬背怪台詞接連翻車 網友看傻洗版`;
+            ticker = `快訊 ▶ 西門廣場驚見謎之街拍節目 ｜ 學員【${target.shortName}】尷尬連發獲 ${metrics.totalLikes.toLocaleString()} 網友讚嘆社死 ｜ 節目組旁人低頭裝不認識`;
             threadBody = `西門町日常：又看到穿得奇奇怪怪的${target.shortName}對著女生硬念土味筆記，連旁邊帶麥克風的都忍不住笑場，被勸導${pCnt}次還不死心，真的笑死人🫠`;
         } else {
             headline = `【趣味快訊】${target.shortName}廣場街頭尷尬冷場五連敗 路人吐槽不斷`;
@@ -225,7 +225,7 @@ const SOCIAL_FEED = {
                 '直擊 ▶ 路人受不了舉手請員警協助 ｜ 旁白節目組一秒低頭裝路人綁鞋帶',
                 '即時 ▶ 【{GIRL}】明確拒絕後仍遭尬聊 ｜ 員警現場宣導尊重行人通行與邊界感'
             ],
-            threads: {
+            posts: {
                 boba_sweet: '在{LOC}買個珍奶而已也要遇到{STU}拿腳本堵人，好險員警巡邏超快來勸導，到底哪來的怪胎🙄',
                 chic_model: '都說不要了還硬要站前面演戲，請巡邏員警請這組人讓開真是太療癒了警車閃起來🚔',
                 artsy_bob: '拍個照也能遇到不懂尊重界線的{STU}，被請去領禮貌宣導單完全剛好而已！',
@@ -236,24 +236,24 @@ const SOCIAL_FEED = {
         },
         internet_shame: {
             headlines: {
-                boba_sweet: '手速超快反拍直擊！【{GIRL}】脆文公開{STU}尬聊金句全網笑翻',
+                boba_sweet: '手速超快反拍直擊！【{GIRL}】社群公開{STU}尬聊金句全網笑翻',
                 chic_model: '「這什麼老土話術？」潮模開直播吐槽{STU}破萬網友狂洗留言',
-                artsy_bob: '文青少女反殺！拍下{STU}搶鏡頭慘況發 Threads 狂吸討論',
+                artsy_bob: '文青少女反殺！拍下{STU}搶鏡頭慘況發社群狂吸討論',
                 kpop_dancer: '街舞圈公認本日最鬧！{STU}亂入鏡頭慘變迷因短片主角',
-                beauty_consultant: '對櫃姊品頭論足大翻車！【{GIRL}】脆文嗆爆無禮{STU}',
+                beauty_consultant: '對櫃姊品頭論足大翻車！【{GIRL}】發文嗆爆無禮{STU}',
                 otaku_beauty: '動漫同好圈炎上！{STU}胡亂檢討穿搭遭{GIRL}公開截圖公審'
             },
             tickers: [
-                '熱搜 ▶ {LOC}社死畫面瘋傳 Threads ｜ 脆友痛批{STU}沒禮貌到極點狂按愛心圍觀',
+                '熱搜 ▶ {LOC}社死畫面瘋傳社群 ｜ 網友痛批{STU}沒禮貌到極點狂按愛心圍觀',
                 '網路爆文 ▶ 【{GIRL}】反拍短片曝光 ｜ 留言區一片狂噴「哪來的普信怪人」讚數飆破新高'
             ],
-            threads: {
-                boba_sweet: '今天在{LOC}遇到這個{STU}居然敢評頭論足我喝珍奶脾氣差？？直接錄起來給脆友評評理夠瞎沒😤',
+            posts: {
+                boba_sweet: '今天在{LOC}遇到這個{STU}居然敢評頭論足我喝珍奶脾氣差？？直接錄起來給網友評評理夠瞎沒😤',
                 chic_model: '誰能告訴我現在西門為什麼有人還在背十年前的油膩台詞，旁邊還跟拍，笑到我隱形眼鏡要飛出來💀',
                 artsy_bob: '原本好好在拍紅樓，突然冒出一個超沒邊界感的怪人對著鏡頭尬笑，真的看一次火大一次📷💥',
-                kpop_dancer: '救命啊剛跳完舞汗流滿面還有人衝過來講奇怪台詞，我們整團直接把這段社死現場PO脆紀念🤣',
+                kpop_dancer: '救命啊剛跳完舞汗流滿面還有人衝過來講奇怪台詞，我們整團直接把這段社死現場PO網紀念🤣',
                 beauty_consultant: '這年頭真的什麼怪人都有，硬套推拉話術還講話超沒禮貌，發上來讓大家避雷兼笑一下🤬',
-                otaku_beauty: '穿什麼關你屁事啊怪人，隨便靠近偷瞄別人物品還敢指手畫腳，動漫圈不需要這種噁心邊緣怪🤮'
+                otaku_beauty: '穿什麼關你屁事啊怪人，隨便靠近偷瞄別人物品還敢指手畫腳，同好圈不需要這種噁心邊緣怪🤮'
             }
         },
         johnson_fodder: {
@@ -267,9 +267,9 @@ const SOCIAL_FEED = {
             },
             tickers: [
                 '娛樂快報 ▶ 西門町現場直擊！學員【{STU}】緊張到原地當機 網友留言全在笑',
-                '綜藝花絮 ▶ 被【{GIRL}】一句冷漠KO後整個人石化 ｜ 劇組特寫畫面在脆上被噴到體無完膚'
+                '綜藝花絮 ▶ 被【{GIRL}】一句冷漠KO後整個人石化 ｜ 劇組特寫畫面在社群被噴到體無完膚'
             ],
-            threads: {
+            posts: {
                 boba_sweet: '路過看見一個{STU}站在飲料店前講到忘詞大喊救命，旁邊攝影師居然還推近拍特寫，這齣喜劇太荒謬😂',
                 chic_model: '剛在潮牌店門口目睹大型社死，女生只看了一眼他整個人就當機石化，真的笑到岔氣誰的學員快領回去💀',
                 artsy_bob: '紅樓這邊剛有個{STU}一直想搭話結果自己結巴到臉發紫，看完覺得又可憐又欠吐槽這什麼鬧劇🤦',
@@ -313,7 +313,7 @@ const SOCIAL_FEED = {
             { user: '@pedestrian_rights', text: '徒步區本來人就多，這群怪人還在出口擋路演戲，被趕剛剛好而已👏' }
         ],
         internet_shame: [
-            { user: '@threads_cringe', text: '感謝脆友即時存證，今年西門最噁心的搭訕笑話就是這個白痴無誤🔥' },
+            { user: '@social_cringe', text: '感謝現場網友即時存證，今年西門最噁心的搭訕笑話就是這個白痴無誤🔥' },
             { user: '@meme_factory_tw', text: '截圖存起來當貼圖了！長這副德性加上這張嘴臉，社死一百次都不夠🤣' }
         ],
         johnson_fodder: [
@@ -339,7 +339,7 @@ const SOCIAL_FEED = {
     ],
 
     ROASTS_TIER3: [
-        { user: '@threads_top1', text: '讚數破表置頂慶祝！！今天脆上最大笑話誕生：西門町全方位零分小丑實錄🤡🎉' },
+        { user: '@social_top1', text: '讚數破表置頂慶祝！！今天社群上最大笑話誕生：西門町全方位零分小丑實錄🤡🎉' },
         { user: '@taipei_500k_views', text: '破十萬人圍觀這場年度社死大戲！從頭到腳從頭頂油到腳底拖鞋沒一處能看，太神啦💥' },
         { user: '@national_meme', text: '已經轉發到五個群組了，認識的同學快來認領這隻沒救的街頭普信怪人🤣' },
         { user: '@nuclear_cringe', text: '這種毀滅級尷尬表現竟然沒躲回地洞裡，心理素質只剩厚臉皮三個字可形容，服了💩' }
@@ -348,7 +348,7 @@ const SOCIAL_FEED = {
 
 /**
  * ============================================================================
- * 共用「新聞畫面 ＋ Threads 貼文 ＋ 辱罵留言」漫畫 UI 繪製工具
+ * 共用「新聞畫面 ＋ 社群貼文 ＋ 辱罵留言」漫畫 UI 繪製工具
  * ============================================================================
  */
 const SocialCardKit = {
@@ -509,16 +509,16 @@ const SocialCardKit = {
     },
 
     /**
-     * 繪製 Threads 爆紅貼文卡片（含頭像、@帳號、脆文內文與動態讚數／轉發／留言）
+     * 繪製爆紅社群貼文卡片（含頭像、@帳號、貼文內文與動態讚數／轉發／留言）
      */
-    drawThreadsPost(scene, container, opts) {
+    drawSocialPost(scene, container, opts) {
         const {
             x, y, w, h,
             author = '@ximen_passerby',
             timeLabel = '剛剛 · 西門廣場',
             body = '',
             avatarKey = null,
-            badgeText = '🔥 Threads 熱門',
+            badgeText = '🔥 社群熱門',
             likes = 0,
             reposts = 0,
             replies = 0,
@@ -531,7 +531,7 @@ const SocialCardKit = {
             scene.add.rectangle(x + w / 2, y + h / 2, w, h, 0xffffff, 1).setStrokeStyle(2.4, 0x0f172a).setDepth(depth)
         ];
 
-        // 左側 Threads 頭像與垂直串文線
+        // 左側社群頭像與垂直討論串線
         const avX = x + 28;
         const avY = y + 28;
         objs.push(
