@@ -18,35 +18,34 @@ class BriefingScene extends Phaser.Scene {
         addFilmFinish(this, { vignette: 0.06, grain: 0.03 });
         drawViewfinderCorners(this, 14, 14, W - 28, H - 28, { len: 24, color: 0xffffff, depth: 9 });
 
-        // 遠景散步路人（增加捷運百貨廣場的人潮感）
-        this.spawnBgWalkers();
-
         const footOrigin = FULL_SIZE.footY / FULL_SIZE.h;
 
-        // Mr. Johnson（站立於捷運出口前，拿白板指向全體學員）
-        const jX = 188, jY = 540;
+        // 講師強生（站立於西門站 6 號出口右側彩虹廣場前督軍訓話，完整露出後方「西門站 出口6」地標！）
+        const jX = 282, jY = 556;
         const jk = ComicSprites.johnsonKey(this, 'coach');
-        const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 290);
-        this.add.ellipse(jX, jY, 108, 20, 0x0f172a, 0.34).setDepth(2);
+        const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 226);
+        this.add.ellipse(jX, jY, 86, 16, 0x0f172a, 0.34).setDepth(2);
         const john = this.add.image(jX, jY, jk.key)
             .setOrigin(0.5, jk.isReal ? 1 : footOrigin).setScale(jScale).setDepth(4);
-        addTagLabel(this, jX, jY - 302, 'Mr. Johnson', { fontSize: '12px', fill: 0x0284c7, angle: -2, padX: 10, padY: 2, depth: 5 });
-        this.tweens.add({ targets: john, scaleY: jScale * 1.02, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        addTagLabel(this, jX, jY - 238, '講師強生', { fontSize: '11.5px', fill: 0x0284c7, angle: -2, padX: 10, padY: 2, depth: 5 });
+        this.tweens.add({ targets: john, scaleY: jScale * 1.016, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-        // 攝影助教（站在右側拿手機穩定器對準大家全程側拍！）
-        const cX = 434, cY = 542;
-        this.add.ellipse(cX, cY, 82, 18, 0x0f172a, 0.32).setDepth(2);
-        const cam = this.add.image(cX, cY, 'spr-cameraman')
-            .setOrigin(0.5, footOrigin).setScale(0.84 / SPRITE_RES).setDepth(4);
-        const beamX = cX - 66, beamY = cY - 160;
-        const beamAngle = Math.atan2(595 - beamY, 224 - beamX);
+        // 攝影助教（站在右側拿穩定器對準大家全程側拍！）
+        const cX = 444, cY = 558;
+        const ck = ComicSprites.cameramanKey(this);
+        const cScale = ComicSprites.scaleForHeight(this, ck.key, ck.isReal, 218);
+        this.add.ellipse(cX, cY, 80, 16, 0x0f172a, 0.34).setDepth(2);
+        const cam = this.add.image(cX, cY, ck.key)
+            .setOrigin(0.5, ck.isReal ? 1 : footOrigin).setScale(cScale).setDepth(4);
+        const beamX = cX - 42, beamY = cY - 148;
+        const beamAngle = Math.atan2(615 - beamY, 232 - beamX);
         const beam = this.add.image(beamX, beamY, 'fx-cam-beam')
-            .setOrigin(0, 0.5).setRotation(beamAngle).setDisplaySize(320, 175).setAlpha(0.32).setDepth(3.5);
-        this.tweens.add({ targets: beam, alpha: 0.16, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        this.recDot = this.add.circle(cX - 24, cY - 252, 5, 0xff2222, 1).setDepth(6);
-        addTagLabel(this, cX + 12, cY - 252, 'REC 側拍', { fontSize: '11px', fill: 0xe11d48, angle: 2, padX: 8, padY: 2, depth: 5 });
+            .setOrigin(0, 0.5).setRotation(beamAngle).setDisplaySize(280, 145).setAlpha(0.24).setDepth(3.5);
+        this.tweens.add({ targets: beam, alpha: 0.12, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.recDot = this.add.circle(cX - 24, cY - 232, 5, 0xff2222, 1).setDepth(6);
+        addTagLabel(this, cX + 12, cY - 232, 'REC 側拍', { fontSize: '11px', fill: 0xe11d48, angle: 2, padX: 8, padY: 2, depth: 5 });
         this.tweens.add({ targets: this.recDot, alpha: 0.15, duration: 480, yoyo: true, repeat: -1 });
-        this.tweens.add({ targets: cam, y: cY - 3, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.tweens.add({ targets: cam, scaleY: cScale * 1.015, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
         // 全員 6 位真正手繪全身怪人學生站成半圓排在前景！
         const others = WEIRD_TARGETS.filter(t => t.id !== me.id);
@@ -84,16 +83,16 @@ class BriefingScene extends Phaser.Scene {
         // Mission speech slides from Mr. Johnson
         this.slides = [
             {
-                speaker: 'Mr. Johnson・捷運站前集合',
-                text: `「好！${me.shortName} 跟其他五位學員都到齊啦！\n我們站在乾淨明亮的捷運百貨廣場前，\n旁邊助教已經架好手機全程側拍紀錄了！」`
+                speaker: '講師強生・西門站 6 號出口洗腦訓話',
+                text: `「好！${me.shortName} 跟其他五位繳了 $9,980 的母胎單身學員都到齊啦！\n我們站在西門町 6 號出口彩虹地景前，\n助教已經架好毛茸麥克風全程偷拍你們的實戰畫面！」`
             },
             {
-                speaker: '今日任務：至少搭訕十個！',
-                text: `「今天要帶你們去搭訕女生！\n每個人在 60 秒內『至少給我搭訕十個』！\n開口先講招牌台詞：『我沒有要推銷喔！』」`
+                speaker: '強生的謎之自信（其實女生超討厭！）',
+                text: `「待會進西門徒步區攔截 ${ENCOUNTER_TOTAL} 位漂亮女生開口問話！\n我跟你們保證女生被搭訕心裡都超暗爽（才怪），\n就算她翻白眼後退，也給我硬著頭皮繼續問下去！」`
             },
             {
-                speaker: '實戰規則提醒',
-                text: `「我會在旁邊現場指導！尬度破百當場大社死，\n助教會直接拉近拍你出糗特寫！\n對方說趕時間就立刻禮貌退開換下一位！Go！」`
+                speaker: '翻車免責聲明・學費恕不退還',
+                text: `「要是把女生惹毛到爆炸——不管你是被警察抓回派出所、\n被反拍 PO 上 Threads 公審、還是當街崩潰，我一概裝不認識！\n但助教會把你的慘狀剪成百萬流量素材，現在出發！」`
             }
         ];
 

@@ -20,22 +20,22 @@ class SelectTargetScene extends Phaser.Scene {
 
         // Top Header Comic Panel (陽光奶油白 + 晴空藍雙框)
         drawComicPanel(this, 14, 48, W - 28, 76, { fill: PAPER, alpha: 0.97, accent: 0x0284c7, shadow: 6, halftone: true, depth: 20 });
-        const headTxt = this.add.text(W / 2, 74, '請選擇你要扮演的「怪人學員」', {
+        const headTxt = this.add.text(W / 2, 74, '請選擇你要扮演的「母胎單身魯蛇男」', {
             fontFamily: FONT_UI, fontSize: '19px', fontStyle: '900', color: '#e11d48'
         }).setOrigin(0.5).setDepth(21);
         placeIconBeforeText(this, headTxt, W / 2, 74, 0.5, 0.85);
-        this.add.text(W / 2, 102, '選好後會和其他怪人一起在捷運站前聽 Mr. Johnson 訓話！', {
+        this.add.text(W / 2, 102, '每位魯蛇都有專屬尷尬問句，越怪越容易引爆女生怒火、衝高炎上流量倍率！', {
             fontFamily: FONT_UI, fontSize: '12px', fontStyle: 'bold', color: '#334155'
         }).setOrigin(0.5).setDepth(21);
 
-        // 兩排交錯站立在廣場地磚上的真正手繪怪人學員（含地面接觸陰影與編號牌，彼此不遮擋）
+        // 兩排交錯站立在西門站 6 號出口彩虹地景與紅灰地磚上（完整露出後方「西門站 出口6」與紅樓！）
         const standSlots = [
-            { x: 76, y: 500, h: 190, d: 10.2 },
-            { x: 230, y: 496, h: 190, d: 10.1 },
-            { x: 384, y: 500, h: 190, d: 10.2 },
-            { x: 152, y: 604, h: 205, d: 11.4 },
-            { x: 306, y: 606, h: 205, d: 11.5 },
-            { x: 460, y: 604, h: 205, d: 11.4 }
+            { x: 82, y: 546, h: 176, d: 10.2 },
+            { x: 242, y: 542, h: 176, d: 10.1 },
+            { x: 398, y: 546, h: 176, d: 10.2 },
+            { x: 154, y: 626, h: 192, d: 11.4 },
+            { x: 308, y: 628, h: 192, d: 11.5 },
+            { x: 458, y: 626, h: 192, d: 11.4 }
         ];
         this.hotspots = WEIRD_TARGETS.map((target, idx) => {
             const sl = standSlots[idx];
@@ -112,8 +112,10 @@ class SelectTargetScene extends Phaser.Scene {
 
             const descFont = `bold 11.5px ${FONT_UI}`;
             const wrappedDesc = wrapCJK(t.desc, descFont, W - 138);
-            const avKey = this.textures.exists(`img-avatar-${t.id}`) ? `img-avatar-${t.id}` : `avatar-${t.id}`;
-            const avScale = this.textures.exists(`img-avatar-${t.id}`) ? 0.33 : 0.38;
+            const hasRealAv = ComicSprites.hasValidTex(this, `img-avatar-${t.id}`);
+            const avKey = hasRealAv ? `img-avatar-${t.id}` : `avatar-${t.id}`;
+            const avImg = this.textures.get(avKey).getSourceImage();
+            const avScale = 52 / Math.max(1, (avImg && avImg.width) ? avImg.width : 140);
 
             const frame = this.add.rectangle(54, cy, 54, 54, 0xe0f2fe, 1).setStrokeStyle(3, color, 1);
 
@@ -296,7 +298,7 @@ class SelectTargetScene extends Phaser.Scene {
             this.add.text(W / 2, captionTop + 44, `🎭 你選擇扮演【${target.name}】`, {
                 fontFamily: FONT_UI, fontSize: '21px', fontStyle: '900', color: '#e11d48'
             }).setOrigin(0.5).setDepth(61),
-            this.add.text(W / 2, captionTop + 88, `準備跟其他五位怪人學員\n一起前往明亮的捷運站前集合！`, {
+            this.add.text(W / 2, captionTop + 88, `準備跟其他五位母胎單身魯蛇學員\n一起前往西門町 6 號出口彩虹廣場集合！`, {
                 fontFamily: FONT_UI, fontSize: '15px', fontStyle: 'bold', color: INK, align: 'center', lineSpacing: 6
             }).setOrigin(0.5).setDepth(61)
         ];

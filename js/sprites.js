@@ -5,8 +5,8 @@
  * 所有角色皆為全身站立、粗黑墨線 + 漸層水彩陰影的透明背景精靈（腳底對齊底緣，方便加地面陰影與走路起伏）。
  * 之後生圖額度恢復時，也可直接放入 images/stu-*.png、images/npc-*.png、images/pb-*.png 無痛替換！
  */
-const SPRITE_RES = 2;
-const FULL_SIZE = { w: 200, h: 310, footY: 298 }; // 邏輯像素；實際畫布為 2x 高解析
+const SPRITE_RES = 3; // 3x 超採樣繪製，確保五官睫毛與髮絲銳利不潦草
+const FULL_SIZE = { w: 200, h: 310, footY: 298 };
 
 const ComicSprites = {
     generateAll(scene) {
@@ -19,46 +19,106 @@ const ComicSprites = {
             ct.refresh();
         };
 
-        // 1. Mr. Johnson（指導 / 扶額傻眼 兩姿勢）
-        ['coach', 'facepalm'].forEach(pose => {
-            make(`spr-johnson-${pose}`, FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
-                ComicSprites.drawJohnson(ctx, 100, FULL_SIZE.footY, pose);
+        // 1. Mr. Johnson（若未載入寫實立繪 PNG 時才動態繪製備援精靈）
+        if (!ComicSprites.hasValidTex(scene, 'cut-johnson')) {
+            ['coach', 'facepalm'].forEach(pose => {
+                make(`spr-johnson-${pose}`, FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
+                    ComicSprites.drawJohnson(ctx, 100, FULL_SIZE.footY, pose);
+                });
             });
-        });
+        }
 
-        // 2. 攝影助教（手持穩定器手機，鏡頭朝左對準學員）
-        make('spr-cameraman', FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
-            ComicSprites.drawCameraman(ctx, 100, FULL_SIZE.footY);
-        });
+        // 2. 攝影助教（僅於外部寫實立繪 PNG 未載入時生成備援精靈）
+        if (!ComicSprites.hasValidTex(scene, 'cut-cameraman')) {
+            make('spr-cameraman', FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
+                ComicSprites.drawCameraman(ctx, 100, FULL_SIZE.footY);
+            });
+        }
 
-        // 3. 6 位可扮演怪人學生（idle / talk / cringe）
+        // 3. 6 位可扮演母胎單身魯蛇學員（僅於外部 PNG 未載入時生成備援精靈，大幅加速啟動！）
         WEIRD_TARGETS.forEach(t => {
+            if (ComicSprites.hasValidTex(scene, `cut-stu-${t.id}`)) return;
             ['idle', 'talk', 'cringe'].forEach(pose => {
                 make(`spr-stu-${t.id}-${pose}`, FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
-                    ComicSprites.drawStudent(ctx, t.id, 100, FULL_SIZE.footY, pose);
+                    if (typeof CharacterArt !== 'undefined') {
+                        CharacterArt.drawLoserStudent(ctx, t, 100, FULL_SIZE.footY, pose);
+                    } else {
+                        ComicSprites.drawStudent(ctx, t.id, 100, FULL_SIZE.footY, pose);
+                    }
                 });
             });
         });
 
-        // 4. 6 位捷運百貨虛構成年路人（idle / smile / leave）
-        PASSERSBY_POOL.forEach(p => {
-            ['idle', 'smile', 'leave'].forEach(mood => {
-                make(`spr-pb-${p.id}-${mood}`, FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
-                    ComicSprites.drawPasserby(ctx, p, 100, FULL_SIZE.footY, mood);
-                });
+        // 4. 6 位西門町精緻漂亮女生（僅於外部 PNG 未載入時生成備援精靈）
+        const girlMoods = ['idle', 'smile', 'curious', 'shy', 'tease', 'awkward', 'annoyed', 'explode', 'leave'];
+        XIMENDING_GIRLS.forEach(g => {
+            const hasCut = ComicSprites.hasValidTex(scene, `cut-girl-${g.id}`);
+            const hasAv = ComicSprites.hasValidTex(scene, `img-avatar-girl-${g.id}`);
+            if (hasCut && hasAv) return;
+            girlMoods.forEach(mood => {
+                if (!hasCut) {
+                    make(`spr-pb-${g.id}-${mood}`, FULL_SIZE.w, FULL_SIZE.h, (ctx) => {
+                        if (typeof CharacterArt !== 'undefined') {
+                            ctx.save();
+                            if (mood === 'leave') {
+                                ctx.scale(-1, 1);
+                                ctx.translate(-200, 0);
+                            }
+                            CharacterArt.drawPrettyGirl(ctx, g, 100, FULL_SIZE.footY, mood === 'leave' ? 'annoyed' : mood);
+                            ctx.restore();
+                        } else {
+                            ComicSprites.drawPasserby(ctx, g, 100, FULL_SIZE.footY, mood);
+                        }
+                    });
+                }
+                if (!hasAv && !scene.textures.exists(`avatar-girl-${g.id}-${mood}`)) {
+                    const ct = scene.textures.createCanvas(`avatar-girl-${g.id}-${mood}`, 180, 180);
+                    if (typeof CharacterArt !== 'undefined') {
+                        CharacterArt.drawGirlAvatar(ct.getContext(), g, 180, mood === 'leave' ? 'annoyed' : mood);
+                    }
+                    ct.refresh();
+                }
             });
         });
 
-        // 5. 背景遠處散步路人剪影（2 種配色，讓百貨商圈像真的有人在逛）
-        ['#475569', '#64748b', '#334155'].forEach((col, i) => {
-            make(`spr-bg-walker-${i}`, 60, 120, (ctx) => {
-                ctx.fillStyle = col;
-                ctx.globalAlpha = 0.72;
-                ctx.beginPath(); ctx.arc(30, 22, 10, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.roundRect(18, 34, 24, 44, 7); ctx.fill();
-                ctx.beginPath(); ctx.roundRect(18, 76, 9, 36, 4); ctx.fill();
-                ctx.beginPath(); ctx.roundRect(33, 76, 9, 36, 4); ctx.fill();
-                if (i === 1) ctx.fillRect(42, 62, 10, 16); // 小購物袋
+        // 5. 背景西門町徒步區逛街路人（3 種真實穿搭層次：連帽外套潮男、手搖飲提袋逛街族、背包通勤客）
+        [
+            { top: '#334155', pant: '#1e293b', hair: '#0f172a', bag: '#e11d48' },
+            { top: '#e2e8f0', pant: '#3b82f6', hair: '#451a03', cup: true },
+            { top: '#b45309', pant: '#27272a', hair: '#18181b', pack: true }
+        ].forEach((cfg, i) => {
+            make(`spr-bg-walker-${i}`, 64, 128, (ctx) => {
+                ctx.globalAlpha = 0.84;
+                // 地面微影
+                ctx.fillStyle = 'rgba(15,23,42,0.28)';
+                ctx.beginPath(); ctx.ellipse(32, 123, 14, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+                // 雙腿與球鞋
+                ctx.fillStyle = cfg.pant;
+                ctx.beginPath(); ctx.roundRect(21, 76, 9, 41, 3); ctx.fill();
+                ctx.beginPath(); ctx.roundRect(34, 76, 9, 41, 3); ctx.fill();
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(20, 116, 11, 5);
+                ctx.fillRect(33, 116, 11, 5);
+                // 外套／上衣
+                ctx.fillStyle = cfg.top;
+                ctx.beginPath(); ctx.roundRect(17, 34, 30, 45, 7); ctx.fill();
+                if (cfg.pack) {
+                    ctx.fillStyle = '#1e293b';
+                    ctx.beginPath(); ctx.roundRect(14, 39, 10, 28, 4); ctx.fill();
+                }
+                if (cfg.bag) {
+                    ctx.fillStyle = cfg.bag;
+                    ctx.fillRect(45, 68, 12, 18);
+                }
+                if (cfg.cup) {
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.fillRect(46, 54, 7, 12);
+                }
+                // 頭部與髮型
+                ctx.fillStyle = '#eab696';
+                ctx.beginPath(); ctx.arc(32, 22, 9.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = cfg.hair;
+                ctx.beginPath(); ctx.arc(32, 19, 10, Math.PI * 0.95, Math.PI * 0.05); ctx.fill();
             });
         });
 
@@ -90,23 +150,46 @@ const ComicSprites = {
         ctx.lineCap = 'round';
     },
 
-    // 優先使用真正手繪透明立繪（cut-*.webp），若未載入則自動退回程式精靈
+    // 優先使用真正高精細手繪透明立繪（cut-*.png / .webp），若未載入則自動使用高採樣精靈
+    hasValidTex(scene, key) {
+        return scene.textures.exists(key) && scene.textures.get(key).key !== '__MISSING';
+    },
+
     studentKey(scene, id, pose = 'idle') {
         const real = `cut-stu-${id}`;
-        if (scene.textures.exists(real)) return { key: real, isReal: true };
+        if (ComicSprites.hasValidTex(scene, real)) return { key: real, isReal: true };
         return { key: `spr-stu-${id}-${pose}`, isReal: false };
     },
 
+    girlKey(scene, id, mood = 'idle') {
+        const real = `cut-girl-${id}`;
+        if (ComicSprites.hasValidTex(scene, real)) return { key: real, isReal: true };
+        return { key: `spr-pb-${id}-${mood}`, isReal: false };
+    },
+
+    girlAvatarKey(scene, id, mood = 'idle') {
+        const real = `img-avatar-girl-${id}`;
+        if (ComicSprites.hasValidTex(scene, real)) return { key: real, isReal: true };
+        return { key: `avatar-girl-${id}-${mood}`, isReal: false };
+    },
+
+    cameramanKey(scene) {
+        if (ComicSprites.hasValidTex(scene, 'cut-cameraman')) {
+            return { key: 'cut-cameraman', isReal: true };
+        }
+        return { key: 'spr-cameraman', isReal: false };
+    },
+
     johnsonKey(scene, pose = 'coach') {
-        if (pose === 'facepalm' && scene.textures.exists('cut-johnson-coach')) {
+        if (pose === 'facepalm' && ComicSprites.hasValidTex(scene, 'cut-johnson-coach')) {
             return { key: 'cut-johnson-coach', isReal: true };
         }
-        if (scene.textures.exists('cut-johnson')) return { key: 'cut-johnson', isReal: true };
+        if (ComicSprites.hasValidTex(scene, 'cut-johnson')) return { key: 'cut-johnson', isReal: true };
         return { key: `spr-johnson-${pose}`, isReal: false };
     },
 
     targetHeight(id, baseH) {
-        return id === 'pigeon_king' ? baseH * 0.66 : baseH;
+        return baseH;
     },
 
     scaleForHeight(scene, key, isReal, targetH) {
@@ -206,9 +289,13 @@ const ComicSprites = {
     },
 
     // ========================================================================
-    // 1. Mr. Johnson（神韻版漫畫造型：蓬鬆微捲深棕短髮、無眼鏡、濃眉淡定半笑、深藍素 T＋銀項鍊）
+    // 1. Mr. Johnson（寫實青年漫畫風：蓬鬆黑碎瀏海、淺灰米白立領騎士拉鍊夾克、黑T＋粗銀鍊、雙手抱胸）
     // ========================================================================
     drawJohnson(ctx, cx, footY, pose = 'coach') {
+        if (typeof RealisticJohnsonArt !== 'undefined') {
+            RealisticJohnsonArt.drawFullBody(ctx, cx, footY, pose);
+            return;
+        }
         ctx.save();
         if (pose === 'facepalm') ctx.translate(0, 4);
         const hipY = ComicSprites.drawShoesAndLegs(ctx, cx, footY, '#1f2937', '#e5e7eb', 18, 15, false);

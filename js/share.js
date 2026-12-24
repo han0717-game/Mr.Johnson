@@ -15,7 +15,7 @@ const ShareKit = {
 
     makeImage(info) {
         const t = info.target;
-        const cjk = `搭訕大師社死實戰班結業證書最終學分對象難度倍率${info.rankTitle}${t.name}${t.difficultyLabel}`;
+        const cjk = `搭訕大師社死實戰班翻車慘案結算單強生頻道炎上總流量警局公審素材${info.rankTitle}${t.name}${t.difficultyLabel}`;
         const fontsReady = document.fonts && document.fonts.load
             ? Promise.all([700, 900].flatMap(w => [
                 document.fonts.load(`${w} 30px "Noto Sans TC"`, cjk),
@@ -29,7 +29,7 @@ const ShareKit = {
                 const img = new Image();
                 img.onload = () => resolve(img);
                 img.onerror = () => resolve(null);
-                img.src = withVersion(`./images/avatar_${t.id}.webp`);
+                img.src = withVersion(`./images/avatar_stu_${t.id}.png`);
             });
 
         return Promise.all([fontsReady, portraitReady]).then(([, portraitImg]) => {
@@ -87,12 +87,12 @@ const ShareKit = {
         ctx.strokeRect(48, 48, W - 100, H - 100);
 
         // Header banner
-        ctx.fillStyle = '#0284c7';
+        ctx.fillStyle = '#dc2626';
         ctx.fillRect(68, 72, W - 140, 62);
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 5;
         ctx.strokeRect(68, 72, W - 140, 62);
-        ShareKit.text(ctx, 'ON AIR ● 都會街頭實戰班・官方結業證明', W / 2, 103, { size: 30, weight: 900, color: '#ffffff' });
+        ShareKit.text(ctx, 'ON AIR ● 西門町搭訕實戰班・翻車慘案結算單', W / 2, 103, { size: 30, weight: 900, color: '#ffffff' });
 
         ShareKit.text(ctx, '搭訕大師', W / 2, 224, { size: 122, color: '#e11d48', stroke: 18, strokeColor: '#0f172a', shadow: 10 });
         ShareKit.text(ctx, 'Mr. Johnson: Pickup Master', W / 2, 310, { size: 38, color: '#0284c7', stroke: 6, strokeColor: '#ffffff' });
@@ -116,6 +116,10 @@ const ShareKit = {
         ctx.clip();
         if (portraitImg) {
             ctx.drawImage(portraitImg, px - r, py - r, r * 2, r * 2);
+        } else if (typeof CharacterArt !== 'undefined') {
+            ctx.translate(px - 180, py - 180);
+            ctx.scale(360 / 140, 360 / 140);
+            CharacterArt.drawStudentAvatar(ctx, t, 140);
         } else {
             ctx.translate(px - 270, py - 400);
             ComicArtGenerator.drawTargetPortrait(ctx, t.id, 'joy');
@@ -155,15 +159,15 @@ const ShareKit = {
         ctx.lineWidth = 6;
         ctx.strokeRect(76, 804, W - 156, 424);
 
-        ShareKit.text(ctx, info.rankTitle, W / 2, 874, { size: 46, color: '#e11d48', stroke: 8, strokeColor: '#ffffff', shadow: 4, maxW: W - 210 });
-        ShareKit.text(ctx, `扮演學生：【${t.name}】  ${t.difficultyLabel} ${t.stars}  (x${t.scoreMultiplier.toFixed(1)})`, W / 2, 944, {
+        ShareKit.text(ctx, info.rankTitle, W / 2, 874, { size: 44, color: '#dc2626', stroke: 8, strokeColor: '#ffffff', shadow: 4, maxW: W - 210 });
+        ShareKit.text(ctx, `受害學員：【${t.name}】  ${t.difficultyLabel} ${t.stars}  (炎上倍率 x${t.scoreMultiplier.toFixed(1)})`, W / 2, 944, {
             size: 28, weight: 900, color: '#0f172a', maxW: W - 200
         });
 
-        ShareKit.text(ctx, '最終實戰總學分', W / 2, 1016, { size: 26, weight: 700, color: '#475569' });
-        ShareKit.text(ctx, `${info.score}`, W / 2, 1106, { size: 120, color: '#0284c7', stroke: 14, strokeColor: '#0f172a', shadow: 8, maxW: W - 220 });
+        ShareKit.text(ctx, '幫強生頻道貢獻炎上總流量（觀看數）', W / 2, 1016, { size: 26, weight: 700, color: '#475569' });
+        ShareKit.text(ctx, `${Number(info.score || 0).toLocaleString()}`, W / 2, 1106, { size: 112, color: '#e11d48', stroke: 14, strokeColor: '#0f172a', shadow: 8, maxW: W - 220 });
 
-        ShareKit.text(ctx, `搭訕進度 ${info.talkCount ?? 0}/${TALK_GOAL} 位  ｜  黃金區 ${info.goldenTime}s  ｜  社死 ${info.burnCount} 次`, W / 2, 1188, {
+        ShareKit.text(ctx, `被警察抓 ${info.policeCount ?? 0} 次  ｜  PO網公審 ${info.shameCount ?? 0} 次  ｜  淪強生素材 ${info.fodderCount ?? 0} 次`, W / 2, 1188, {
             size: 24, weight: 900, color: '#0f172a', maxW: W - 200
         });
 

@@ -11,55 +11,56 @@ class ComicArtGenerator {
         const W = GAME_W;
         const H = GAME_H;
         const makeTex = (key, w, h, fn) => {
-            if (scene.textures.exists(key)) return;
+            if (scene.textures.exists(key) && scene.textures.get(key).key !== '__MISSING') return;
             const ct = scene.textures.createCanvas(key, w, h);
             fn(ct.getContext(), w, h);
             ct.refresh();
         };
 
-        makeTex('bg-cover', W, H, (ctx) => ComicArtGenerator.drawCover(ctx, W, H));
-        makeTex('bg-story-0', W, H, (ctx) => ComicArtGenerator.drawStory0_Station(ctx, W, H));
-        makeTex('bg-story-1', W, H, (ctx) => ComicArtGenerator.drawStory1_JohnsonBoard(ctx, W, H));
-        makeTex('bg-story-2', W, H, (ctx) => ComicArtGenerator.drawStory2_WeirdLineup(ctx, W, H));
-        makeTex('bg-story-3', W, H, (ctx) => ComicArtGenerator.drawStory3_CloseUpReveal(ctx, W, H));
-        makeTex('bg-plaza', W, H, (ctx) => ComicArtGenerator.drawPlazaBackdrop(ctx, W, H));
-        makeTex('bg-play', W, H, (ctx) => ComicArtGenerator.drawPlayBackdrop(ctx, W, H));
+        const makeHiResTex = (key, w, h, fn) => {
+            if (scene.textures.exists(key) && scene.textures.get(key).key !== '__MISSING') return;
+            const scale = typeof RENDER_SCALE === 'number' ? RENDER_SCALE : 2;
+            const ct = scene.textures.createCanvas(key, w * scale, h * scale);
+            const ctx = ct.getContext();
+            ctx.save();
+            ctx.scale(scale, scale);
+            fn(ctx, w, h);
+            ctx.restore();
+            ct.refresh();
+        };
 
-        // 6 位奇怪對象的四種表情立繪（透明背景疊在背景之上，或用於選擇/結算卡片）
+        makeHiResTex('bg-plaza', W, H, (ctx) => ComicArtGenerator.drawPlazaBackdrop(ctx, W, H));
+        makeHiResTex('bg-play', W, H, (ctx) => ComicArtGenerator.drawPlayBackdrop(ctx, W, H));
+
+        // 6 位母胎單身魯蛇學員選角小頭像（140x140）與結算立繪備援
         WEIRD_TARGETS.forEach(t => {
-            ['idle', 'talk', 'burn', 'joy'].forEach(mood => {
-                makeTex(`portrait-${t.id}-${mood}`, W, H, (ctx) => {
-                    ComicArtGenerator.drawTargetPortrait(ctx, t.id, mood);
-                });
-            });
-            // 廣場選角用小頭像（140x140）
             makeTex(`avatar-${t.id}`, 140, 140, (ctx) => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(70, 70, 64, 0, Math.PI * 2);
+                if (typeof CharacterArt !== 'undefined') {
+                    CharacterArt.drawStudentAvatar(ctx, t, 140);
+                    return;
+                }
                 ctx.fillStyle = '#14172b';
-                ctx.fill();
-                ctx.clip();
-                ctx.translate(70, 72);
-                ctx.scale(0.32, 0.32);
-                ctx.translate(-270, -405);
-                ComicArtGenerator.drawTargetPortrait(ctx, t.id, 'idle');
-                ctx.restore();
-                ctx.strokeStyle = t.badgeColor;
-                ctx.lineWidth = 6;
-                ctx.beginPath();
-                ctx.arc(70, 70, 64, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.strokeStyle = '#000';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(70, 70, 67, 0, Math.PI * 2);
-                ctx.stroke();
+                ctx.beginPath(); ctx.arc(70, 70, 64, 0, Math.PI * 2); ctx.fill();
+            });
+            ['idle', 'joy'].forEach(mood => {
+                makeTex(`portrait-${t.id}-${mood}`, W, H, (ctx) => {
+                    if (typeof CharacterArt !== 'undefined') {
+                        ctx.save();
+                        ctx.translate(270, 740);
+                        ctx.scale(2.1, 2.1);
+                        CharacterArt.drawLoserStudent(ctx, t, 0, 0, 'idle');
+                        ctx.restore();
+                    }
+                });
             });
         });
 
-        // Mr. Johnson 場邊小頭像（128x128）
+        // Mr. Johnson 場邊小頭像（128x128 寫實青年漫畫風，含白板講堂背景）
         makeTex('avatar-johnson', 128, 128, (ctx) => {
+            if (typeof RealisticJohnsonArt !== 'undefined') {
+                RealisticJohnsonArt.drawAvatar(ctx, 128);
+                return;
+            }
             ctx.save();
             ctx.beginPath();
             ctx.arc(64, 64, 58, 0, Math.PI * 2);
@@ -112,14 +113,7 @@ class ComicArtGenerator {
             ctx.beginPath(); ctx.arc(64, 64, 58, 0, Math.PI * 2); ctx.stroke();
         });
 
-        // 捷運 × 百貨商圈虛構成年路人立繪（280x360，三種表情：idle / smile / leave）
-        PASSERSBY_POOL.forEach(p => {
-            ['idle', 'smile', 'leave'].forEach(mood => {
-                makeTex(`passerby-${p.id}-${mood}`, 280, 360, (ctx) => {
-                    ComicArtGenerator.drawPasserby(ctx, p, mood);
-                });
-            });
-        });
+        // 女生立繪已統一由 ComicSprites + CharacterArt 生成高精細版本
     }
 
     static drawPasserby(ctx, p, mood = 'idle') {
@@ -492,266 +486,286 @@ class ComicArtGenerator {
     static drawTamsuiSkyAndStation(ctx, W, H, variant = 'plaza') {
         const isPlay = variant === 'play';
 
-        // 1. 晴朗透亮的水彩天空（淡天藍 → 奶油白地平線，遠景完全沒有烏雲與雨絲）
-        ComicArtGenerator.watercolorWash(ctx, 0, 0, W, 505, '#59b5ec', '#f6fbff', 7, isPlay ? 21 : 7);
+        // 1. 台北西門町午後微暖真實天空（晴朗天藍 → 傍晚微金暖白地平線）
+        ComicArtGenerator.watercolorWash(ctx, 0, 0, W, 495, isPlay ? '#3b82c4' : '#4a90ce', '#f7efe1', 6, isPlay ? 21 : 7);
 
-        // 手繪水彩蓬鬆積雲（頂部暖白，底部淡青藍陰影排線）
+        // 柔和層積雲
         const drawCloud = (cx, cy, r, sd) => {
             ctx.save();
-            ctx.fillStyle = 'rgba(203, 229, 248, 0.75)';
+            ctx.fillStyle = 'rgba(203, 222, 240, 0.65)';
             ctx.beginPath();
             ctx.arc(cx, cy + 5, r * 0.92, 0, Math.PI * 2);
-            ctx.arc(cx - r * 0.58, cy + 14, r * 0.62, 0, Math.PI * 2);
-            ctx.arc(cx + r * 0.6, cy + 12, r * 0.64, 0, Math.PI * 2);
+            ctx.arc(cx - r * 0.58, cy + 12, r * 0.6, 0, Math.PI * 2);
+            ctx.arc(cx + r * 0.6, cy + 10, r * 0.62, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = 'rgba(255, 254, 248, 0.94)';
+            ctx.fillStyle = 'rgba(255, 252, 244, 0.92)';
             ctx.beginPath();
-            ctx.arc(cx, cy - 2, r * 0.94, 0, Math.PI * 2);
-            ctx.arc(cx - r * 0.62, cy + 8, r * 0.64, 0, Math.PI * 2);
-            ctx.arc(cx + r * 0.58, cy + 6, r * 0.62, 0, Math.PI * 2);
+            ctx.arc(cx, cy - 1, r * 0.92, 0, Math.PI * 2);
+            ctx.arc(cx - r * 0.6, cy + 7, r * 0.62, 0, Math.PI * 2);
+            ctx.arc(cx + r * 0.58, cy + 5, r * 0.6, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = 'rgba(56, 108, 152, 0.35)';
-            ctx.lineWidth = 1.1;
-            ComicArtGenerator.sketchLine(ctx, cx - r * 1.1, cy + 16, cx + r * 1.05, cy + 15, sd, 1.0);
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.25)';
+            ctx.lineWidth = 1;
+            ComicArtGenerator.sketchLine(ctx, cx - r * 1.05, cy + 14, cx + r * 1.02, cy + 13, sd, 0.8);
             ctx.restore();
         };
-        drawCloud(108, 76, 46, 3);
-        drawCloud(396, 68, 52, 9);
-        drawCloud(264, 126, 32, 15);
+        drawCloud(112, 66, 42, 3);
+        drawCloud(392, 58, 46, 9);
 
-        // 2. 遠景淡彩都會高樓天際線（低對比空氣透視，拉出城市縱深）
+        // 2. 遠景中華路／西門商圈天際線大樓（空氣透視）
         const skyline = [
-            { x: 186, y: 120, w: 58, h: 375, col: '#b8d4e8' },
-            { x: 238, y: 66, w: 66, h: 430, col: '#a8c8e0' },
-            { x: 298, y: 142, w: 60, h: 352, col: '#c3dced' }
+            { x: 164, y: 128, w: 64, h: 364, col: '#b6cadb' },
+            { x: 222, y: 92, w: 72, h: 400, col: '#a3bcd1' },
+            { x: 288, y: 146, w: 58, h: 346, col: '#c4d5e3' }
         ];
         skyline.forEach((b, i) => {
-            ComicArtGenerator.watercolorWash(ctx, b.x, b.y, b.w, b.h, b.col, '#dfeffa', 2, 30 + i);
-            ctx.strokeStyle = 'rgba(51, 84, 114, 0.38)';
-            ctx.lineWidth = 1.2;
-            ComicArtGenerator.sketchRect(ctx, b.x, b.y, b.w, b.h, 40 + i, 0.6);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-            for (let wy = b.y + 18; wy < 320; wy += 16) {
-                ctx.beginPath(); ctx.moveTo(b.x + 8, wy); ctx.lineTo(b.x + b.w - 8, wy); ctx.stroke();
+            ComicArtGenerator.watercolorWash(ctx, b.x, b.y, b.w, b.h, b.col, '#e2ebf2', 2, 30 + i);
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+            ctx.lineWidth = 1.1;
+            ComicArtGenerator.sketchRect(ctx, b.x, b.y, b.w, b.h, 40 + i, 0.5);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            for (let wy = b.y + 16; wy < 360; wy += 14) {
+                ctx.beginPath(); ctx.moveTo(b.x + 7, wy); ctx.lineTo(b.x + b.w - 7, wy); ctx.stroke();
             }
         });
 
-        // 3. 左側：精品百貨玻璃帷幕建築（暖象牙白石材＋淡天藍玻璃反光＋排線陰影）
-        const lx = 0, lw = isPlay ? 168 : 176;
-        ComicArtGenerator.watercolorWash(ctx, lx, 86, lw, 412, '#f5efe3', '#dfd6c5', 5, 51);
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 2.6;
-        ComicArtGenerator.sketchRect(ctx, lx, 86, lw, 412, 52, 0.8);
-        // 建築轉角細緻陰影排線
-        ComicArtGenerator.hatchRect(ctx, lw - 20, 86, 20, 412, 5, 'rgba(30, 58, 95, 0.14)');
-        // 玻璃帷幕格窗
-        for (let r = 0; r < 6; r++) {
-            for (let c = 0; c < 3; c++) {
-                const wx = 14 + c * 46;
-                const wy = 118 + r * 44;
-                ComicArtGenerator.watercolorWash(ctx, wx, wy, 36, 33, '#8fd3f4', '#e0f5ff', 1, 60 + r * 5 + c);
-                ctx.strokeStyle = '#1e293b';
-                ctx.lineWidth = 1.6;
-                ComicArtGenerator.sketchRect(ctx, wx, wy, 36, 33, 70 + r + c, 0.45);
-                ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-                ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.moveTo(wx + 6, wy + 26); ctx.lineTo(wx + 24, wy + 6); ctx.stroke();
-            }
-        }
-        // 百貨騎樓遮陽雨棚（條紋帆布）
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(0, 392); ctx.lineTo(lw + 18, 392); ctx.lineTo(lw + 26, 422); ctx.lineTo(0, 422); ctx.closePath();
-        ctx.fillStyle = '#0284c7'; ctx.fill();
-        for (let sx = 0; sx < lw + 26; sx += 24) {
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(sx, 392, 12, 30);
-        }
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
-        ctx.strokeRect(0, 392, lw + 20, 30);
-        ComicArtGenerator.hatchRect(ctx, 0, 422, lw + 10, 14, 4, 'rgba(15, 23, 42, 0.16)');
-        ctx.restore();
-        ComicArtGenerator.drawNeonSign(ctx, 18, 134, 132, 36, '#0284c7', '#e0f2fe', '都會百貨廣場', '#ffffff', false);
-        ComicArtGenerator.drawNeonSign(ctx, 16, 434, 118, 28, '#fef3c7', '#b45309', '香氛・選物・B1', '#1e293b', false);
-
-        // 4. 右側：暖米白時尚商場與戶外咖啡輕食角
-        const rx = isPlay ? 366 : 368;
-        const rw = W - rx;
-        ComicArtGenerator.watercolorWash(ctx, rx, 108, rw, 392, '#fdf6ec', '#eadccb', 5, 81);
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth = 2.6;
-        ComicArtGenerator.sketchRect(ctx, rx, 108, rw, 392, 82, 0.8);
-        ComicArtGenerator.hatchRect(ctx, rx, 108, 18, 392, 5, 'rgba(120, 72, 42, 0.12)');
-        for (let r = 0; r < 5; r++) {
-            const wy = 166 + r * 44;
-            ComicArtGenerator.watercolorWash(ctx, rx + 20, wy, rw - 34, 28, '#bae6fd', '#f0f9ff', 1, 90 + r);
+        if (!isPlay) {
+            // ================================================================
+            // 場景 A（bg-plaza）：捷運西門站 6 號出口 × 西門紅樓 × 彩虹六號地景廣場
+            // ================================================================
+            // 3A. 左後方：西門紅樓（辰野式八角堂紅磚古蹟＋白色橫帶石飾）
+            ctx.save();
+            // 八角樓灰瓦斜屋頂與中央小塔樓
+            ctx.fillStyle = '#475569';
             ctx.strokeStyle = '#1e293b';
-            ctx.lineWidth = 1.6;
-            ComicArtGenerator.sketchRect(ctx, rx + 20, wy, rw - 34, 28, 95 + r, 0.45);
-        }
-        // 鼠尾草綠條紋咖啡遮陽棚
-        ctx.save();
-        ctx.fillStyle = '#15803d';
-        ctx.fillRect(rx - 14, 392, rw + 14, 28);
-        for (let sx = rx - 14; sx < W; sx += 22) {
-            ctx.fillStyle = '#fefce8';
-            ctx.fillRect(sx, 392, 11, 28);
-        }
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
-        ctx.strokeRect(rx - 14, 392, rw + 14, 28);
-        ComicArtGenerator.hatchRect(ctx, rx - 8, 420, rw + 8, 14, 4, 'rgba(15, 23, 42, 0.15)');
-        ctx.restore();
-        ComicArtGenerator.drawNeonSign(ctx, rx + 18, 124, rw - 34, 34, '#e11d48', '#ffe4e6', '時尚購物中心', '#ffffff', false);
-        ComicArtGenerator.drawNeonSign(ctx, rx + 20, 434, rw - 38, 28, '#dcfce7', '#15803d', 'CAFE・烘焙坊', '#14532d', false);
-
-        // 5. 中央主角地標：流線型玻璃鋼構捷運出口（EXIT 2）
-        const mx = 166, mw = 208;
-        // 圓弧形陽光玻璃雨遮
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(132, 318);
-        ctx.quadraticCurveTo(W / 2, 246, 408, 318);
-        ctx.lineTo(396, 326);
-        ctx.quadraticCurveTo(W / 2, 260, 144, 326);
-        ctx.closePath();
-        const cg = ctx.createLinearGradient(0, 250, 0, 328);
-        cg.addColorStop(0, '#38bdf8');
-        cg.addColorStop(1, '#0284c7');
-        ctx.fillStyle = cg; ctx.fill();
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.stroke();
-        // 玻璃肋骨反光條
-        ctx.strokeStyle = 'rgba(255,255,255,0.58)';
-        ctx.lineWidth = 1.6;
-        for (let i = 1; i <= 6; i++) {
-            const tx = 148 + i * 35;
-            ctx.beginPath(); ctx.moveTo(tx, 320); ctx.lineTo(W / 2 + (tx - W / 2) * 0.72, 272); ctx.stroke();
-        }
-        ctx.restore();
-
-        // 鋼構立柱與明亮捷運大廳
-        ComicArtGenerator.watercolorWash(ctx, mx, 318, mw, 174, '#edf4f8', '#d3e1ea', 3, 120);
-        ComicArtGenerator.hatchRect(ctx, mx, 360, mw, 26, 5, 'rgba(30, 58, 95, 0.14)');
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.4;
-        ComicArtGenerator.sketchRect(ctx, mx, 318, mw, 174, 121, 0.6);
-        // 左右白漆鋼柱
-        [154, 370].forEach((px, i) => {
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(px, 318, 16, 174);
-            ComicArtGenerator.hatchRect(ctx, px + 9, 318, 7, 174, 4, 'rgba(30,41,59,0.16)');
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-6, 266); ctx.lineTo(68, 224); ctx.lineTo(146, 266); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#9a3412';
+            ctx.fillRect(50, 206, 36, 22); ctx.strokeRect(50, 206, 36, 22);
+            // 紅磚牆體
+            ComicArtGenerator.watercolorWash(ctx, 0, 266, 144, 222, '#b4533c', '#8c3725', 4, 55);
             ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
-            ComicArtGenerator.sketchRect(ctx, px, 318, 16, 174, 130 + i, 0.5);
-        });
-        // 藍底出口橫牌
-        ctx.fillStyle = '#0369a1';
-        ctx.fillRect(mx, 318, mw, 44);
-        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2;
-        ctx.strokeRect(mx, 318, mw, 44);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `900 20px ${FONT_SERIF}`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('捷運出口 EXIT 2', W / 2, 341);
-        // 手扶梯斜線與自動驗票閘門
-        ctx.strokeStyle = 'rgba(30, 41, 59, 0.25)';
-        ctx.lineWidth = 1.6;
-        ComicArtGenerator.sketchLine(ctx, mx + 20, 490, mx + 72, 396, 141, 0.5);
-        ComicArtGenerator.sketchLine(ctx, mx + mw - 20, 490, mx + mw - 72, 396, 142, 0.5);
-        [204, 248, 292, 336].forEach((gx, i) => {
-            ctx.fillStyle = '#cbd5e1';
-            ctx.fillRect(gx - 9, 434, 18, 58);
-            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
-            ComicArtGenerator.sketchRect(ctx, gx - 9, 434, 18, 58, 150 + i, 0.35);
-            ctx.fillStyle = '#10b981';
-            ctx.fillRect(gx - 5, 442, 10, 7);
-        });
+            ComicArtGenerator.sketchRect(ctx, 0, 266, 144, 222, 56, 0.6);
+            // 辰野式白色水平橫帶
+            ctx.fillStyle = '#f1ece1';
+            [284, 326, 372, 418].forEach(by => {
+                ctx.fillRect(0, by, 144, 6);
+                ctx.strokeStyle = 'rgba(30,41,59,0.45)';
+                ctx.lineWidth = 0.9;
+                ctx.strokeRect(0, by, 144, 6);
+            });
+            // 拱形古蹟窗列
+            [22, 66, 110].forEach(wx => {
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.arc(wx, 344, 11, Math.PI, 0);
+                ctx.lineTo(wx + 11, 368); ctx.lineTo(wx - 11, 368); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+            });
+            ComicArtGenerator.drawNeonSign(ctx, 14, 386, 86, 24, '#7c2d12', '#fed7aa', '西門紅樓', '#fff7ed', false);
+            ctx.restore();
 
-        // 6. 翠綠手繪樟樹＋盆栽＋木頭長椅（乾淨悠閒的台北市區綠園道氛圍）
-        ComicArtGenerator.drawInkedTree(ctx, 48, 386, 0.96, 11);
-        ComicArtGenerator.drawInkedTree(ctx, 494, 390, 0.92, 23);
+            // 4A. 中左主角地標：捷運西門站 6 號出口（深灰鋼構斜頂玻璃帷幕亭）
+            ctx.save();
+            const ex = 88, ew = 178;
+            // 斜切玻璃鋼構屋頂
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(ex - 10, 318);
+            ctx.lineTo(ex + ew * 0.55, 286);
+            ctx.lineTo(ex + ew + 10, 312);
+            ctx.lineTo(ex + ew + 4, 326);
+            ctx.lineTo(ex - 6, 328);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            // 玻璃帷幕主體
+            ComicArtGenerator.watercolorWash(ctx, ex, 324, ew, 166, '#cbd5e1', '#94a3b8', 3, 120);
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+            ComicArtGenerator.sketchRect(ctx, ex, 324, ew, 166, 121, 0.5);
+            // 台北捷運深藍橫幅標牌「西門站 出口 6」
+            ctx.fillStyle = '#0c4a6e';
+            ctx.fillRect(ex + 4, 326, ew - 8, 38);
+            ctx.strokeRect(ex + 4, 326, ew - 8, 38);
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(ex + ew - 42, 330, 32, 30);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `900 18px ${FONT_NUM}`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('6', ex + ew - 26, 346);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 15px ${FONT_SERIF}`;
+            ctx.textAlign = 'left';
+            ctx.fillText('捷運西門站 Exit 6', ex + 12, 346);
+            // 出口深色樓梯口與鋼骨格柵
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(ex + 20, 372, ew - 40, 118);
+            ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+            for (let gx = ex + 20; gx <= ex + ew - 20; gx += 28) {
+                ctx.beginPath(); ctx.moveTo(gx, 372); ctx.lineTo(gx, 490); ctx.stroke();
+            }
+            ctx.restore();
 
-        // 7. 乾淨明亮的奶油砂岩 × 淺灰石板人行廣場（含每塊地磚淡彩變化與樹蔭斜影！）
-        ComicArtGenerator.watercolorWash(ctx, 0, 492, W, H - 492, '#f2ede0', '#d8d0be', 8, 200);
+            // 5A. 右側：漢中街徒步區入口弧形轉角商業大樓（巨型曲面 LED 螢幕＋密集直招牌）
+            const rx = 304, rw = W - rx;
+            ComicArtGenerator.watercolorWash(ctx, rx, 78, rw, 412, '#e7e2d8', '#cbc3b5', 5, 81);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6;
+            ComicArtGenerator.sketchRect(ctx, rx, 78, rw, 412, 82, 0.7);
+            // 巨型轉角 LED 電視牆
+            ComicArtGenerator.watercolorWash(ctx, rx + 14, 112, rw - 28, 128, '#0284c7', '#38bdf8', 3, 88);
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+            ctx.strokeRect(rx + 14, 112, rw - 28, 128);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 20px ${FONT_SERIF}`;
+            ctx.textAlign = 'center';
+            ctx.fillText('XIMENDING', rx + rw / 2, 162);
+            ctx.fillStyle = '#fef08a';
+            ctx.font = `900 15px ${FONT_SERIF}`;
+            ctx.fillText('西門町徒步區', rx + rw / 2, 192);
+            // 密集直立台灣商圈招牌群
+            ComicArtGenerator.drawNeonSign(ctx, rx - 28, 152, 28, 116, '#e11d48', '#ffe4e6', '美妝藥妝', '#ffffff', true);
+            ComicArtGenerator.drawNeonSign(ctx, rx - 24, 278, 24, 96, '#16a34a', '#dcfce7', '黑糖珍奶', '#ffffff', true);
+            ComicArtGenerator.drawNeonSign(ctx, rx + 16, 256, rw - 32, 34, '#f59e0b', '#fef3c7', '阿宗風味麵線・香香雞', '#0f172a', false);
+            // 一樓騎樓店面
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(rx + 8, 396, rw - 16, 94);
+            ComicArtGenerator.drawNeonSign(ctx, rx + 10, 392, rw - 20, 28, '#0ea5e9', '#e0f2fe', '藥妝・潮牌・手搖飲', '#ffffff', false);
 
-        // 透視石板地磚
+            ComicArtGenerator.drawInkedTree(ctx, 26, 386, 0.85, 11);
+        } else {
+            // ================================================================
+            // 場景 B（bg-play）：西門町徒步區核心街頭（漢中街 × 武昌／峨眉街口）
+            // ================================================================
+            // 左側：經典西門萬年風商業大樓＋影城／娃娃機／炸雞手搖騎樓
+            const lw = 196;
+            ComicArtGenerator.watercolorWash(ctx, 0, 68, lw, 422, '#d9e5d6', '#b8cbb5', 5, 51);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6;
+            ComicArtGenerator.sketchRect(ctx, 0, 68, lw, 422, 52, 0.7);
+            for (let r = 0; r < 5; r++) {
+                const wy = 136 + r * 46;
+                ComicArtGenerator.watercolorWash(ctx, 16, wy, lw - 38, 28, '#94a3b8', '#e2e8f0', 1, 60 + r);
+                ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
+                ctx.strokeRect(16, wy, lw - 38, 28);
+            }
+            ComicArtGenerator.drawNeonSign(ctx, 14, 86, lw - 28, 38, '#15803d', '#dcfce7', '萬年商業大樓', '#ffffff', false);
+            ComicArtGenerator.drawNeonSign(ctx, lw + 2, 132, 28, 124, '#dc2626', '#fee2e2', '電影街影城', '#fef08a', true);
+            ComicArtGenerator.drawNeonSign(ctx, lw + 2, 268, 26, 102, '#7c3aed', '#f3e8ff', '夾娃娃機', '#ffffff', true);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 396, lw, 94);
+            ComicArtGenerator.drawNeonSign(ctx, 8, 392, lw - 16, 30, '#f59e0b', '#fef3c7', '繼光炸雞・黑糖珍珠奶茶', '#0f172a', false);
+
+            // 中景徒步區街道深處建築與「西門徒步區」橫幅
+            ComicArtGenerator.watercolorWash(ctx, 196, 230, 148, 260, '#cbd5e1', '#94a3b8', 2, 140);
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+            ctx.strokeRect(196, 230, 148, 260);
+            ComicArtGenerator.drawNeonSign(ctx, 208, 308, 124, 30, '#0284c7', '#e0f2fe', '西門町徒步區', '#ffffff', false);
+
+            // 右側：大型玻璃帷幕潮流旗艦店與密集彩色招牌
+            const rx = 344, rw = W - rx;
+            ComicArtGenerator.watercolorWash(ctx, rx, 76, rw, 414, '#f5efe6', '#ded4c5', 5, 81);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6;
+            ComicArtGenerator.sketchRect(ctx, rx, 76, rw, 414, 82, 0.7);
+            ComicArtGenerator.watercolorWash(ctx, rx + 16, 134, rw - 32, 240, '#7dd3fc', '#e0f2fe', 3, 91);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
+            ctx.strokeRect(rx + 16, 134, rw - 32, 240);
+            ComicArtGenerator.drawNeonSign(ctx, rx + 14, 88, rw - 28, 36, '#e11d48', '#ffe4e6', '潮流服飾旗艦店', '#ffffff', false);
+            ComicArtGenerator.drawNeonSign(ctx, rx - 28, 146, 26, 118, '#0284c7', '#e0f2fe', '日系藥妝', '#ffffff', true);
+            ComicArtGenerator.drawNeonSign(ctx, rx - 26, 276, 24, 102, '#eab308', '#fef9c3', '運動球鞋', '#0f172a', true);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(rx, 396, rw, 94);
+            ComicArtGenerator.drawNeonSign(ctx, rx + 10, 392, rw - 20, 30, '#dc2626', '#fee2e2', 'KTV・唱片・選物店', '#ffffff', false);
+        }
+
+        // 6. 西門町真實透水磚人行徒步區地面（y = 490..H）
+        ComicArtGenerator.watercolorWash(ctx, 0, 490, W, H - 490, '#c7c2bc', '#9e9891', 8, 200);
+
+        // 紅灰交錯透水磚透視地磚
         const rowYs = [];
-        for (let r = 0; r <= 10; r++) rowYs.push(492 + r * r * 4.8);
+        for (let r = 0; r <= 11; r++) rowYs.push(490 + r * r * 4.1);
         for (let r = 0; r < rowYs.length - 1; r++) {
             const y0 = rowYs[r], y1 = rowYs[r + 1];
-            const cols = 8;
+            const cols = 10;
             for (let c = 0; c < cols; c++) {
                 const t0 = -1 + (c * 2) / cols;
                 const t1 = -1 + ((c + 1) * 2) / cols;
-                const spread0 = 260 + (y0 - 492) * 0.72;
-                const spread1 = 260 + (y1 - 492) * 0.72;
+                const spread0 = 265 + (y0 - 490) * 0.78;
+                const spread1 = 265 + (y1 - 490) * 0.78;
                 const x00 = W / 2 + t0 * spread0, x01 = W / 2 + t1 * spread0;
                 const x10 = W / 2 + t0 * spread1, x11 = W / 2 + t1 * spread1;
                 const tint = ComicArtGenerator.rand(300 + r * 19 + c * 7);
-                ctx.fillStyle = tint < 0.33
-                    ? 'rgba(255, 252, 240, 0.32)'
-                    : tint < 0.66
-                        ? 'rgba(203, 213, 225, 0.16)'
-                        : 'rgba(217, 198, 168, 0.18)';
+                ctx.fillStyle = tint < 0.36
+                    ? 'rgba(185, 112, 96, 0.28)'
+                    : tint < 0.7
+                        ? 'rgba(226, 224, 220, 0.22)'
+                        : 'rgba(120, 118, 115, 0.2)';
                 ctx.beginPath();
                 ctx.moveTo(x00, y0); ctx.lineTo(x01, y0); ctx.lineTo(x11, y1); ctx.lineTo(x10, y1);
                 ctx.closePath();
                 ctx.fill();
             }
         }
-        // 手繪地磚勾縫線
-        ctx.strokeStyle = 'rgba(51, 65, 85, 0.22)';
-        ctx.lineWidth = 1.15;
-        rowYs.forEach((ry, i) => ComicArtGenerator.sketchLine(ctx, 0, ry, W, ry, 400 + i, 0.6));
-        for (let c = -6; c <= 6; c++) {
-            ComicArtGenerator.sketchLine(ctx, W / 2 + c * 32, 492, W / 2 + c * 114, H, 450 + c, 0.7);
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.26)';
+        ctx.lineWidth = 1.1;
+        rowYs.forEach((ry, i) => ComicArtGenerator.sketchLine(ctx, 0, ry, W, ry, 400 + i, 0.5));
+        for (let c = -7; c <= 7; c++) {
+            ComicArtGenerator.sketchLine(ctx, W / 2 + c * 28, 490, W / 2 + c * 105, H, 450 + c, 0.6);
         }
 
-        // 溫暖導盲磚黃色細帶（捷運出口特色細節）
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.32)';
-        ctx.beginPath();
-        ctx.moveTo(222, 492); ctx.lineTo(318, 492); ctx.lineTo(340, 520); ctx.lineTo(200, 520);
-        ctx.closePath();
-        ctx.fill();
+        // 7. 西門站 6 號出口招牌「彩虹六號 TAIPEI」地景斑馬線！
+        if (!isPlay) {
+            ctx.save();
+            // 柏油基底
+            ctx.fillStyle = 'rgba(51, 65, 85, 0.78)';
+            ctx.beginPath();
+            ctx.moveTo(54, 534); ctx.lineTo(486, 534); ctx.lineTo(528, 636); ctx.lineTo(12, 636);
+            ctx.closePath();
+            ctx.fill();
+            const rainbow = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#8b5cf6'];
+            rainbow.forEach((col, idx) => {
+                const yA = 538 + idx * 15.5;
+                const yB = yA + 13.5;
+                const insetA = 52 - idx * 6.5;
+                const insetB = 52 - (idx + 1) * 6.5;
+                ctx.fillStyle = col;
+                ctx.globalAlpha = 0.86;
+                ctx.beginPath();
+                ctx.moveTo(insetA, yA); ctx.lineTo(W - insetA, yA);
+                ctx.lineTo(W - insetB, yB); ctx.lineTo(insetB, yB);
+                ctx.closePath();
+                ctx.fill();
+            });
+            ctx.globalAlpha = 0.94;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 26px ${FONT_NUM}`;
+            ctx.textAlign = 'center';
+            ctx.fillText('T A I P E I', W / 2, 624);
+            ctx.restore();
+        } else {
+            // 徒步區白色標線與排水溝蓋細節
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
+            ctx.fillRect(0, 514, W, 5);
+        }
 
-        // 樹蔭斜影與陽光光斑（讓明亮廣場有立體空氣感，不是死白平面）
+        // 8. 午後斜陽光影與西門徒步區不鏽鋼車阻柱
         ctx.save();
-        ctx.fillStyle = 'rgba(30, 64, 96, 0.11)';
-        ctx.beginPath(); ctx.ellipse(98, 536, 95, 22, -0.08, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(452, 540, 92, 20, 0.08, 0, Math.PI * 2); ctx.fill();
-        // 中央舞台斜灑暖陽
-        const sunPool = ctx.createRadialGradient(W / 2, 608, 28, W / 2, 608, 230);
-        sunPool.addColorStop(0, 'rgba(255, 251, 220, 0.42)');
-        sunPool.addColorStop(1, 'rgba(255, 251, 220, 0)');
+        const sunPool = ctx.createRadialGradient(W / 2, 610, 30, W / 2, 610, 240);
+        sunPool.addColorStop(0, 'rgba(255, 248, 220, 0.34)');
+        sunPool.addColorStop(1, 'rgba(255, 248, 220, 0)');
         ctx.fillStyle = sunPool;
-        ctx.beginPath(); ctx.ellipse(W / 2, 608, 230, 120, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(W / 2, 610, 240, 125, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
-        // 廣場邊緣清潔植栽盆與車阻
-        ComicArtGenerator.drawPottedPlant(ctx, 142, 502, 0.85, 51);
-        ComicArtGenerator.drawPottedPlant(ctx, 398, 502, 0.85, 67);
-        [176, 364].forEach((bx, i) => {
-            ctx.fillStyle = '#94a3b8';
-            ctx.fillRect(bx - 4, 488, 8, 24);
-            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.6;
-            ComicArtGenerator.sketchRect(ctx, bx - 4, 488, 8, 24, 510 + i, 0.3);
-            ctx.fillStyle = '#fef9c3';
-            ctx.fillRect(bx - 4, 492, 8, 4);
+        [108, 206, 334, 432].forEach((bx, i) => {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(bx - 3.5, 484, 7, 22);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.5;
+            ComicArtGenerator.sketchRect(ctx, bx - 3.5, 484, 7, 22, 510 + i, 0.25);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(bx - 3.5, 488, 7, 3.5);
         });
-
-        // 實戰舞台專屬：右側露天咖啡遮陽傘角落（與集合廣場做出構圖區隔）
-        if (isPlay) {
-            ctx.save();
-            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6;
-            ComicArtGenerator.sketchLine(ctx, 486, 444, 486, 526, 601, 0.4);
-            ctx.fillStyle = '#e11d48';
-            ctx.beginPath();
-            ctx.moveTo(432, 456); ctx.quadraticCurveTo(486, 412, 540, 456); ctx.closePath();
-            ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#fffdf7';
-            ctx.beginPath();
-            ctx.moveTo(458, 454); ctx.quadraticCurveTo(486, 420, 514, 454); ctx.closePath();
-            ctx.fill(); ctx.stroke();
-            ctx.restore();
-        }
     }
 
     // Mr. Johnson 漫畫神韻造型（蓬鬆微捲深棕短髮、無眼鏡、濃眉淡定半笑、深藍素 T＋銀項鍊、白板）
@@ -1054,13 +1068,20 @@ class ComicArtGenerator {
     }
 
     static drawPlazaBackdrop(ctx, W, H) {
+        if (typeof XimendingArt !== 'undefined') {
+            XimendingArt.drawPlaza(ctx, W, H);
+            return;
+        }
         ComicArtGenerator.drawTamsuiSkyAndStation(ctx, W, H);
         ComicArtGenerator.applyComicFinish(ctx, W, H, 0.18);
     }
 
     static drawPlayBackdrop(ctx, W, H) {
+        if (typeof XimendingArt !== 'undefined') {
+            XimendingArt.drawPlayStreet(ctx, W, H);
+            return;
+        }
         ComicArtGenerator.drawTamsuiSkyAndStation(ctx, W, H, 'play');
-        // Subtle sunlit diagonal warmth for bright daytime street-vlog stage
         const wash = ctx.createLinearGradient(0, 0, W, H * 0.72);
         wash.addColorStop(0, 'rgba(254, 249, 195, 0.18)');
         wash.addColorStop(1, 'rgba(224, 242, 254, 0.06)');

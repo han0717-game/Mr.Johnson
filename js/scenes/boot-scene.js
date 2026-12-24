@@ -10,23 +10,34 @@ class BootScene extends Phaser.Scene {
 
     preload() {
         setupView(this);
-        this.loadingTxt = this.add.text(GAME_W / 2, GAME_H / 2, '正在召集捷運百貨廣場的宅男與怪人們...', {
+        this.loadingTxt = this.add.text(GAME_W / 2, GAME_H / 2, '正在召集西門町 6 號出口的母胎單身魯蛇學員們...', {
             fontFamily: FONT_UI,
             fontSize: '18px',
             color: '#0f172a',
             fontStyle: 'bold'
         }).setOrigin(0.5);
 
-        this.load.image('img4', withVersion('./images/4.webp'));
+        this.load.image('bg-plaza', withVersion('./images/bg_plaza_real.jpg'));
+        this.load.image('bg-play', withVersion('./images/bg_play_real.jpg'));
+        this.load.image('img-avatar-johnson', withVersion('./images/avatar_johnson_real.png'));
+        this.load.image('cut-johnson', withVersion('./images/cut_johnson_real.png'));
+        this.load.image('cut-johnson-coach', withVersion('./images/cut_johnson_shock.png'));
+        this.load.image('img-avatar-cameraman', withVersion('./images/avatar_cameraman_real.png'));
+        this.load.image('cut-cameraman', withVersion('./images/cut_cameraman_real.png'));
 
         WEIRD_TARGETS.forEach(t => {
-            this.load.image(`img-avatar-${t.id}`, withVersion(`./images/avatar_${t.id}.webp`));
-            this.load.image(`cut-stu-${t.id}`, withVersion(`./images/cut_${t.id}.webp`));
+            this.load.image(`img-avatar-${t.id}`, withVersion(`./images/avatar_stu_${t.id}.png`));
+            this.load.image(`cut-stu-${t.id}`, withVersion(`./images/cut_stu_${t.id}.png`));
+        });
+
+        XIMENDING_GIRLS.forEach(g => {
+            this.load.image(`img-avatar-girl-${g.id}`, withVersion(`./images/avatar_girl_${g.id}.png`));
+            this.load.image(`cut-girl-${g.id}`, withVersion(`./images/cut_girl_${g.id}.png`));
         });
 
         this.load.on('progress', p => {
             if (this.loadingTxt && this.loadingTxt.active) {
-                this.loadingTxt.setText(`正在載入漫畫角色與商圈場景... ${Math.round(p * 100)}%`);
+                this.loadingTxt.setText(`正在載入西門町實景與互動劇情... ${Math.round(p * 100)}%`);
             }
         });
     }
@@ -50,8 +61,8 @@ class BootScene extends Phaser.Scene {
         addArtImage(this, 'bg-plaza').setAlpha(0.95);
         this.add.rectangle(W / 2, H / 2, W, H, 0xe0f2fe, 0.28).setDepth(2);
         const jk = ComicSprites.johnsonKey(this, 'coach');
-        const js = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 250);
-        this.add.image(W / 2 + 10, 326, jk.key).setOrigin(0.5, jk.isReal ? 1 : FULL_SIZE.footY / FULL_SIZE.h).setScale(js).setAlpha(0.96).setDepth(3);
+        const js = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 345);
+        this.add.image(W / 2 + 6, 420, jk.key).setOrigin(0.5, jk.isReal ? 1 : FULL_SIZE.footY / FULL_SIZE.h).setScale(js).setAlpha(0.98).setDepth(3);
         addDaylightMotes(this, { density: 0.7 });
         addFilmFinish(this, { vignette: 0.08, grain: 0.03 });
         drawViewfinderCorners(this, 22, 22, W - 44, H - 44, { len: 28, color: 0xffffff, depth: 11 });

@@ -1,352 +1,309 @@
 /**
  * ============================================================================
- * 1. GAME DATA: 可扮演的 6 位怪人學生 ＋ 百貨捷運站虛構成年路人 ＋ Mr. Johnson 與攝影助教台詞
+ * 1. GAME DATA: 6 位母胎單身魯蛇男學員 ＋ 西門町 6 位漂亮女生 ＋ 講師強生與助教台詞
  * ============================================================================
- * 本遊戲為虛構黑色幽默諷刺作品，嘲諷浮誇「街頭搭訕實戰課」與側拍文化；
- * 對方皆為虛構成年百貨／捷運路人，只要對方婉拒或尬度破百便會禮貌離開，絕不尾隨或騷擾。
+ * 本遊戲為虛構黑色幽默諷刺作品，嘲諷浮誇「街頭搭訕實戰課」與盲目背誦話術文化：
+ * 遊戲中完全沒有「女生好感度」！現實裡路人無端被攔下搭話＋旁邊還有人拿毛茸麥克風偷拍，
+ * 不論你怎麼問話女生都極度反感，最後引爆女生怒火，害學員被警察抓／PO上網公審／被強生當成素材！
  */
 const PLAZA_BG_SHIFT = 0;
-const TALK_GOAL = 10; // Mr. Johnson 規定：每人至少搭訕 10 位！
+const ENCOUNTER_TOTAL = 5; // 每輪西門町實戰課會依序惹毛 5 位不同風格的漂亮女生
 
-// 玩家可扮演的 6 位「魯蛇／宅男／怪咖」學生（越難的角色學分倍率越高，但尬度升越快）
+// 玩家可扮演的 6 位「母胎單身魯蛇男」學員（參考真人魯蛇宅男群像）
 const WEIRD_TARGETS = [
     {
-        id: 'plaid_otaku',
-        name: '母胎格紋宅・阿宏',
-        shortName: '格紋宅阿宏',
-        subtitle: '紅藍格紋襯衫紮褲子、背超大筆電包的緊張新人',
+        id: 'anime_otaku',
+        name: '動漫泡麵宅・阿哲',
+        shortName: '動漫宅阿哲',
+        subtitle: '細框眼鏡、微油亂髮、穿褪色美少女長袖T的母胎單身男',
         stars: '★☆☆☆☆',
-        difficultyLabel: '簡單',
-        badgeColor: '#2ecc71',
-        accentHex: 0x2ecc71,
-        heatRate: 28,
-        coolRate: 38,
-        sweetWidth: 40,
+        difficultyLabel: '初階魯蛇',
+        badgeColor: '#22c55e',
+        accentHex: 0x22c55e,
         scoreMultiplier: 1.0,
-        burnPenalty: 160,
-        talkSpeed: 42, // 對話進度每秒填充 %
-        plazaPos: { x: 96, y: 396 },
-        tagOffsetY: -54,
-        desc: '語氣老實又愛冒冷汗，尬度升溫慢、容錯率高，新手學生首選！',
+        startAnger: 22,
+        quirkTag: '發抖動漫宅',
+        outfitColors: { hair: '#17191f', top: '#dfd8c8', inner: '#c7bfb0', pant: '#374151', shoe: '#9ca3af', glasses: true, prop: 'anime_tee' },
+        desc: '全身發抖盯著女生看、一緊張就飆出動漫台詞！炎上流量倍率 x1.0，最常淪為強生頻道入門韭菜素材。',
         studentLines: [
-            '「欸哈囉！我沒有要推銷喔」',
-            '「那個…你購物袋配色好好看」',
-            '「不好意思打擾一下，請問…」',
-            '「今天百貨冷氣好像很涼吼！」'
+            '「那、那個…不好意思打擾一下！」',
+            '「對不起我太緊張手一直在抖…」',
+            '「強生老師說要先死盯著眼睛三秒…」'
         ],
         burnLines: [
-            '「嗚哇我講錯話了！」',
-            '「對不起我社恐發作了！」',
-            '「助教不要拍我臉啦！」',
-            '「忘詞了！白板寫什麼？」'
-        ],
-        joyLines: ['耶！聊起來了！', '好像沒想像可怕', '成功接話了！', '老師有看到嗎！']
+            '「嗚哇別報警！我只是照強生老師教的話術背的！」',
+            '「不要拍我放上 Dcard 啦我媽會看到！」',
+            '「強生老師你怎麼丟下我自己跑掉了！！」'
+        ]
     },
     {
-        id: 'li_zhang',
-        name: '里長伯・阿財',
-        shortName: '阿財伯',
-        subtitle: '穿綠色背心、習慣隨身攜帶大聲公與面紙包的阿伯',
+        id: 'plaid_gamer',
+        name: '電競肥宅・大胖',
+        shortName: '電競宅大胖',
+        subtitle: '脖掛電競耳機、穿咖啡格紋襯衫拿手搖紅茶的萬年銅牌宅',
         stars: '★★☆☆☆',
-        difficultyLabel: '適中',
-        badgeColor: '#f1c40f',
-        accentHex: 0xf1c40f,
-        heatRate: 38,
-        coolRate: 35,
-        sweetWidth: 32,
-        scoreMultiplier: 1.5,
-        burnPenalty: 280,
-        talkSpeed: 46,
-        plazaPos: { x: 270, y: 382 },
-        tagOffsetY: -54,
-        desc: '親和力點滿但超容易扯到社區巡守與連署書，別聊得太嗨！',
+        difficultyLabel: '課金魯蛇',
+        badgeColor: '#eab308',
+        accentHex: 0xeab308,
+        scoreMultiplier: 1.3,
+        startAnger: 25,
+        quirkTag: '實況蝦男派',
+        outfitColors: { hair: '#18181b', top: '#785a46', inner: '#cfc7b8', pant: '#475569', shoe: '#64748b', glasses: false, prop: 'headset_tea', chubby: true },
+        desc: '把街頭女生當成遊戲 NPC 按對話鍵、滿嘴實況幹話！炎上流量倍率 x1.3，極易被錄影 PO 上 Threads 公審。',
         studentLines: [
-            '「小姐！我沒有要推銷喔」',
-            '「先拿包濕紙巾擦個手啦！」',
-            '「這條捷運出口燈很亮對吧」',
-            '「老師叫我來練年輕人話術！」'
+            '「安安！這波開場怎樣算空大？」',
+            '「等我先吸一口紅茶壓壓驚…」',
+            '「強生老師在後面瘋狂 PING 我問號了…」'
         ],
         burnLines: [
-            '「糟糕忘記關大聲公了！」',
-            '「怎麼又講成競選政見！」',
-            '「哎喲嘴瓢講成里民大會！」',
-            '「助教這段剪掉別放啦！」'
-        ],
-        joyLines: ['喔～有禮貌！', '薑還是老的辣', '送她兩包面紙！', '有前途喔！']
+            '「GG！這波直接進派出所蹲冷卻時間了！」',
+            '「別錄影啦！上傳脆我會被聊天室笑一輩子！」',
+            '「檢舉強生老師惡意送頭切割學員啦！」'
+        ]
     },
     {
-        id: 'tarot_mystic',
-        name: '塔羅中二哥・阿玄',
-        shortName: '塔羅阿玄',
-        subtitle: '披破斗篷戴圓墨鏡、硬把搭訕講成占卜的怪咖',
+        id: 'pin_gloomy',
+        name: '陰鬱痛包男・小宇',
+        shortName: '痛包男小宇',
+        subtitle: '油長中分瀏海遮眼、背帶別滿動漫胸章、提超商塑膠袋的邊緣男',
         stars: '★★★☆☆',
-        difficultyLabel: '困難',
-        badgeColor: '#e67e22',
-        accentHex: 0xe67e22,
-        heatRate: 48,
-        coolRate: 32,
-        sweetWidth: 25,
-        scoreMultiplier: 2.3,
-        burnPenalty: 480,
-        talkSpeed: 50,
-        plazaPos: { x: 444, y: 396 },
-        tagOffsetY: -54,
-        desc: '開口必提水逆與水晶球，氣場太濃尬度飆超快，需要適時閉嘴！',
-        studentLines: [
-            '「哈囉！我沒有要推銷喔」',
-            '「星象說今天會遇見妳」',
-            '「妳手上這杯茶很有靈氣」',
-            '「感覺咱倆磁場有點同步」'
-        ],
-        burnLines: [
-            '「逆位高塔！我社死了！」',
-            '「水晶球反光太閃啦！」',
-            '「怎麼聽起來像在算命！」',
-            '「水逆害我語無倫次！」'
-        ],
-        joyLines: ['命運齒輪轉動', '星象大吉！', '氣場穩住了！', '有點東西喔～']
-    },
-    {
-        id: 'store_clerk',
-        name: '大夜厭世宅・阿豪',
-        shortName: '店員阿豪',
-        subtitle: '黑眼圈發紫、剛下大夜班眼神放空的極限社畜',
-        stars: '★★★★☆',
-        difficultyLabel: '地獄',
-        badgeColor: '#e74c3c',
-        accentHex: 0xe74c3c,
-        heatRate: 62,
-        coolRate: 30,
-        sweetWidth: 18,
-        scoreMultiplier: 3.4,
-        burnPenalty: 720,
-        talkSpeed: 56,
-        plazaPos: { x: 136, y: 506 },
-        tagOffsetY: -54,
-        desc: '肌肉記憶太強，一緊張就會問「載具要刷嗎」，極考驗控溫！',
-        studentLines: [
-            '「欸等一下，沒有要推銷喔」',
-            '「那個…今天天氣還不錯吧」',
-            '「這家飲料店的冰塊剛剛好」',
-            '「哈囉，順路跟妳打聲招呼」'
-        ],
-        burnLines: [
-            '「慘了脫口問載具要刷嗎！」',
-            '「居然問她要不要微波…」',
-            '「大夜腦袋當機社死中！」',
-            '「我真的只想回家睡覺…」'
-        ],
-        joyLines: ['…居然成功了。', '沒講成結帳詞！', '…還行吧。', '少見的順利。']
-    },
-    {
-        id: 'iron_guard',
-        name: '退休拳王・鐵拳伯',
-        shortName: '鐵拳伯',
-        subtitle: '聲音宏亮、講話像軍中點名的退休保全大叔',
-        stars: '★★★★★',
-        difficultyLabel: '傳說',
-        badgeColor: '#c084fc',
-        accentHex: 0xc084fc,
-        heatRate: 76,
-        coolRate: 28,
-        sweetWidth: 14,
-        scoreMultiplier: 4.8,
-        burnPenalty: 1000,
-        talkSpeed: 62,
-        plazaPos: { x: 270, y: 514 },
-        tagOffsetY: -54,
-        desc: '站姿筆直聲音大到整層百貨都聽見！超易破百尬度但分數爆高！',
-        studentLines: [
-            '「報告！我沒有要推銷喔！」',
-            '「小姐妳走這條線很穩！」',
-            '「請問百貨幾樓有賣茶葉？」',
-            '「今天微風吹得很有節奏！」'
-        ],
-        burnLines: [
-            '「不小心喊成稍息立正！」',
-            '「緊張到直接吹起哨子！」',
-            '「全廣場都在看我啦！！」',
-            '「這比當年擂台還緊張！」'
-        ],
-        joyLines: ['氣勢如虹！', '哼，不賴嘛！', '比老師還有膽！', '順利過關！']
-    },
-    {
-        id: 'pigeon_king',
-        name: '淡水墨鏡鴿王・咕咕帝',
-        shortName: '咕咕帝',
-        subtitle: '硬混進報名名單、只會咕咕叫的傳說級墨鏡神獸',
-        stars: '★★★★★',
-        difficultyLabel: '荒謬',
+        difficultyLabel: '邊緣魯蛇',
         badgeColor: '#38bdf8',
         accentHex: 0x38bdf8,
-        heatRate: 88,
-        coolRate: 27,
-        sweetWidth: 11,
-        scoreMultiplier: 6.5,
-        burnPenalty: 1300,
-        talkSpeed: 68,
-        plazaPos: { x: 404, y: 508 },
-        tagOffsetY: -54,
-        desc: '沒人知道牠怎麼繳的學費，靠歪頭裝帥硬上！最高六倍半倍率！',
+        scoreMultiplier: 1.6,
+        startAnger: 28,
+        quirkTag: '背後靈驚悚派',
+        outfitColors: { hair: '#111318', top: '#273248', inner: '#1e293b', pant: '#3f473c', shoe: '#334155', glasses: false, prop: 'pins_bag' },
+        desc: '走路完全沒聲音像背後靈突然貼近，女生第一秒就想尖叫報警！開局爆炸值偏高，炎上流量倍率 x1.6。',
         studentLines: [
-            '「咕嚕咕！（沒要推銷喔）」',
-            '「咕～！（遞出半根薯條）」',
-            '「咕嚕！（酷酷推墨鏡）」',
-            '「咕！（原地跳一下裝帥）」'
+            '「…不好意思…我站在妳後面很久了…」',
+            '「…塑膠袋裡只是茶葉蛋不是危險物品…」',
+            '「…陽光好刺眼…為什麼大家都在看我…」'
         ],
         burnLines: [
-            '「咕——！（緊張到亂拍翅）」',
-            '「咕嚕！（墨鏡掉到地上了）」',
-            '「咕！（直接原地轉三圈）」',
-            '「咕咕！（被鏡頭拍到傻眼）」'
+            '「…警察先生我真的不是跟蹤狂…是強生叫我貼上去的…」',
+            '「…塑膠袋破掉茶葉蛋滾到員警腳邊了…」',
+            '「…我就知道出門只會被拍上網公審…」'
+        ]
+    },
+    {
+        id: 'noodle_hoodie',
+        name: '超商泡麵男・阿緯',
+        shortName: '泡麵男阿緯',
+        subtitle: '炸毛刺蝟亂髮、黑帽T配灰棉褲與運動拖鞋、手端泡麵來上課',
+        stars: '★★★☆☆',
+        difficultyLabel: '躺平魯蛇',
+        badgeColor: '#fb923c',
+        accentHex: 0xfb923c,
+        scoreMultiplier: 2.0,
+        startAnger: 30,
+        quirkTag: '噴湯奇葩派',
+        outfitColors: { hair: '#14161b', top: '#1f232b', inner: '#18181b', pant: '#9ca3af', shoe: '#1e293b', glasses: true, prop: 'cup_noodle' },
+        desc: '穿拖鞋端著熱泡麵在西門町攔女生講話，海鮮湯汁隨時噴濺！荒謬感滿點，炎上流量倍率高達 x2.0！',
+        studentLines: [
+            '「等一下我先把這口泡麵吞下去…」',
+            '「穿拖鞋端泡麵搭訕不是比較自然嗎？」',
+            '「小心喔這碗海鮮湯很燙…」'
         ],
-        joyLines: ['咕～（帥氣點頭）', '咕嚕♪', '（高冷甩頭）', '（神獸得分！）']
+        burnLines: [
+            '「慘了講話噴出一根泡麵惹毛她報警了！」',
+            '「我的藍白拖跟泡麵碗被拍上 Threads 熱門了啦！」',
+            '「強生老師你拿我打翻泡麵的畫面當廣告太狠了吧！」'
+        ]
+    },
+    {
+        id: 'tcg_duelist',
+        name: '卡店遊戲王・阿豪',
+        shortName: '遊戲王阿豪',
+        subtitle: '微胖中分傻笑、穿軍綠外套、隨身捧著閃卡牌組的卡店常客',
+        stars: '★★★★☆',
+        difficultyLabel: '中二魯蛇',
+        badgeColor: '#a855f7',
+        accentHex: 0xa855f7,
+        scoreMultiplier: 2.5,
+        startAnger: 32,
+        quirkTag: '中二抽卡派',
+        outfitColors: { hair: '#18181b', top: '#3f6244', inner: '#d6cfc2', pant: '#27303f', shoe: '#475569', glasses: false, prop: 'tcg_cards', chubby: true },
+        desc: '謎之自信爆棚，總想對西門町女生發動陷阱卡與中二決鬥宣言！尷尬與怒氣雙倍引爆，炎上流量 x2.5！',
+        studentLines: [
+            '「現在發動強生老師教的覆蓋話術卡！」',
+            '「在我的回合結束前妳不能走！」',
+            '「妳相信牌組與搭訕的羈絆嗎？」'
+        ],
+        burnLines: [
+            '「嗚哇直接踩到漢中街派出所的強制脫出裝置！」',
+            '「我的限量閃卡散落一地還被女生錄影公審啦！！」',
+            '「強生老師居然把我的決鬥宣言剪成鬼畜 Shorts！」'
+        ]
+    },
+    {
+        id: 'mrt_backpack',
+        name: '捷運抱包男・阿凱',
+        shortName: '抱包男阿凱',
+        subtitle: '重度黑眼圈掛有線耳機、灰刷毛外套、雙手死死抱緊背包的工程宅',
+        stars: '★★★★★',
+        difficultyLabel: '終極怪人',
+        badgeColor: '#ef4444',
+        accentHex: 0xef4444,
+        scoreMultiplier: 3.2,
+        startAnger: 35,
+        quirkTag: '死抱背包擋路宅',
+        outfitColors: { hair: '#16181d', top: '#8c928e', inner: '#1f2937', pant: '#262b36', shoe: '#4b5563', glasses: true, prop: 'hug_backpack' },
+        desc: '雙手死抱背包大口喘氣擋在女生正前方背誦強生 SOP！開局女生警戒爆炸值最高，炎上流量倍率 x3.2！',
+        studentLines: [
+            '「（死抱背包擋住路）報、報告發起搭訕請求！」',
+            '「強生老師規定沒講完三句不能讓開…」',
+            '「大腦 CPU 過熱當機…要繼續背下一句話術…」'
+        ],
+        burnLines: [
+            '「警察大人饒命！是強生逼我擋路三秒鎖定的！」',
+            '「404 Not Found！我的正臉在 Dcard 跟脆上紫爆社死了！」',
+            '「九千九百八十塊被騙走還成了強生百萬點閱小丑嗚嗚…」'
+        ]
     }
 ];
 
 const PLAYABLE_STUDENTS = WEIRD_TARGETS;
 
-// 捷運站 × 百貨商圈裡的 6 位虛構成年路人（禮貌、好笑、尊重意願）
-const PASSERSBY_POOL = [
+// 西門町 6 位外型風格各異、精緻漂亮的女生名單（全程極度討厭被陌生怪人攔路搭訕與偷拍！）
+const XIMENDING_GIRLS = [
     {
-        id: 'office_worker',
-        label: '提公事包的上班族',
-        accent: '#0284c7',
-        hairColor: '#1f2937',
-        coatColor: '#cbd5e1',
-        prop: 'briefcase',
-        okLines: ['「喔哈哈，你剛講話好緊張喔」', '「謝謝稱讚！先祝你加油囉」', '「不好意思我快開會了，掰掰！」'],
-        passLines: ['「不好意思我趕時間先走囉～」', '「嗯嗯，祝你今天順利，先離開囉」']
-    },
-    {
-        id: 'boba_shopper',
-        label: '買手搖飲的逛街客',
-        accent: '#f59e0b',
-        hairColor: '#451a03',
-        coatColor: '#fef3c7',
+        id: 'boba_sweet',
+        name: '小柔',
+        fullTitle: '甜美手搖飲女大生・小柔',
+        tag: '溫柔甜美系',
+        spot: '漢中街黑糖珍奶店前',
+        accent: '#f43f5e',
+        accentHex: 0xf43f5e,
+        hairColor: '#5c3a28',
+        hairStyle: 'long_wave',
+        topColor: '#fdf8f0',
+        innerColor: '#fbcfe8',
+        skirtColor: '#64748b',
         prop: 'boba',
-        okLines: ['「這家半糖微冰真的不錯喝！」', '「哈哈你們是在拍綜藝節目嗎？」', '「謝啦，我先去等朋友囉～」'],
-        passLines: ['「不好意思我在等朋友，先走了～」', '「沒關係啦，下次再聊～」']
+        personality: '表面溫和但防備心極高，在六號出口最痛恨背稿搭訕客與偷拍鏡頭，被糾纏立刻報警或發 Dcard！'
     },
     {
-        id: 'mall_buyer',
-        label: '提滿購物袋的採購族',
-        accent: '#b91c1c',
-        hairColor: '#292524',
-        coatColor: '#fca5a5',
-        prop: 'bags',
-        okLines: ['「週年慶真的超好逛對吧！」', '「哇你好有禮貌，謝謝提醒～」', '「我先趕去兌換滿額禮囉！」'],
-        passLines: ['「袋子好重我先去搭車囉～」', '「謝啦，但沒打算多聊喔～」']
+        id: 'chic_model',
+        name: '薇薇',
+        fullTitle: '高冷潮牌模特姊姊・薇薇',
+        tag: '酷颯御姊系',
+        spot: '西門徒步區潮牌旗艦店外',
+        accent: '#0ea5e9',
+        accentHex: 0x0ea5e9,
+        hairColor: '#14161c',
+        hairStyle: 'straight_long',
+        topColor: '#1e222b',
+        innerColor: '#ffffff',
+        skirtColor: '#2d3748',
+        prop: 'chic_bag',
+        personality: '氣場強大眼神冰冷的平面模特，一秒看穿強生 PUA 爛話術，誰敢糾纏絕對當街開 IG 直播萬人公審！'
     },
     {
-        id: 'cafe_reader',
-        label: '拿外帶咖啡的旅人',
-        accent: '#15803d',
-        hairColor: '#18181b',
-        coatColor: '#bbf7d0',
-        prop: 'coffee',
-        okLines: ['「這間百貨的咖啡香氣真的很棒」', '「哈哈「沒有要推銷」超好笑」', '「我準備進捷運站了，再見～」'],
-        passLines: ['「我耳機戴著趕車，不好意思～」', '「謝謝，我先去刷卡進站囉」']
+        id: 'artsy_bob',
+        name: '晴晴',
+        fullTitle: '日系文青紅樓女孩・晴晴',
+        tag: '日系清新系',
+        spot: '西門紅樓與六號出口街角',
+        accent: '#10b981',
+        accentHex: 0x10b981,
+        hairColor: '#3e2a20',
+        hairStyle: 'bob_clip',
+        topColor: '#e7dccb',
+        innerColor: '#f8fafc',
+        skirtColor: '#f5f0e6',
+        prop: 'camera',
+        personality: '背著復古相機在紅樓拍照的設計系女孩，極度厭惡陌生怪人靠近搭話，抓到偷拍直接叫警察依肖像權究責！'
     },
     {
-        id: 'bakery_guest',
-        label: '捧著蛋糕盒的壽星友',
-        accent: '#7c3aed',
-        hairColor: '#3b0764',
-        coatColor: '#e9d5ff',
-        prop: 'cake',
-        okLines: ['「對啊剛買的蛋糕，要幫朋友慶生」', '「你表情好有戲！加油啊～」', '「怕奶油融化，先閃囉！」'],
-        passLines: ['「蛋糕不能吹太久熱風，先走囉」', '「不好意思趕著幫朋友慶生！」']
+        id: 'kpop_dancer',
+        name: '娜娜',
+        fullTitle: '微辣街舞練習生・娜娜',
+        tag: '陽光甜辣系',
+        spot: '武昌街徒步區街舞廣場旁',
+        accent: '#f59e0b',
+        accentHex: 0xf59e0b,
+        hairColor: '#85522d',
+        hairStyle: 'high_ponytail',
+        topColor: '#1e3a8a',
+        innerColor: '#18181b',
+        skirtColor: '#a8a29e',
+        prop: 'headphones',
+        personality: '在武昌街練舞的甜辣練習生，脾氣火爆完全不吃搭訕套路，惹毛她會直接號召整團舞者反拍上傳 Reels！'
     },
     {
-        id: 'commuter',
-        label: '戴耳機看手機的通勤族',
-        accent: '#334155',
-        hairColor: '#0f172a',
-        coatColor: '#94a3b8',
-        prop: 'phone',
-        okLines: ['「咦？喔喔剛沒聽到，辛苦啦」', '「哈哈你們旁邊還有攝影師喔？」', '「捷運要進站了，祝你們好運！」'],
-        passLines: ['「不好意思我在忙回訊息，掰！」', '「先去趕末班手扶梯了，掰掰～」']
+        id: 'beauty_consultant',
+        name: '語嫣',
+        fullTitle: '氣質香氛美妝姊姊・語嫣',
+        tag: '知性輕熟系',
+        spot: '漢中街美妝百貨騎樓',
+        accent: '#d946ef',
+        accentHex: 0xd946ef,
+        hairColor: '#4a2128',
+        hairStyle: 'glam_curls',
+        topColor: '#d4b895',
+        innerColor: '#18181b',
+        skirtColor: '#18181b',
+        prop: 'boutique_bag',
+        personality: '漢中街美妝百貨香氛櫃姐，看盡西門町各種油膩瞎男，一開口就能把搭訕客洗臉到懷疑人生並叫樓管報警！'
+    },
+    {
+        id: 'otaku_beauty',
+        name: '小葵',
+        fullTitle: '日系甜酷動漫美女・小葵',
+        tag: '反差二次元女神',
+        spot: '萬年商業大樓一樓出口',
+        accent: '#8b5cf6',
+        accentHex: 0x8b5cf6,
+        hairColor: '#15151c',
+        hairStyle: 'ribbon_twins',
+        topColor: '#ffffff',
+        innerColor: '#18181b',
+        skirtColor: '#1e1b2e',
+        prop: 'anime_bag',
+        personality: '剛逛完萬年大樓的日系甜酷動漫美女，最痛恨裝熟怪人攔路騷擾，一爆炸立刻在噗浪與脆雙平台發動炎上！'
     }
 ];
 
-const SWEET_BURN_GAP = 1;
-const BASE_DUTY = WEIRD_TARGETS[0].coolRate / (WEIRD_TARGETS[0].heatRate + WEIRD_TARGETS[0].coolRate);
-WEIRD_TARGETS.forEach(t => {
-    t.sweetMax = 100 - SWEET_BURN_GAP;
-    t.sweetMin = t.sweetMax - t.sweetWidth;
-    const duty = t.coolRate / (t.heatRate + t.coolRate);
-    t.dutyComp = BASE_DUTY / duty;
-});
+// 相容舊版引用名稱
+const PASSERSBY_POOL = XIMENDING_GIRLS;
 
-const ZONE_BONUS = { min: 1.2, max: 2.0, rerollMs: 300 };
-
-function rollZoneBonus() {
-    const steps = Math.round((ZONE_BONUS.max - ZONE_BONUS.min) * 10);
-    return Math.round((ZONE_BONUS.min * 10 + Phaser.Math.Between(0, steps))) / 10;
-}
-
-const SWEET_TIERS = [1.0, 1.2, 1.5, 2.0];
-
-function sweetTierBonus(target, heat) {
-    const ratio = (heat - target.sweetMin) / (target.sweetMax - target.sweetMin);
-    const idx = Phaser.Math.Clamp(Math.floor(ratio * SWEET_TIERS.length), 0, SWEET_TIERS.length - 1);
-    return SWEET_TIERS[idx];
-}
-
-const SWEET_STREAK = { hits: 5, perSec: 4, grace: 3 };
-const BASE_SCORE_RATE = 30;
-
-// Mr. Johnson 場邊指導台詞
+// 講師強生（Mr. Johnson）場邊瞎指揮與無情切割收割台詞
 const JOHNSON_TIPS = [
-    '「先喊『沒有要推銷喔』！」',
-    '「至少搭訕十個！衝啊！」',
-    '「眼鏡推好！微笑自然點！」',
-    '「對方想走就禮貌換下一位！」',
-    '「破百尬度會大社死，快降溫！」',
-    '「穩住！助教全程側拍中！」',
-    '「眼神看著對方，別盯地板！」',
-    '「這就是自信光波！學費不退！」'
+    '強生：「她臉臭代表在矜持！別管她翻白眼，繼續照我的話術硬問！」',
+    '強生：「怕什麼？九千九百八十塊都繳了，給我擋在她前面開口！」',
+    '強生：「她後退一步你就往前貼兩步！這叫強者框架懂不懂！」',
+    '強生：「助教毛茸麥克風靠過去一點！她越生氣這集流量越高！」'
 ];
 
 const JOHNSON_BURN_TAUNTS = [
-    '老師：欸我沒教這招！換下一位！',
-    '老師：心態崩了！先禮貌退開！',
-    '老師：助教把這段留給花絮！',
-    '老師：忘了說「沒有要推銷」啦！'
+    '強生：「喂警察來了我不認識他喔！助教快把他的慘狀拍下來當下集預告！」',
+    '強生：「笑死直接被女生拿手機反拍公審！這段剪成反面教材穩破百萬點閱！」',
+    '強生：「千萬別拍到我的臉！把鏡頭拉近學員崩潰的表情，拿來賣 29,800 進階班！」',
+    '強生：「這學員完全沒照我的框架走才會翻車！學費恕不退還，換下一位！」'
 ];
 
-const JOHNSON_SUCCESS_LINES = [
-    '老師：漂亮！繼續衝下一個！',
-    '老師：不錯嘛！距離十個更近了！',
-    '老師：助教記下來，這段能剪！',
-    '老師：禮貌收尾，立刻找下一位！'
-];
+const JOHNSON_SUCCESS_LINES = JOHNSON_BURN_TAUNTS;
 
-// 助教阿凱在旁邊拿手機側拍的吐槽台詞（拍的是「學員的社死反應」）
 const CAMERAMAN_IDLE = [
-    'REC 鏡頭鎖定你的冷汗…',
-    'REC 收音正常，準備開拍',
-    'REC 老師在背後點頭中',
-    'REC 角度 OK，自信點！'
+    'REC 鏡頭鎖定下一位無辜路過美女…',
+    'REC 毛茸麥克風偷偷對準，準備拍翻車現場',
+    'REC 強生老師隨時準備裝路人逃跑中'
 ];
 
 const CAMERAMAN_TALK = [
-    'REC 拉近！捕捉僵硬笑容',
-    'REC 這句開場白太有梗了',
-    'REC 講得不錯，保持節奏！'
+    'REC 女生眉頭已經皺起來了！怒氣飆升中！',
+    'REC 路人都在側目了，她快要拿手機反拍或報警了！',
+    'REC 現場尷尬跟火藥味突破天際！'
 ];
 
 const CAMERAMAN_BURN = [
-    'REC 特寫！大社死名場面！',
-    'REC 老師表情直接傻眼笑死',
-    'REC 這段一定剪成精華版！'
+    'REC 大爆炸啦！這集炎上縮圖封面有了！',
+    'REC 強生老師一秒切割學員，流量密碼入袋！',
+    'REC 拍到學員被洗臉名場面！觀看數要爆了！'
 ];
 
-const CAMERAMAN_OK = [
-    'REC 拍到了！成功 +1！',
-    'REC 讚喔，下一位路人進場'
-];
+const CAMERAMAN_OK = CAMERAMAN_BURN;
 
 const GAME_STATE = {
     selectedTarget: WEIRD_TARGETS[0],
@@ -364,7 +321,7 @@ const RENDER_SCALE = 2;
 const ADD = Phaser.BlendModes.ADD;
 
 const FONT_SANS = '"Noto Sans TC", "Plus Jakarta Sans", "PingFang TC", "Microsoft JhengHei", sans-serif';
-const FONT_SERIF = FONT_SANS; // 相容繪圖函式，全站統一改用現代都會綜藝黑體
+const FONT_SERIF = FONT_SANS;
 const FONT_UI = FONT_SANS;
 const FONT_TITLE = FONT_SANS;
 const FONT_NUM = '"Plus Jakarta Sans", "Noto Sans TC", sans-serif';

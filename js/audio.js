@@ -318,6 +318,162 @@ class BootcampAudioEngine {
         pop.stop(now + 0.23);
     }
 
+    // 女生反感／怒氣飆升警告音
+    playAngerSurge(angerPct = 50) {
+        this.init();
+        if (!this.ctx || !this.sfxGain) return;
+        const now = this.ctx.currentTime;
+        const ratio = Math.min(1, Math.max(0, angerPct / 100));
+
+        // 低沉嫌棄反感蜂鳴
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(155 + ratio * 65, now);
+        o.frequency.exponentialRampToValueAtTime(92, now + 0.24);
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 620 + ratio * 450;
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        o.connect(lp);
+        lp.connect(g);
+        g.connect(this.sfxGain);
+        o.start(now);
+        o.stop(now + 0.26);
+
+        // 怒氣青筋「💢」刺耳短促高音
+        const st = this.ctx.createOscillator();
+        const sg = this.ctx.createGain();
+        st.type = 'square';
+        st.frequency.setValueAtTime(520 + ratio * 260, now + 0.03);
+        st.frequency.exponentialRampToValueAtTime(340, now + 0.14);
+        sg.gain.setValueAtTime(0.08, now + 0.03);
+        sg.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        st.connect(sg);
+        sg.connect(this.sfxGain);
+        st.start(now + 0.03);
+        st.stop(now + 0.16);
+    }
+
+    // 結局一：🚓 巡邏警車紅藍閃燈高低鳴笛＋哨音（被警察抓走）
+    playPoliceSiren(target) {
+        this.init();
+        if (this.ctx && this.sfxGain) {
+            const now = this.ctx.currentTime;
+            // 警察逼逼哨音開場
+            const whistle = this.ctx.createOscillator();
+            const wg = this.ctx.createGain();
+            whistle.type = 'triangle';
+            whistle.frequency.setValueAtTime(2680, now);
+            whistle.frequency.setValueAtTime(2820, now + 0.07);
+            wg.gain.setValueAtTime(0.16, now);
+            wg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            whistle.connect(wg);
+            wg.connect(this.sfxGain);
+            whistle.start(now);
+            whistle.stop(now + 0.23);
+
+            // 台灣警車雙音交替鳴笛 (Hi-Lo / Wail: 660Hz <-> 880Hz)
+            const siren = this.ctx.createOscillator();
+            const sg = this.ctx.createGain();
+            siren.type = 'sawtooth';
+            const flt = this.ctx.createBiquadFilter();
+            flt.type = 'bandpass';
+            flt.frequency.value = 900;
+            flt.Q.value = 1.4;
+
+            [660, 880, 660, 880, 650].forEach((freq, idx) => {
+                const t = now + 0.16 + idx * 0.22;
+                siren.frequency.setValueAtTime(freq, t);
+                siren.frequency.linearRampToValueAtTime(idx % 2 === 0 ? 860 : 660, t + 0.20);
+            });
+            sg.gain.setValueAtTime(0.001, now + 0.15);
+            sg.gain.linearRampToValueAtTime(0.22, now + 0.22);
+            sg.gain.setValueAtTime(0.20, now + 0.98);
+            sg.gain.exponentialRampToValueAtTime(0.001, now + 1.28);
+
+            siren.connect(flt);
+            flt.connect(sg);
+            sg.connect(this.sfxGain);
+            siren.start(now + 0.15);
+            siren.stop(now + 1.30);
+        }
+        if (target && target.burnLines) {
+            const line = this.drawLine(`burn-${target.id}`, target.burnLines);
+            this.speakLine(line, target.id);
+            return line;
+        }
+        return '';
+    }
+
+    // 結局二：📱 女生掏手機反拍快門「喀嚓」＋ 社群瘋狂推播炎上提示音（PO上網公審）
+    playNetShameAlert(target) {
+        this.init();
+        if (this.ctx && this.sfxGain) {
+            const now = this.ctx.currentTime;
+            // 兩聲手機快門「喀嚓！喀嚓！」
+            [0, 0.18].forEach((offset) => {
+                const t = now + offset;
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = this.getNoiseBuffer(0.06);
+                const hp = this.ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.value = 2200;
+                const ng = this.ctx.createGain();
+                ng.gain.setValueAtTime(0.28, t);
+                ng.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+                noise.connect(hp);
+                hp.connect(ng);
+                ng.connect(this.sfxGain);
+                noise.start(t);
+            });
+
+            // Threads / Dcard 留言推播連環爆炸「叮叮叮叮！」
+            [1174.66, 1567.98, 1318.51, 1760.0, 2093.0].forEach((freq, idx) => {
+                const t = now + 0.34 + idx * 0.085;
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.15, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+                o.connect(g);
+                g.connect(this.sfxGain);
+                o.start(t);
+                o.stop(t + 0.15);
+            });
+        }
+        if (target && target.burnLines) {
+            const line = this.drawLine(`burn-${target.id}`, target.burnLines);
+            this.speakLine(line, target.id);
+            return line;
+        }
+        return '';
+    }
+
+    // 結局三：🎬 黑膠刮盤翻車 ＋ 強生無情收割流量收銀機叮鈴聲（淪為強生頻道素材）
+    playFodderCut(target) {
+        const line = this.playCringeExplosion(target);
+        if (this.ctx && this.sfxGain) {
+            const now = this.ctx.currentTime + 0.28;
+            [987.77, 1318.51, 1975.53].forEach((f, idx) => {
+                const t = now + idx * 0.055;
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.type = 'triangle';
+                o.frequency.setValueAtTime(f, t);
+                g.gain.setValueAtTime(0.15, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                o.connect(g);
+                g.connect(this.sfxGain);
+                o.start(t);
+                o.stop(t + 0.24);
+            });
+        }
+        return line;
+    }
+
     // 冷場警告：尷尬烏鴉/低音嘟聲
     playAwkwardWarning() {
         if (!this.ctx || !this.sfxGain) return;

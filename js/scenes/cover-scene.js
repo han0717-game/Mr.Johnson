@@ -23,26 +23,34 @@ class CoverScene extends Phaser.Scene {
         });
         this.tweens.add({ targets: onAir, alpha: 0.72, duration: 680, yoyo: true, repeat: -1 });
 
-        // Mr. Johnson 全身漫畫立繪（神韻參考：蓬鬆微捲短髮、無眼鏡、深藍 T＋銀項鍊）
+        // Mr. Johnson 全身寫實漫畫立繪（還原真人講師強生：蓬鬆黑碎瀏海、淺灰米白立領騎士夾克、黑T＋粗銀鍊、雙手抱胸）
         const jk = ComicSprites.johnsonKey(this, 'coach');
-        const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 430);
-        this.add.ellipse(W / 2 + 10, 566, 178, 28, 0x0f172a, 0.28).setDepth(5);
-        const heroJohnson = this.add.image(W / 2 + 10, 578, jk.key)
+        const jScale = ComicSprites.scaleForHeight(this, jk.key, jk.isReal, 432);
+        this.add.ellipse(W / 2 + 4, 542, 168, 24, 0x0f172a, 0.32).setDepth(5);
+        const heroJohnson = this.add.image(W / 2 + 4, 546, jk.key)
             .setOrigin(0.5, jk.isReal ? 1 : FULL_SIZE.footY / FULL_SIZE.h)
             .setScale(jScale).setDepth(6);
         this.tweens.add({
-            targets: heroJohnson, scaleY: jScale * 1.015, y: 574,
+            targets: heroJohnson, scaleY: jScale * 1.014, y: 543,
             duration: 1450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
         });
 
-        // 兩側小跟班學員（咕咕帝在右下角偷搶鏡頭！）
-        const pk = ComicSprites.studentKey(this, 'pigeon_king', 'idle');
-        if (pk.isReal) {
-            const ps = ComicSprites.scaleForHeight(this, pk.key, true, 128);
-            this.add.ellipse(446, 564, 92, 16, 0x0f172a, 0.24).setDepth(12);
-            const pigeon = this.add.image(446, 566, pk.key).setOrigin(0.5, 1).setScale(ps).setDepth(13);
-            this.tweens.add({ targets: pigeon, y: 558, angle: 2, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        }
+        // 兩側怯生生探頭的母胎單身魯蛇學員（左：泡麵男阿緯、右：抱包男阿凱）
+        [
+            { id: 'noodle_hoodie', x: 102, y: 544, h: 250 },
+            { id: 'mrt_backpack', x: 442, y: 544, h: 250 }
+        ].forEach((side, si) => {
+            const sk = ComicSprites.studentKey(this, side.id, 'idle');
+            const ss = ComicSprites.scaleForHeight(this, sk.key, sk.isReal, side.h);
+            this.add.ellipse(side.x, side.y - 2, 86, 14, 0x0f172a, 0.24).setDepth(4.5);
+            const stu = this.add.image(side.x, side.y, sk.key)
+                .setOrigin(0.5, sk.isReal ? 1 : FULL_SIZE.footY / FULL_SIZE.h)
+                .setScale(ss).setDepth(5.2);
+            this.tweens.add({
+                targets: stu, y: side.y - 3, duration: 1250 + si * 220,
+                yoyo: true, repeat: -1, ease: 'Sine.easeInOut'
+            });
+        });
 
         addDaylightMotes(this, { density: 0.9 });
         addFilmFinish(this, { vignette: 0.06, grain: 0.03 });
@@ -53,7 +61,7 @@ class CoverScene extends Phaser.Scene {
             fill: PAPER, alpha: 0.96, accent: 0x0284c7, accentAlpha: 0.9, shadow: 8, halftone: true, depth: 11
         });
 
-        const tagTxt = addTagLabel(this, W / 2, cardY + 2, '都會捷運站 × 百貨商圈・虛構搞笑諷刺作', {
+        const tagTxt = addTagLabel(this, W / 2, cardY + 2, '台北西門町 6 號出口 × 徒步區・虛構搞笑諷刺作', {
             fontSize: '12.5px', fill: 0x0284c7, color: '#ffffff', angle: -1.5, padX: 16, padY: 4, depth: 13
         });
 
@@ -84,7 +92,7 @@ class CoverScene extends Phaser.Scene {
             color: '#0284c7'
         }).setOrigin(0.5).setDepth(13);
 
-        const blurb = this.add.text(W / 2, 804, '「欸，哈囉，等一下，我沒有要推銷喔！」\n60 秒在陽光百貨廣場搭訕滿 10 位，別被助教拍到大社死！', {
+        const blurb = this.add.text(W / 2, 804, '扮演母胎單身魯蛇學員，盲信強生話術在西門町硬搭訕漂亮女生！\n不管怎麼問女生都超嫌棄——看你會被警察抓、PO網公審還是淪為強生素材！', {
             fontFamily: FONT_UI,
             fontSize: '13.5px',
             fontStyle: 'bold',
